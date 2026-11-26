@@ -19,12 +19,18 @@ public sealed record AtualizarClienteRequest
     public string? TipoEnsaio { get; init; }
 
     public StatusCliente Status { get; init; } = StatusCliente.Ativo;
+
+    [MaxLength(1000, ErrorMessage = "{0} deve ter no máximo {1} caracteres.")]
+    public string? Observacoes { get; init; }
 }
 
 /// <summary>Geração do contrato de um ensaio já agendado.</summary>
 public sealed record GerarContratoRequest
 {
     [Required(ErrorMessage = "Informe o campo {0}.")] public required long EnsaioId { get; init; }
+
+    /// <summary>Texto do contrato; pode ser ajustado até a assinatura.</summary>
+    public string? Conteudo { get; init; }
 }
 
 public sealed record AtualizarPerfilRequest
@@ -51,4 +57,11 @@ public sealed record AtualizarDisponibilidadeRequest
 {
     [Required(ErrorMessage = "Informe o campo {0}.")]
     public required IReadOnlyList<FaixaDisponibilidade> Faixas { get; init; }
+}
+
+public sealed record AlterarStatusEnsaioRequest
+{
+    /// <summary>Confirmado, Realizado ou Entregue. O cancelamento tem rota própria.</summary>
+    [Required(ErrorMessage = "Informe o campo {0}.")]
+    public required StatusEnsaio Status { get; init; }
 }

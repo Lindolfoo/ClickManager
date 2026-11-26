@@ -1,21 +1,21 @@
 using ClickManager.Api.Auth;
 using ClickManager.Api.Data;
+using ClickManager.Api.Domain;
 using ClickManager.Api.Infra;
 using ClickManager.Contracts.Requests;
-using ClickManager.Contracts.Responses;
 using Microsoft.EntityFrameworkCore;
 
 namespace ClickManager.Api.Services;
 
 public interface IPerfilService
 {
-    Task<FotografoResponse> AtualizarAsync(long fotografoId, AtualizarPerfilRequest requisicao, CancellationToken ct);
+    Task<Fotografo> AtualizarAsync(long fotografoId, AtualizarPerfilRequest requisicao, CancellationToken ct);
     Task AlterarSenhaAsync(long fotografoId, AlterarSenhaRequest requisicao, CancellationToken ct);
 }
 
 public sealed class PerfilService(AppDbContext contexto) : IPerfilService
 {
-    public async Task<FotografoResponse> AtualizarAsync(
+    public async Task<Fotografo> AtualizarAsync(
         long fotografoId, AtualizarPerfilRequest requisicao, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(requisicao);
@@ -25,16 +25,7 @@ public sealed class PerfilService(AppDbContext contexto) : IPerfilService
 
         fotografo.AtualizarPerfil(requisicao.Nome, requisicao.Instagram, requisicao.Bio);
         await contexto.SaveChangesAsync(ct);
-
-        return new FotografoResponse
-        {
-            Id = fotografo.Id,
-            Nome = fotografo.Nome,
-            Email = fotografo.Email,
-            Instagram = fotografo.Instagram,
-            Bio = fotografo.Bio,
-            PlanoAtivo = fotografo.PlanoAtivo,
-        };
+        return fotografo;
     }
 
     public async Task AlterarSenhaAsync(long fotografoId, AlterarSenhaRequest requisicao, CancellationToken ct)

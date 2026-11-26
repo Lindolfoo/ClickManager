@@ -18,6 +18,10 @@ public sealed record FotografoResponse
     public string? Instagram { get; init; }
     public string? Bio { get; init; }
     public PlanoAssinatura PlanoAtivo { get; init; }
+    public string? Telefone { get; init; }
+    public string? FotoUrl { get; init; }
+    public string BannerPreset { get; init; } = "flores";
+    public string? BannerUrl { get; init; }
     // O resumo criptográfico da senha jamais aparece em um objeto de resposta.
 }
 
@@ -29,6 +33,8 @@ public sealed record ClienteResponse
     public string? Telefone { get; init; }
     public string? TipoEnsaio { get; init; }
     public StatusCliente Status { get; init; }
+    public string? Observacoes { get; init; }
+    public DateTimeOffset? UltimoEnsaio { get; init; }
     public DateTimeOffset AtualizadoEm { get; init; }
 }
 

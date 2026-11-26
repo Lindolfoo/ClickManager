@@ -13,6 +13,9 @@ public interface IArmazenamento
 
     void Remover(string area, long dono, string nomeArquivo);
 
+    /// <summary>Remove a pasta inteira de um dono (exclusão de conta ou de ensaio).</summary>
+    void RemoverPasta(string area, long dono);
+
     /// <summary>Endereço relativo pelo qual o arquivo é servido.</summary>
     static string Url(string area, long dono, string nomeArquivo) =>
         string.Create(CultureInfo.InvariantCulture, $"/{area}/{dono}/{nomeArquivo}");
@@ -22,6 +25,9 @@ public sealed class Armazenamento(IWebHostEnvironment ambiente) : IArmazenamento
 {
     public const string Galerias = "galerias";
     public const string Portfolio = "portfolio";
+    public const string Perfil = "perfil";
+
+    public static readonly string[] Areas = [Galerias, Portfolio, Perfil];
 
     public static readonly string[] ExtensoesImagem = [".jpg", ".jpeg", ".png", ".heic", ".webp"];
 
@@ -53,9 +59,16 @@ public sealed class Armazenamento(IWebHostEnvironment ambiente) : IArmazenamento
             File.Delete(caminho);
     }
 
+    public void RemoverPasta(string area, long dono)
+    {
+        var pasta = Pasta(area, dono);
+        if (Directory.Exists(pasta))
+            Directory.Delete(pasta, recursive: true);
+    }
+
     private string Pasta(string area, long dono)
     {
-        if (area is not (Galerias or Portfolio))
+        if (area is not (Galerias or Portfolio or Perfil))
             throw new ArgumentException("Área de armazenamento desconhecida.", nameof(area));
 
         return Path.Combine(Raiz, area, dono.ToString(CultureInfo.InvariantCulture));

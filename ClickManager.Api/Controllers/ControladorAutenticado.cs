@@ -1,5 +1,7 @@
 using System.Globalization;
 using System.Security.Claims;
+using ClickManager.Api.Domain;
+using ClickManager.Contracts.Responses;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -30,4 +32,23 @@ public abstract class ControladorAutenticado : ControllerBase
         url.StartsWith("https://", StringComparison.OrdinalIgnoreCase)
             ? url
             : $"{Request.Scheme}://{Request.Host}{url}";
+
+    /// <summary>Dados públicos do fotógrafo, com endereços de imagem absolutos.</summary>
+    protected FotografoResponse ParaResposta(Fotografo f)
+    {
+        ArgumentNullException.ThrowIfNull(f);
+        return new FotografoResponse
+        {
+            Id = f.Id,
+            Nome = f.Nome,
+            Email = f.Email,
+            Telefone = f.Telefone,
+            Instagram = f.Instagram,
+            Bio = f.Bio,
+            PlanoAtivo = f.PlanoAtivo,
+            FotoUrl = f.FotoUrl is null ? null : UrlAbsoluta(f.FotoUrl),
+            BannerPreset = f.BannerPreset,
+            BannerUrl = f.BannerUrl is null ? null : UrlAbsoluta(f.BannerUrl),
+        };
+    }
 }

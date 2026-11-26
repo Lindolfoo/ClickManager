@@ -11,7 +11,7 @@ namespace ClickManager.Api.Services;
 public interface IContratoService
 {
     Task<IReadOnlyList<ContratoResponse>> ListarAsync(long fotografoId, CancellationToken ct);
-    Task<ContratoResponse> GerarAsync(long fotografoId, long ensaioId, CancellationToken ct);
+    Task<ContratoResponse> GerarAsync(long fotografoId, long ensaioId, string? conteudo, CancellationToken ct);
     Task AssinarAsync(long fotografoId, long contratoId, CancellationToken ct);
 
     /// <summary>Próximo número no formato CTR00001, o mesmo de fn_proximo_numero_contrato.</summary>
@@ -27,7 +27,7 @@ public sealed class ContratoService(AppDbContext contexto) : IContratoService
             .OrderByDescending(c => c.CriadoEm)
             .ToListAsync(ct);
 
-    public async Task<ContratoResponse> GerarAsync(long fotografoId, long ensaioId, CancellationToken ct)
+    public async Task<ContratoResponse> GerarAsync(long fotografoId, long ensaioId, string? conteudo, CancellationToken ct)
     {
         var ensaio = await contexto.Ensaios
             .Include(e => e.Contrato)
@@ -41,7 +41,8 @@ public sealed class ContratoService(AppDbContext contexto) : IContratoService
             throw RegraNegocioException.Conflito(
                 $"Este ensaio já possui o contrato {ensaio.Contrato.Numero}.");
 
-        contexto.Contratos.Add(new Contrato(ensaio.Id, await ProximoNumeroAsync(ct)));
+        contexto.Contratos.Add(new Contrato(ensaio.Id, await ProximoNumeroAsync(ct),
+            string.IsNullOrWhiteSpace(conteudo) ? null : conteudo.Trim()));
         await contexto.SaveChangesAsync(ct);
 
         return await Consulta(fotografoId).FirstAsync(c => c.EnsaioId == ensaioId, ct);

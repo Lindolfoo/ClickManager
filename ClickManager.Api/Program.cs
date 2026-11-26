@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using ClickManager.Api.Infra;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.StaticFiles;
@@ -22,13 +23,30 @@ builder.Host.UseDefaultServiceProvider((contexto, opcoes) =>
 builder.Services
        .AdicionarDados(builder.Configuration)
        .AdicionarAutenticacao(builder.Configuration)
+       .AdicionarOpcoes(builder.Configuration)
+       .AdicionarLimitesDeTaxa(builder.Configuration)
        .AdicionarDominio()
        .AdicionarProcessamento()
        .AdicionarTempoReal()
        .AdicionarVersionamento()
        .AdicionarCache();
 
+// O painel web roda em outra origem (outro domínio ou porta) e precisa de
+// permissão explícita do navegador para chamar a API.
+var origensPainel = builder.Configuration.GetSection("Cors:OrigensPermitidas").Get<string[]>() ?? [];
+builder.Services.AddCors(opcoes => opcoes.AddDefaultPolicy(politica =>
+    politica.WithOrigins(origensPainel)
+            .AllowAnyHeader()
+            .AllowAnyMethod()
+            .WithExposedHeaders("api-supported-versions", "Retry-After")));
+
 builder.Services.AddControllers()
+       .AddJsonOptions(opcoes =>
+       {
+           // Enumerações como texto ("Pago", "Agendado"): legível no painel e
+           // no log. Números continuam aceitos na entrada.
+           opcoes.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
+       })
        .ConfigureApiBehaviorOptions(opcoes =>
        {
            // Validação recusada: a primeira mensagem vai em "detail", que é o
@@ -67,7 +85,7 @@ var raizArmazenamento = Path.Combine(app.Environment.ContentRootPath, "armazenam
 var tiposImagem = new FileExtensionContentTypeProvider();
 tiposImagem.Mappings[".heic"] = "image/heic";
 
-foreach (var area in new[] { Armazenamento.Galerias, Armazenamento.Portfolio })
+foreach (var area in Armazenamento.Areas)
 {
     var pasta = Path.Combine(raizArmazenamento, area);
     Directory.CreateDirectory(pasta);
@@ -78,6 +96,9 @@ foreach (var area in new[] { Armazenamento.Galerias, Armazenamento.Portfolio })
         ContentTypeProvider = tiposImagem,
     });
 }
+
+app.UseCors();
+app.UseRateLimiter();
 
 app.UseAuthentication();
 app.UseAuthorization();

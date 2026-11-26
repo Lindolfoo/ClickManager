@@ -38,8 +38,10 @@ ClickManager.sln
 │   └── Composition/            raiz de composição, um módulo por extensão
 ├── ClickManager.Contracts/     objetos de transferência compartilhados
 ├── ClickManager.Mobile/        aplicativo .NET MAUI
+├── ClickManager.Web/           painel web e páginas públicas (HTML, CSS e JavaScript)
 ├── ClickManager.Tests/         testes de integração e de arquitetura
-└── database_clickmanager_schema.sql   script completo do banco de dados
+├── database_clickmanager_schema.sql   script completo do banco de dados
+└── database/                   migrações aplicadas depois do script principal
 ```
 
 A biblioteca `ClickManager.Contracts` é referenciada tanto pela API quanto pelo
@@ -55,7 +57,11 @@ compilação no aplicativo, em vez de falha silenciosa em tempo de execução.
 ```bash
 createdb clickmanager
 psql -d clickmanager -f database_clickmanager_schema.sql
+psql -d clickmanager -f database/001_painel_web.sql
 ```
+
+A migração `001_painel_web.sql` acrescenta a foto e o banner do perfil e o
+link revogável da galeria. Ela pode ser executada mais de uma vez.
 
 O script cria 10 tabelas, 8 chaves estrangeiras, 17 restrições de verificação,
 6 tipos enumerados, 26 índices, 9 funções, 5 procedimentos armazenados,
@@ -64,14 +70,20 @@ O script cria 10 tabelas, 8 chaves estrangeiras, 17 restrições de verificaçã
 ### Serviço de aplicação
 
 ```bash
+cp ClickManager.Api/appsettings.Development.example.json ClickManager.Api/appsettings.Development.json
+# edite a senha do banco e troque Jwt:Chave por uma sequência aleatória
 dotnet restore
-dotnet run --project ClickManager.Api
+dotnet run --project ClickManager.Api      # http://localhost:5000
 ```
 
-A cadeia de conexão fica em `appsettings.json`, sob `ConnectionStrings:Principal`.
+Segredos não vão para o repositório: `appsettings.Development.json` é local
+(está no `.gitignore`). Em produção, a configuração vem de variáveis de
+ambiente, por exemplo `ConnectionStrings__Principal`, `Jwt__Chave`,
+`App__UrlPainel`, `Cors__OrigensPermitidas__0` e `Email__Servidor`.
 
-A chave de assinatura do token fica em `Jwt:Chave` (mínimo de 32 caracteres).
-Em produção, informe-a pela variável de ambiente `Jwt__Chave`, e não pelo arquivo.
+Sem `Email:Servidor` configurado, os e-mails (recuperação de senha, aviso de
+novo interessado) não são enviados: o conteúdo aparece no log da API, de
+onde o link pode ser copiado durante o desenvolvimento.
 
 Autenticação: `POST /api/auth/login` devolve o token; `GET /api/auth/me`
 devolve o fotógrafo da sessão. Contas da carga de demonstração:
@@ -80,6 +92,21 @@ devolve o fotógrafo da sessão. Contas da carga de demonstração:
 |---|---|
 | henrique@clickmanager.com.br | clickmanager2026 |
 | mariana@clickmanager.com.br | clickmanager2026 |
+
+### Painel web
+
+O painel é estático (sem etapa de compilação). Sirva a pasta em
+`http://localhost:5500`, a origem liberada no CORS de desenvolvimento:
+
+```bash
+cd ClickManager.Web
+python3 -m http.server 5500
+```
+
+Abra `http://localhost:5500/login.html`. Quando servido em `localhost`, o
+painel chama a API em `http://localhost:5000/api`; em produção, o endereço
+fica na variável `API` no início de cada página. O `Dockerfile` da pasta
+publica o painel com nginx.
 
 ### Aplicativo móvel
 
@@ -138,10 +165,12 @@ O esquema do banco foi executado e conferido contra uma instância real do
 PostgreSQL 16, conforme a seção seguinte.
 
 O código em C# compila sem avisos (o projeto trata aviso como erro) e a suíte
-de testes passa por completo: 20 testes, entre arquitetura, compatibilidade de
-versões e os recursos de gestão (agenda, clientes, pagamentos, contratos,
-disponibilidade, perfil e galeria). Todas as rotas também foram exercitadas
-contra o PostgreSQL real, e o aplicativo foi executado em emulador Android.
+de testes passa por completo: 26 testes, entre arquitetura, compatibilidade de
+versões, os recursos de gestão (agenda, clientes, pagamentos, contratos,
+disponibilidade, perfil e galeria) e os do painel web (cadastro, recuperação
+de senha, exclusão de conta, contato e link revogável). As rotas também foram
+exercitadas contra o PostgreSQL real; o aplicativo foi executado em emulador
+Android e o painel web, no Firefox.
 
 A suíte de integração usa SQLite em memória e, por isso, não exercita
 procedimentos armazenados nem gatilhos. As regras críticas são aplicadas
@@ -175,14 +204,20 @@ todos os recursos consumidos pelo aplicativo móvel:
 | Área | Recursos |
 |---|---|
 | Autenticação | `POST /api/auth/login`, `GET /api/auth/me`, `PUT /api/auth/profile`, `PUT /api/auth/senha` |
-| Ensaios | `GET /api/v1/ensaios/agenda`, `GET /api/v2/ensaios/agenda`, `GET /api/v2/ensaios/{id}`, `POST /api/ensaios`, `PUT /api/ensaios/{id}`, `POST /api/ensaios/cancelar`, `GET /api/ensaios/indicadores` |
+| Ensaios | `GET /api/v1/ensaios/agenda`, `GET /api/v2/ensaios/agenda`, `GET /api/v2/ensaios/{id}`, `POST /api/ensaios`, `PUT /api/ensaios/{id}`, `POST /api/ensaios/{id}/status`, `POST /api/ensaios/cancelar`, `GET /api/ensaios/indicadores` |
 | Clientes | `GET`, `POST /api/clientes`, `PUT /api/clientes/{id}` |
-| Pagamentos | `GET`, `POST /api/pagamentos` (idempotente pela chave enviada) |
+| Pagamentos | `GET`, `POST /api/pagamentos` (idempotente pela chave enviada; pago ou pendente), `PATCH /api/pagamentos/{id}/confirmar` |
 | Contratos | `GET`, `POST /api/contratos`, `PATCH /api/contratos/{id}/assinar` |
 | Disponibilidade | `GET`, `PUT /api/disponibilidade` |
 | Portfólio | `GET /api/portfolio`, `POST /api/portfolio/upload`, `DELETE /api/portfolio/{id}` |
-| Galeria | `POST /api/v2/ensaios/{id}/imagens`, `GET /api/galeria/{ensaioId}`, `DELETE /api/galeria/imagens/{id}`, `GET /api/galeria/{ensaioId}/link` |
-| Galeria pública | `GET /galeria/publica/{ensaioId}` — página aberta pelo cliente final, autorizada pela assinatura do link, que expira no prazo definido no perfil |
+| Galeria | `POST /api/v2/ensaios/{id}/imagens`, `GET /api/galeria/{ensaioId}`, `DELETE /api/galeria/imagens/{id}`, `GET`/`POST`/`DELETE /api/galeria/{ensaioId}/link` |
+| Galeria pública | `GET /api/galeria-publica/{token}` — dados da página `galeria-publica.html`, aberta pelo cliente final; o link é revogável e expira no prazo definido no perfil |
+| Conta | `POST /api/auth/register`, `POST /api/auth/forgot-password`, `POST /api/auth/reset-password`, `DELETE /api/auth/me` (exclusão definitiva, LGPD), `POST`/`DELETE /api/auth/foto`, `PUT /api/auth/banner`, `POST /api/auth/banner-imagem` |
+| Contato | `POST /api/contato` — interessado da página pública (tabela `leads`) |
+
+As enumerações trafegam como texto (`"Pago"`, `"Agendado"`); números também
+são aceitos na entrada. As rotas abertas (login, cadastro, recuperação de
+senha e contato) têm limite de 10 tentativas por minuto por endereço.
 
 As imagens enviadas ficam na pasta `armazenamento/` (em produção, um volume) e
 são servidas em `/galerias/...` e `/portfolio/...`. A publicação nas lojas e a

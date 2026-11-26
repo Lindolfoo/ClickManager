@@ -55,3 +55,21 @@ internal sealed class ImagemPortfolioConfig : IEntityTypeConfiguration<ImagemPor
         b.HasIndex(i => new { i.FotografoId, i.Ordem });
     }
 }
+
+internal sealed class LeadConfig : IEntityTypeConfiguration<Lead>
+{
+    public void Configure(EntityTypeBuilder<Lead> b)
+    {
+        b.ToTable("leads");
+        b.HasKey(l => l.Id);
+
+        b.Property(l => l.Id).HasColumnName("id").ValueGeneratedOnAdd();
+        b.Property(l => l.Nome).HasColumnName("nome").HasMaxLength(150).IsRequired();
+        b.Property(l => l.Email).HasColumnName("email").HasMaxLength(255).IsRequired();
+        b.Property(l => l.Telefone).HasColumnName("telefone").HasMaxLength(20);
+        b.Property(l => l.Plano).HasColumnName("plano");
+        b.Property(l => l.Mensagem).HasColumnName("mensagem");
+        b.Property(l => l.Convertido).HasColumnName("convertido");
+        b.Property(l => l.CriadoEm).HasColumnName("criado_em");
+    }
+}

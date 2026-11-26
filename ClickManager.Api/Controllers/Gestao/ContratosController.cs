@@ -18,7 +18,7 @@ public sealed class ContratosController(IContratoService contratos) : Controlado
     public async Task<ActionResult<ContratoResponse>> Gerar(
         [FromBody] GerarContratoRequest requisicao, CancellationToken ct)
     {
-        var contrato = await contratos.GerarAsync(FotografoId, requisicao.EnsaioId, ct);
+        var contrato = await contratos.GerarAsync(FotografoId, requisicao.EnsaioId, requisicao.Conteudo, ct);
         return Created($"/api/contratos/{contrato.Id}", contrato);
     }
 

@@ -1,5 +1,6 @@
 using ClickManager.Api.Auth;
 using ClickManager.Api.Data;
+using ClickManager.Api.Infra;
 using ClickManager.Api.Domain;
 using ClickManager.Contracts.Enums;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -30,6 +31,8 @@ public sealed class FabricaDeTestes : WebApplicationFactory<Program>, IAsyncDisp
 {
     private SqliteConnection? _conexao;
 
+    public EmailEmMemoria Emails { get; } = new();
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Testing");
@@ -37,6 +40,8 @@ public sealed class FabricaDeTestes : WebApplicationFactory<Program>, IAsyncDisp
         // A chave real não fica no repositório; o ambiente de teste usa a sua.
         builder.UseSetting("Jwt:Chave", FabricaToken.Opcoes.Chave);
         builder.UseSetting("ConnectionStrings:Principal", "Host=nao-usado-em-teste");
+        builder.UseSetting("App:UrlPainel", "http://painel.teste");
+        builder.UseSetting("LimiteDeTaxa:TentativasPorMinuto", "1000");
 
         builder.ConfigureServices(servicos =>
         {
@@ -59,6 +64,10 @@ public sealed class FabricaDeTestes : WebApplicationFactory<Program>, IAsyncDisp
             servicos.AddDbContext<AppDbContext>(opcoes => opcoes
                 .UseSqlite(_conexao)
                 .ReplaceService<IModelCustomizer, AjusteModeloSqlite>());
+
+            // E-mails ficam em memória, para os testes lerem o link enviado.
+            servicos.RemoveAll<IEnviadorEmail>();
+            servicos.AddSingleton<IEnviadorEmail>(Emails);
 
             // Chave própria do ambiente de teste, independente do appsettings:
             // o token emitido por FabricaToken é validado com ela.

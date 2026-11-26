@@ -22,4 +22,9 @@ public sealed class PagamentosController(IPagamentoService pagamentos) : Control
         var (pagamento, criado) = await pagamentos.RegistrarAsync(FotografoId, requisicao, ct);
         return criado ? Created($"/api/pagamentos/{pagamento.Id}", pagamento) : Ok(pagamento);
     }
+
+    /// <summary>Marca como recebido um pagamento registrado como pendente.</summary>
+    [HttpPatch("{id:long}/confirmar")]
+    public async Task<ActionResult<PagamentoResponse>> Confirmar(long id, CancellationToken ct) =>
+        Ok(await pagamentos.ConfirmarAsync(FotografoId, id, ct));
 }

@@ -44,7 +44,8 @@ public sealed class ApiClient : IApiClient
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
         PropertyNameCaseInsensitive = true,
         // O servidor responde em UTC; as telas exibem o horário do aparelho.
-        Converters = { new DataHoraLocalConverter() }
+        // Enumerações chegam como texto ("Pago"); números também são aceitos.
+        Converters = { new DataHoraLocalConverter(), new System.Text.Json.Serialization.JsonStringEnumConverter() }
     };
 
     public ApiClient(HttpClient http, IConectividade conectividade)

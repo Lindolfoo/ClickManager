@@ -1,7 +1,4 @@
-using System.Globalization;
 using System.Security.Cryptography;
-using System.Text;
-using ClickManager.Api.Auth;
 using ClickManager.Api.Data;
 using ClickManager.Api.Domain;
 using ClickManager.Api.Infra;
@@ -9,32 +6,42 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ClickManager.Api.Services;
 
-public sealed record LinkAssinado(string Caminho, DateTimeOffset ExpiraEm);
+/// <summary>Link vigente da galeria; Token nulo quando não há link ativo.</summary>
+public sealed record LinkGaleria(string? Token, DateTimeOffset? ExpiraEm)
+{
+    public bool Ativo => Token is not null;
+}
 
-public sealed record GaleriaPublica(string Titulo, string Fotografo, IReadOnlyList<ImagemGaleria> Imagens);
+public sealed record GaleriaPublica(
+    string Titulo, DateTimeOffset DataHora, string? Local,
+    string Fotografo, string? Instagram, IReadOnlyList<ImagemGaleria> Imagens);
 
 public interface IGaleriaService
 {
     Task<IReadOnlyList<ImagemGaleria>> ListarAsync(long fotografoId, long ensaioId, CancellationToken ct);
     Task RemoverAsync(long fotografoId, long imagemId, CancellationToken ct);
-    Task<LinkAssinado> GerarLinkAsync(long fotografoId, long ensaioId, CancellationToken ct);
 
-    /// <summary>Galeria aberta por link público; null se a assinatura não confere ou expirou.</summary>
-    Task<GaleriaPublica?> AbrirPorLinkAsync(long ensaioId, long expira, string assinatura, CancellationToken ct);
+    Task<LinkGaleria> ObterLinkAsync(long fotografoId, long ensaioId, CancellationToken ct);
+
+    /// <summary>Devolve o link vigente ou cria um; com <paramref name="regenerar"/>, sempre cria (o anterior para de valer).</summary>
+    Task<LinkGaleria> GerarLinkAsync(long fotografoId, long ensaioId, bool regenerar, CancellationToken ct);
+    Task RevogarLinkAsync(long fotografoId, long ensaioId, CancellationToken ct);
+
+    /// <summary>Galeria aberta pelo link público; null se o token não existe ou venceu.</summary>
+    Task<GaleriaPublica?> AbrirPorTokenAsync(string token, CancellationToken ct);
 }
 
 /// <summary>
-/// Galeria de entrega. O link público é assinado com HMAC e expira no prazo
-/// configurado no perfil do fotógrafo: quem recebe o endereço só vê aquele
-/// ensaio, e só até a data de expiração.
+/// Galeria de entrega. O link público carrega um token aleatório de 256 bits,
+/// revogável a qualquer momento e válido pelo prazo do perfil do fotógrafo.
+/// Quem tem o link vê apenas as fotos daquele ensaio.
 /// </summary>
-public sealed class GaleriaService(
-    AppDbContext contexto, IArmazenamento armazenamento, OpcoesJwt opcoesJwt, TimeProvider relogio)
+public sealed class GaleriaService(AppDbContext contexto, IArmazenamento armazenamento, TimeProvider relogio)
     : IGaleriaService
 {
     public async Task<IReadOnlyList<ImagemGaleria>> ListarAsync(long fotografoId, long ensaioId, CancellationToken ct)
     {
-        await GarantirEnsaioAsync(fotografoId, ensaioId, ct);
+        await ObterEnsaioAsync(fotografoId, ensaioId, ct);
         return await Imagens(ensaioId).ToListAsync(ct);
     }
 
@@ -52,69 +59,77 @@ public sealed class GaleriaService(
         armazenamento.Remover(Armazenamento.Galerias, imagem.EnsaioId, imagem.NomeArquivo);
     }
 
-    public async Task<LinkAssinado> GerarLinkAsync(long fotografoId, long ensaioId, CancellationToken ct)
+    public async Task<LinkGaleria> ObterLinkAsync(long fotografoId, long ensaioId, CancellationToken ct)
     {
-        await GarantirEnsaioAsync(fotografoId, ensaioId, ct);
+        var ensaio = await ObterEnsaioAsync(fotografoId, ensaioId, ct);
+        return Vigente(ensaio);
+    }
+
+    public async Task<LinkGaleria> GerarLinkAsync(long fotografoId, long ensaioId, bool regenerar, CancellationToken ct)
+    {
+        var ensaio = await ObterEnsaioAsync(fotografoId, ensaioId, ct);
+
+        var atual = Vigente(ensaio);
+        if (atual.Ativo && !regenerar)
+            return atual;
 
         var dias = await contexto.Fotografos
             .Where(f => f.Id == fotografoId)
             .Select(f => f.ExpiracaoGaleriaDias)
             .FirstAsync(ct);
 
-        var expiraEm = relogio.GetUtcNow().AddDays(dias);
-        var expira = expiraEm.ToUnixTimeSeconds();
+        var token = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32))
+            .TrimEnd('=').Replace('+', '-').Replace('/', '_');
 
-        var caminho = string.Create(CultureInfo.InvariantCulture,
-            $"/galeria/publica/{ensaioId}?expira={expira}&assinatura={Assinar(ensaioId, expira)}");
+        ensaio.DefinirLinkGaleria(token, relogio.GetUtcNow().AddDays(dias));
+        await contexto.SaveChangesAsync(ct);
 
-        return new LinkAssinado(caminho, DateTimeOffset.FromUnixTimeSeconds(expira));
+        return Vigente(ensaio);
     }
 
-    public async Task<GaleriaPublica?> AbrirPorLinkAsync(
-        long ensaioId, long expira, string assinatura, CancellationToken ct)
+    public async Task RevogarLinkAsync(long fotografoId, long ensaioId, CancellationToken ct)
     {
-        if (relogio.GetUtcNow().ToUnixTimeSeconds() > expira)
+        var ensaio = await ObterEnsaioAsync(fotografoId, ensaioId, ct);
+        ensaio.RevogarLinkGaleria();
+        await contexto.SaveChangesAsync(ct);
+    }
+
+    public async Task<GaleriaPublica?> AbrirPorTokenAsync(string token, CancellationToken ct)
+    {
+        if (string.IsNullOrWhiteSpace(token) || token.Length > 64)
             return null;
 
-        var esperada = Encoding.ASCII.GetBytes(Assinar(ensaioId, expira));
-        var recebida = Encoding.ASCII.GetBytes(assinatura ?? string.Empty);
-
-        // Comparação em tempo constante: não revela quantos caracteres conferem.
-        if (!CryptographicOperations.FixedTimeEquals(esperada, recebida))
-            return null;
+        var agora = relogio.GetUtcNow();
 
         var ensaio = await contexto.Ensaios.AsNoTracking()
-            .Where(e => e.Id == ensaioId)
-            .Select(e => new { e.Titulo, e.FotografoId })
+            .Where(e => e.GaleriaToken == token)
+            .Select(e => new { e.Id, e.Titulo, e.DataHora, e.Local, e.FotografoId, e.GaleriaTokenExpiraEm })
             .FirstOrDefaultAsync(ct);
 
-        if (ensaio is null)
+        if (ensaio is null || ensaio.GaleriaTokenExpiraEm is null || ensaio.GaleriaTokenExpiraEm < agora)
             return null;
 
         var fotografo = await contexto.Fotografos.AsNoTracking()
             .Where(f => f.Id == ensaio.FotografoId)
-            .Select(f => f.Nome)
+            .Select(f => new { f.Nome, f.Instagram })
             .FirstAsync(ct);
 
-        return new GaleriaPublica(ensaio.Titulo, fotografo, await Imagens(ensaioId).ToListAsync(ct));
+        return new GaleriaPublica(ensaio.Titulo, ensaio.DataHora, ensaio.Local,
+                                  fotografo.Nome, fotografo.Instagram,
+                                  await Imagens(ensaio.Id).ToListAsync(ct));
     }
+
+    private LinkGaleria Vigente(Ensaio ensaio) =>
+        ensaio.GaleriaToken is not null && ensaio.GaleriaTokenExpiraEm > relogio.GetUtcNow()
+            ? new LinkGaleria(ensaio.GaleriaToken, ensaio.GaleriaTokenExpiraEm)
+            : new LinkGaleria(null, null);
 
     private IQueryable<ImagemGaleria> Imagens(long ensaioId) =>
         contexto.ImagensGaleria.AsNoTracking()
             .Where(i => i.EnsaioId == ensaioId)
             .OrderBy(i => i.Ordem).ThenBy(i => i.Id);
 
-    private async Task GarantirEnsaioAsync(long fotografoId, long ensaioId, CancellationToken ct)
-    {
-        if (!await contexto.Ensaios.AnyAsync(e => e.Id == ensaioId && e.FotografoId == fotografoId, ct))
-            throw RegraNegocioException.NaoEncontrado("Ensaio");
-    }
-
-    /// <summary>Chave derivada da chave do token, com finalidade própria.</summary>
-    private string Assinar(long ensaioId, long expira)
-    {
-        var chave = SHA256.HashData(Encoding.UTF8.GetBytes("galeria-publica:" + opcoesJwt.Chave));
-        var dados = Encoding.UTF8.GetBytes(string.Create(CultureInfo.InvariantCulture, $"{ensaioId}:{expira}"));
-        return Convert.ToHexString(HMACSHA256.HashData(chave, dados)).ToLowerInvariant();
-    }
+    private async Task<Ensaio> ObterEnsaioAsync(long fotografoId, long ensaioId, CancellationToken ct) =>
+        await contexto.Ensaios.FirstOrDefaultAsync(e => e.Id == ensaioId && e.FotografoId == fotografoId, ct)
+        ?? throw RegraNegocioException.NaoEncontrado("Ensaio");
 }

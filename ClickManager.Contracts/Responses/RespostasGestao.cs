@@ -55,8 +55,38 @@ public sealed record ImagemGaleriaResponse
 /// </remarks>
 public sealed record LinkGaleriaResponse
 {
+    /// <summary>Falso quando não há link vigente (nunca gerado, revogado ou vencido).</summary>
+    public bool Ativo { get; init; } = true;
+    public string? Url { get; init; }
+    public DateTimeOffset? ExpiraEm { get; init; }
+}
+
+/// <summary>Galeria aberta pelo cliente final a partir do link público.</summary>
+public sealed record GaleriaPublicaResponse
+{
+    public required string Titulo { get; init; }
+    public DateTimeOffset DataHora { get; init; }
+    public string? Local { get; init; }
+    public required FotografoPublicoResponse Fotografo { get; init; }
+    public required IReadOnlyList<ImagemPublicaResponse> Imagens { get; init; }
+}
+
+public sealed record FotografoPublicoResponse
+{
+    public required string Nome { get; init; }
+    public string? Instagram { get; init; }
+}
+
+public sealed record ImagemPublicaResponse
+{
     public required string Url { get; init; }
-    public DateTimeOffset ExpiraEm { get; init; }
+}
+
+/// <summary>Resposta de operações sem dado de retorno, com mensagem para exibir.</summary>
+public sealed record MensagemResponse
+{
+    public bool Success { get; init; } = true;
+    public required string Message { get; init; }
 }
 
 /// <summary>Imagem da vitrine pública do fotógrafo.</summary>

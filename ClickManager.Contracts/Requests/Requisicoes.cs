@@ -27,6 +27,9 @@ public sealed record CriarClienteRequest
 
     [MaxLength(40, ErrorMessage = "{0} deve ter no máximo {1} caracteres.")]
     public string? TipoEnsaio { get; init; }
+
+    [MaxLength(1000, ErrorMessage = "{0} deve ter no máximo {1} caracteres.")]
+    public string? Observacoes { get; init; }
 }
 
 public sealed record AgendarEnsaioRequest
@@ -51,6 +54,15 @@ public sealed record RegistrarPagamentoRequest
     [Range(0.01, 999999, ErrorMessage = "{0} deve estar entre {1} e {2}.")] public required decimal Valor { get; init; }
     [Required(ErrorMessage = "Informe o campo {0}.")] public required MetodoPagamento Metodo { get; init; }
     [Required(ErrorMessage = "Informe o campo {0}.")] public required Guid ChaveIdempotencia { get; init; }
+
+    /// <summary>
+    /// Pago (padrão) ou Pendente. O pendente é um valor combinado ainda não
+    /// recebido; não conta como pago até ser confirmado.
+    /// </summary>
+    public StatusPagamento Status { get; init; } = StatusPagamento.Pago;
+
+    /// <summary>Data do recebimento; se ausente, o dia do registro.</summary>
+    public DateOnly? DataPagamento { get; init; }
 }
 
 public sealed record CancelarEnsaioRequest

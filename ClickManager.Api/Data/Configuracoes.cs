@@ -34,6 +34,11 @@ internal sealed class FotografoConfig : IEntityTypeConfiguration<Fotografo>
         b.Property(f => f.Bio).HasColumnName("bio");
         b.Property(f => f.PlanoAtivo).HasColumnName("plano_ativo");
         b.Property(f => f.ExpiracaoGaleriaDias).HasColumnName("expiracao_galeria_dias");
+        b.Property(f => f.FotoUrl).HasColumnName("foto_url").HasMaxLength(500);
+        b.Property(f => f.BannerPreset).HasColumnName("banner_preset").HasMaxLength(20);
+        b.Property(f => f.BannerUrl).HasColumnName("banner_url").HasMaxLength(500);
+        b.Property(f => f.TokenResetHash).HasColumnName("token_reset_hash").HasMaxLength(255);
+        b.Property(f => f.TokenResetExpiraEm).HasColumnName("token_reset_expira_em");
         b.Property(f => f.CriadoEm).HasColumnName("criado_em");
         b.Property(f => f.AtualizadoEm).HasColumnName("atualizado_em");
 
@@ -97,6 +102,8 @@ internal sealed class EnsaioConfig : IEntityTypeConfiguration<Ensaio>
         b.Property(e => e.Valor).HasColumnName("valor").HasPrecision(10, 2);
         b.Property(e => e.Status).HasColumnName("status");
         b.Property(e => e.MotivoCancelamento).HasColumnName("motivo_cancel");
+        b.Property(e => e.GaleriaToken).HasColumnName("galeria_token").HasMaxLength(64);
+        b.Property(e => e.GaleriaTokenExpiraEm).HasColumnName("galeria_token_expira_em");
         b.Property(e => e.AtualizadoEm).HasColumnName("atualizado_em");
 
         // Propriedades derivadas: existem no domínio e não têm coluna. Sem

@@ -15,6 +15,7 @@ public interface IAgendamentoService
     Task AlterarAsync(long fotografoId, long ensaioId, AgendarEnsaioRequest requisicao, CancellationToken ct);
     Task CancelarAsync(long fotografoId, CancelarEnsaioRequest requisicao, CancellationToken ct);
     Task<IndicadoresResponse> ObterIndicadoresAsync(long fotografoId, CancellationToken ct);
+    Task AlterarStatusAsync(long fotografoId, long ensaioId, StatusEnsaio destino, CancellationToken ct);
 }
 
 public sealed class AgendamentoService(AppDbContext contexto, IContratoService contratos)
@@ -87,6 +88,16 @@ public sealed class AgendamentoService(AppDbContext contexto, IContratoService c
         ensaio.Cancelar(Normalizar(requisicao.Motivo));
         ensaio.Contrato?.CancelarSePendente();
 
+        await contexto.SaveChangesAsync(ct);
+    }
+
+    public async Task AlterarStatusAsync(long fotografoId, long ensaioId, StatusEnsaio destino, CancellationToken ct)
+    {
+        var ensaio = await contexto.Ensaios
+            .FirstOrDefaultAsync(e => e.Id == ensaioId && e.FotografoId == fotografoId, ct)
+            ?? throw RegraNegocioException.NaoEncontrado("Ensaio");
+
+        ensaio.AvancarPara(destino);
         await contexto.SaveChangesAsync(ct);
     }
 

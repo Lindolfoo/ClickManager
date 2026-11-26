@@ -1,0 +1,4628 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Click Manager | Dashboard</title>
+  <link rel="icon" href="icons/favicon.ico" />
+  <link rel="icon" type="image/svg+xml" sizes="32x32" href="icons/faviconsvg.svg" />
+  <link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16x16.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/android-chrome-192x192.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="icons/android-chrome-512x512.png" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+  <style>
+/* ============================================================
+   Click Manager v2 – app.html
+   Tema claro/escuro via [data-theme] no <html>
+   ============================================================ */
+
+/* ---------- GOOGLE FONTS ---------- */
+@import url('https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap');
+
+/* ---------- RESET ---------- */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; font-size: 16px; }
+img  { max-width: 100%; display: block; }
+a    { text-decoration: none; }
+
+/* ---------- TEMA CLARO (padrão) ---------- */
+:root {
+  --bg:            #f4f3ff;
+  --bg2:           #eeedf9;
+  --surface:       #ffffff;
+  --surface2:      #f0effe;
+  --border:        #dddaf5;
+  --text:          #1a1730;
+  --text2:         #6b6490;
+  --accent:        #6d28d9;
+  --accent-hover:  #5b21b6;
+  --accent-light:  #ede9fe;
+  --accent-text:   #7c3aed;
+  --success:       #059669;
+  --success-bg:    #d1fae5;
+  --warning:       #d97706;
+  --warning-bg:    #fef3c7;
+  --danger:        #dc2626;
+  --danger-bg:     #fee2e2;
+  --sidebar-bg:    #ffffff;
+  --sidebar-text:  #1a1730;
+  --sidebar-hover: #f0effe;
+  --sidebar-active:#ede9fe;
+  --shadow:        0 1px 3px rgba(109,40,217,.08), 0 4px 16px rgba(109,40,217,.06);
+  --shadow-lg:     0 8px 32px rgba(109,40,217,.12);
+  --radius:        14px;
+  --radius-sm:     8px;
+  --font:          'Sora', sans-serif;
+  --font-mono:     'DM Mono', monospace;
+  --transition:    0.35s ease;
+  --navbar-height: 64px;
+  --sidebar-width: 220px;
+}
+
+/* ---------- TEMA ESCURO ---------- */
+[data-theme="dark"] {
+  --bg:            #0e0c1a;
+  --bg2:           #130f22;
+  --surface:       #1a1630;
+  --surface2:      #221d3a;
+  --border:        #2e2850;
+  --text:          #e8e4ff;
+  --text2:         #9d94c0;
+  --accent:        #a78bfa;
+  --accent-hover:  #8b5cf6;
+  --accent-light:  #2d2455;
+  --accent-text:   #c4b5fd;
+  --success:       #34d399;
+  --success-bg:    #064e3b;
+  --warning:       #fbbf24;
+  --warning-bg:    #451a03;
+  --danger:        #f87171;
+  --danger-bg:     #450a0a;
+  --sidebar-bg:    #130f22;
+  --sidebar-text:  #e8e4ff;
+  --sidebar-hover: #1e1838;
+  --sidebar-active:#2d2455;
+  --shadow:        0 1px 3px rgba(0,0,0,.3), 0 4px 16px rgba(0,0,0,.25);
+  --shadow-lg:     0 8px 32px rgba(0,0,0,.4);
+}
+
+/* ---------- BASE ---------- */
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  transition: background var(--transition), color var(--transition);
+  min-height: 100vh;
+  line-height: 1.6;
+}
+
+/* ---------- SCROLLBAR ---------- */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 99px; }
+
+/* ---------- LAYOUT: SIDEBAR + MAIN ---------- */
+.app-layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+/* ---- SIDEBAR ---- */
+.sidebar {
+  width: var(--sidebar-width);
+  background: var(--sidebar-bg);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  top: 0; left: 0;
+  height: 100vh;
+  z-index: 100;
+  transition: background var(--transition), border-color var(--transition), transform var(--transition);
+}
+
+.sidebar-brand {
+  padding: 20px 20px 16px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sidebar-brand .brand-icon {
+  width: 36px; height: 36px;
+  background: var(--accent);
+  border-radius: 50%;
+  overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+  color: #fff;
+  font-size: 1.1rem;
+  flex-shrink: 0;
+}
+.sidebar-brand .brand-icon.logo-image{background:transparent}
+.sidebar-brand .brand-icon.logo-image img{width:100%;height:100%;object-fit:contain;border-radius:inherit;display:block}
+
+.sidebar-brand .brand-text {
+  font-weight: 700;
+  font-size: .95rem;
+  color: var(--text);
+  line-height: 1.2;
+}
+
+.sidebar-brand .brand-sub {
+  font-size: .7rem;
+  color: var(--text2);
+}
+
+.sidebar-nav {
+  flex: 1;
+  padding: 12px 10px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.nav-section-label {
+  font-size: .65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  color: var(--text2);
+  padding: 12px 10px 4px;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  color: var(--text2);
+  font-size: .875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all var(--transition);
+  border: none;
+  background: none;
+  width: 100%;
+  text-align: left;
+}
+
+.nav-item i { font-size: 1rem; width: 18px; }
+
+.nav-item:hover {
+  background: var(--sidebar-hover);
+  color: var(--text);
+}
+
+.nav-item.active {
+  background: var(--accent-light);
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+.sidebar-footer {
+  padding: 12px 10px;
+  border-top: 1px solid var(--border);
+}
+
+/* ---- MAIN CONTENT ---- */
+.main-content {
+  margin-left: var(--sidebar-width);
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+/* ---- TOP BAR ---- */
+.topbar {
+  height: var(--navbar-height);
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  padding: 0 28px;
+  gap: 16px;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  transition: background var(--transition);
+}
+
+.topbar-title {
+  flex: 1;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+#userAvatarBtn:hover {
+  box-shadow: 0 0 0 3px var(--accent-light);
+}
+
+.btn-icon {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--surface2);
+  color: var(--text2);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  transition: all var(--transition);
+  font-size: .95rem;
+}
+
+.btn-icon:hover { background: var(--accent-light); color: var(--accent); border-color: var(--accent); }
+
+/* ---------- PAGE WRAPPER ---------- */
+.page {
+  display: none;
+  flex: 1;
+  padding: 28px;
+  animation: fadeIn .25s ease;
+}
+
+.page.active { display: block; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ---------- PAGE HEADER ---------- */
+.page-eyebrow {
+  font-size: .7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .12em;
+  color: var(--accent-text);
+  margin-bottom: 4px;
+}
+
+.page-title {
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--text);
+  line-height: 1.1;
+  margin-bottom: 24px;
+}
+
+.page-header-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 28px;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+/* ---------- CARDS ---------- */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  box-shadow: var(--shadow);
+  transition: background var(--transition), border-color var(--transition), box-shadow var(--transition);
+}
+
+.card:hover { box-shadow: var(--shadow-lg); }
+
+.card-label {
+  font-size: .65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .12em;
+  color: var(--accent-text);
+  margin-bottom: 8px;
+}
+
+.card-title {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+
+/* ---------- STAT CARDS ---------- */
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  box-shadow: var(--shadow);
+  transition: all var(--transition);
+}
+
+.stat-card:hover { box-shadow: var(--shadow-lg); transform: translateY(-2px); }
+
+.stat-label {
+  font-size: .75rem;
+  color: var(--text2);
+  font-weight: 500;
+  margin-bottom: 8px;
+}
+
+.stat-value {
+  font-size: 1.8rem;
+  font-weight: 800;
+  color: var(--text);
+  line-height: 1;
+  margin-bottom: 4px;
+}
+
+.stat-sub {
+  font-size: .72rem;
+  color: var(--text2);
+}
+
+/* ---------- HERO CARD (dashboard) ---------- */
+.hero-card {
+  background: linear-gradient(135deg, var(--accent-light) 0%, var(--surface2) 100%);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 32px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+
+.hero-card-body .eyebrow {
+  font-size: .65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .12em;
+  color: var(--accent-text);
+  margin-bottom: 8px;
+}
+
+.hero-card-body h2 {
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: var(--text);
+  line-height: 1.2;
+  margin-bottom: 8px;
+}
+
+.hero-card-body p { color: var(--text2); font-size: .9rem; }
+
+.hero-card-value {
+  text-align: right;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 24px;
+  min-width: 180px;
+  box-shadow: var(--shadow);
+}
+
+.hero-card-value .val-label { font-size: .72rem; color: var(--text2); margin-bottom: 4px; }
+.hero-card-value .val-amount {
+  font-size: 1.8rem;
+  font-weight: 800;
+  color: var(--accent-text);
+  font-family: var(--font-mono);
+}
+.hero-card-value .val-sub { font-size: .72rem; color: var(--text2); margin-top: 4px; }
+
+/* ---------- TWO-COL GRID ---------- */
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+@media (max-width: 900px) { .two-col { grid-template-columns: 1fr; } }
+
+/* ---------- CHARTS (dashboard) ---------- */
+.viz-wrap {
+  --viz-grid:   var(--border);
+  --viz-ink:    var(--text);
+  --viz-muted:  var(--text2);
+  --viz-good:   var(--success);
+  --viz-warn:   var(--warning);
+  --viz-bad:    var(--danger);
+  position: relative;
+}
+.viz-empty { padding: 32px 0; text-align: center; color: var(--text2); font-size: .82rem; }
+.viz-svg { width: 100%; height: auto; overflow: visible; }
+.viz-svg text { font-family: var(--font); fill: var(--viz-muted); font-size: 11px; }
+.viz-gridline { stroke: var(--viz-grid); stroke-width: 1; shape-rendering: crispEdges; }
+.viz-axis-label { fill: var(--viz-muted); }
+.viz-line { fill: none; stroke: var(--accent-text); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.viz-area { fill: var(--accent-text); opacity: .1; }
+.viz-dot { fill: var(--accent-text); stroke: var(--surface); stroke-width: 2; }
+.viz-bar { fill: var(--accent-text); cursor: pointer; transition: opacity .15s; }
+.viz-bar:hover, .viz-bar.is-active { opacity: .75; }
+.viz-hit { fill: transparent; cursor: pointer; }
+.viz-crosshair { stroke: var(--viz-muted); stroke-width: 1; stroke-dasharray: 3 3; opacity: 0; pointer-events: none; }
+.viz-donut-seg { cursor: pointer; transition: opacity .15s, stroke-width .15s; }
+.viz-donut-seg:hover, .viz-donut-seg.is-active { opacity: .85; }
+
+.viz-tooltip {
+  position: absolute;
+  pointer-events: none;
+  background: var(--text);
+  color: var(--surface);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: .78rem;
+  line-height: 1.5;
+  box-shadow: var(--shadow-lg);
+  opacity: 0;
+  transform: translate(-50%, calc(-100% - 10px));
+  transition: opacity .1s;
+  z-index: 20;
+  white-space: nowrap;
+}
+.viz-tooltip.show { opacity: 1; }
+.viz-tooltip .viz-tt-value { font-weight: 700; }
+.viz-tooltip .viz-tt-row { display: flex; align-items: center; gap: 6px; }
+.viz-tooltip .viz-tt-key { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+.viz-legend { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 14px; }
+.viz-legend-item { display: flex; align-items: center; gap: 6px; font-size: .78rem; color: var(--text2); }
+.viz-legend-swatch { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+
+.viz-donut-center-value { font-size: 1.5rem; font-weight: 800; fill: var(--viz-ink); font-family: var(--font-mono); }
+.viz-donut-center-label { font-size: .68rem; fill: var(--viz-muted); }
+
+/* ---------- ENSAIO / CLIENT LIST ITEM ---------- */
+.list-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 16px 20px;
+  margin-bottom: 10px;
+  transition: all var(--transition);
+  cursor: pointer;
+}
+
+.list-item:hover { border-color: var(--accent); box-shadow: var(--shadow); }
+
+.list-item-title { font-weight: 700; font-size: .95rem; color: var(--text); margin-bottom: 4px; }
+.list-item-sub   { font-size: .8rem; color: var(--text2); display: flex; flex-wrap: wrap; gap: 12px; }
+.list-item-sub span { display: flex; align-items: center; gap: 4px; }
+
+/* ---------- BADGE ---------- */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  border-radius: 99px;
+  font-size: .7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+}
+.badge-success { background: var(--success-bg); color: var(--success); }
+.badge-warning { background: var(--warning-bg); color: var(--warning); }
+.badge-danger  { background: var(--danger-bg);  color: var(--danger); }
+.badge-purple  { background: var(--accent-light); color: var(--accent-text); }
+
+/* ---------- TABLE ---------- */
+.cm-table { width: 100%; border-collapse: collapse; }
+.cm-table th {
+  text-align: left;
+  font-size: .72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--text2);
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--border);
+}
+.cm-table td {
+  padding: 14px 16px;
+  font-size: .875rem;
+  color: var(--text);
+  border-bottom: 1px solid var(--border);
+  transition: background var(--transition);
+}
+.cm-table tr:hover td { background: var(--surface2); }
+.cm-table tr:last-child td { border-bottom: none; }
+
+/* ---------- BUTTONS ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 20px;
+  border-radius: var(--radius-sm);
+  font-family: var(--font);
+  font-size: .875rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  transition: all var(--transition);
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #fff;
+}
+.btn-primary:hover { background: var(--accent-hover); transform: translateY(-1px); box-shadow: var(--shadow-lg); }
+
+.btn-outline {
+  background: transparent;
+  color: var(--accent-text);
+  border: 1.5px solid var(--accent);
+}
+.btn-outline:hover { background: var(--accent-light); }
+
+.btn-ghost {
+  background: var(--surface2);
+  color: var(--text2);
+  border: 1px solid var(--border);
+}
+.btn-ghost:hover { background: var(--border); color: var(--text); }
+
+.btn-sm { padding: 6px 14px; font-size: .8rem; }
+.btn-danger { background: var(--danger); color: #fff; }
+.btn-danger:hover { filter: brightness(.9); }
+
+/* ---------- FORM CONTROLS ---------- */
+.form-group { margin-bottom: 16px; }
+.form-label {
+  display: block;
+  font-size: .8rem;
+  font-weight: 600;
+  color: var(--text2);
+  margin-bottom: 6px;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+}
+.form-control, .form-select {
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: .875rem;
+  transition: border-color var(--transition), box-shadow var(--transition);
+}
+.form-control:focus, .form-select:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-light);
+}
+.form-control::placeholder { color: var(--text2); }
+
+/* ---------- CALENDAR (Agenda) ---------- */
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+}
+.cal-header {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.cal-header-day {
+  text-align: center;
+  font-size: .72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  color: var(--text2);
+  padding: 6px 0;
+}
+.cal-day {
+  aspect-ratio: 1;
+  border-radius: var(--radius-sm);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: .8rem;
+  font-weight: 500;
+  color: var(--text2);
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  transition: all var(--transition);
+  position: relative;
+  gap: 2px;
+}
+.cal-day:hover { background: var(--accent-light); color: var(--accent-text); border-color: var(--accent); }
+.cal-day.today { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 700; }
+.cal-day.has-event {
+  background: var(--accent-light);
+  color: var(--text);
+  border-color: var(--accent);
+  font-weight: 700;
+  box-shadow: inset 0 0 0 1px rgba(109,40,217,.08);
+}
+.cal-day.has-event::after {
+  content: '';
+  position: absolute;
+  left: 18%;
+  right: 18%;
+  bottom: 8px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--accent);
+  transition: background var(--transition), transform var(--transition);
+}
+.cal-day.today.has-event::after { background: #fff; }
+.cal-day.blocked { background: var(--bg2); color: var(--text2); opacity: .6; }
+.cal-day.other-month { opacity: .35; }
+.cal-legend-chip {
+  display: inline-block;
+  width: 18px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--accent);
+}
+#toggleDom {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  cursor: pointer;
+  z-index: 2;
+}
+#sliderDom {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: var(--border);
+  border: 1px solid transparent;
+  transition: background var(--transition), border-color var(--transition);
+}
+#sliderDom::before {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0,0,0,.16);
+  transition: transform var(--transition), background var(--transition), box-shadow var(--transition);
+}
+#toggleDom:checked + #sliderDom {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+#toggleDom:checked + #sliderDom::before {
+  transform: translateX(20px);
+  box-shadow: 0 2px 5px rgba(0,0,0,.2);
+}
+.switch-track {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: var(--border);
+  border: 1px solid transparent;
+  transition: background var(--transition), border-color var(--transition);
+}
+.switch-track::before {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0,0,0,.16);
+  transition: transform var(--transition), box-shadow var(--transition);
+}
+.toggle-switch {
+  position: relative;
+  display: inline-flex;
+  width: 48px;
+  height: 24px;
+}
+.toggle-switch input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  cursor: pointer;
+  z-index: 2;
+}
+.toggle-switch input:checked + .switch-track {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.toggle-switch input:checked + .switch-track::before {
+  transform: translateX(24px);
+  box-shadow: 0 2px 5px rgba(0,0,0,.2);
+}
+
+/* ---------- PORTFOLIO GRID ---------- */
+.portfolio-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 12px;
+}
+.portfolio-thumb {
+  aspect-ratio: 1;
+  border-radius: var(--radius-sm);
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+  color: var(--text2);
+  overflow: hidden;
+  position: relative;
+  cursor: pointer;
+  transition: all var(--transition);
+}
+.portfolio-thumb:hover { border-color: var(--accent); box-shadow: var(--shadow); }
+
+/* ---------- MODAL ---------- */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(14,12,26,.7);
+  backdrop-filter: blur(4px);
+  z-index: 200;
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0; pointer-events: none;
+  transition: opacity var(--transition);
+}
+.modal-overlay.open { opacity: 1; pointer-events: all; }
+.modal {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 28px;
+  width: 90%;
+  max-width: 480px;
+  box-shadow: var(--shadow-lg);
+  transform: translateY(20px);
+  transition: transform var(--transition);
+}
+.modal-overlay.open .modal { transform: translateY(0); }
+.modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+.modal-title { font-size: 1.1rem; font-weight: 700; color: var(--text); }
+
+/* ---------- TOAST ---------- */
+.toast-container {
+  position: fixed;
+  bottom: 24px; right: 24px;
+  z-index: 300;
+  display: flex; flex-direction: column; gap: 10px;
+}
+.toast {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  border-radius: var(--radius-sm);
+  padding: 12px 16px;
+  box-shadow: var(--shadow-lg);
+  font-size: .875rem;
+  color: var(--text);
+  min-width: 260px;
+  animation: slideIn .25s ease;
+}
+.toast.success { border-left-color: var(--success); }
+.toast.error   { border-left-color: var(--danger); }
+
+@keyframes slideIn {
+  from { transform: translateX(120%); opacity: 0; }
+  to   { transform: translateX(0);    opacity: 1; }
+}
+
+/* ---------- ALERT INLINE ---------- */
+.alert {
+  padding: 12px 16px;
+  border-radius: var(--radius-sm);
+  font-size: .875rem;
+  margin-bottom: 16px;
+  border: 1px solid transparent;
+}
+.alert-success { background: var(--success-bg); color: var(--success); border-color: var(--success); }
+.alert-danger  { background: var(--danger-bg);  color: var(--danger);  border-color: var(--danger); }
+.alert-warning { background: var(--warning-bg); color: var(--warning); border-color: var(--warning); }
+
+/* ---------- MOBILE NAV ---------- */
+.mobile-bottom-nav,
+.mobile-more-overlay {
+  display: none;
+}
+
+.mobile-bottom-nav {
+  position: fixed;
+  left: 10px;
+  right: 10px;
+  bottom: 10px;
+  z-index: 160;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+  padding: 8px;
+  padding-bottom: max(8px, env(safe-area-inset-bottom));
+  background: var(--surface);
+  background: color-mix(in srgb, var(--surface) 94%, transparent);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  box-shadow: var(--shadow-lg);
+  backdrop-filter: blur(18px);
+}
+
+.mobile-nav-item {
+  min-width: 0;
+  min-height: 48px;
+  border: none;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--text2);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  font-family: var(--font);
+  font-size: .66rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.mobile-nav-item i {
+  font-size: 1.1rem;
+  line-height: 1;
+}
+
+.mobile-nav-item.active,
+.mobile-nav-item[aria-expanded="true"] {
+  background: var(--accent-light);
+  color: var(--accent-text);
+}
+
+.mobile-more-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 155;
+  background: rgba(14,12,26,.36);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--transition);
+}
+
+.mobile-more-overlay.open {
+  opacity: 1;
+  pointer-events: all;
+}
+
+.mobile-more-sheet {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 86px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  box-shadow: var(--shadow-lg);
+  padding: 10px;
+  transform: translateY(12px);
+  transition: transform var(--transition);
+}
+
+.mobile-more-overlay.open .mobile-more-sheet {
+  transform: translateY(0);
+}
+
+.mobile-more-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.mobile-more-item {
+  border: 1px solid var(--border);
+  background: var(--surface2);
+  color: var(--text);
+  border-radius: 12px;
+  min-height: 52px;
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font);
+  font-size: .82rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.mobile-more-item i {
+  color: var(--accent-text);
+  font-size: 1rem;
+}
+
+.mobile-more-item.danger {
+  color: var(--danger);
+}
+
+.mobile-more-item.danger i {
+  color: var(--danger);
+}
+
+@media (max-width: 768px) {
+  .sidebar { display: none; transform: translateX(-100%); }
+  .sidebar.open { transform: translateX(0); box-shadow: var(--shadow-lg); }
+  .main-content { margin-left: 0; }
+  .mobile-bottom-nav { display: grid; }
+  .mobile-more-overlay { display: block; }
+  .page { padding: 16px 16px 104px; }
+  .topbar {
+    padding: 0 12px;
+    gap: 10px;
+  }
+  .topbar-title {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: .95rem;
+  }
+  .topbar-actions { gap: 6px; }
+  .topbar-actions .badge {
+    max-width: 86px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    justify-content: center;
+    padding-inline: 8px;
+  }
+  .btn-icon {
+    width: 34px;
+    height: 34px;
+    flex: 0 0 34px;
+  }
+  #userAvatarBtn {
+    width: 34px !important;
+    height: 34px !important;
+    flex: 0 0 34px !important;
+  }
+  .page-eyebrow { font-size: .64rem; }
+  .page-title {
+    font-size: 1.55rem;
+    margin-bottom: 16px;
+  }
+  .page-header-row {
+    align-items: stretch;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .page-header-row .btn { width: 100%; justify-content: center; }
+  .card {
+    padding: 18px;
+    overflow-x: auto;
+  }
+  .stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .stat-card { padding: 16px; }
+  .stat-value { font-size: 1.45rem; }
+  .hero-card {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 22px;
+  }
+  .hero-card-body h2 { font-size: 1.25rem; }
+  .hero-card-value { text-align: left; width: 100%; }
+  .two-col { grid-template-columns: 1fr; }
+  .cm-table { min-width: 620px; }
+  .calendar-grid,
+  .cal-header { gap: 4px; }
+  .cal-header-day {
+    font-size: .58rem;
+    letter-spacing: 0;
+  }
+  .cal-day {
+    min-height: 38px;
+    font-size: .72rem;
+  }
+  .list-item { padding: 14px; }
+  .list-item-sub { gap: 8px; }
+  .portfolio-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .modal {
+    width: calc(100% - 24px);
+    max-height: calc(100vh - 24px);
+    overflow: auto;
+    padding: 20px;
+  }
+  .toast-container {
+    left: 12px;
+    right: 12px;
+    bottom: 104px;
+  }
+  .toast { min-width: 0; }
+  [style*="display:flex"][style*="gap:8px"] { flex-wrap: wrap; }
+}
+
+@media (max-width: 480px) {
+  .page { padding: 14px 12px 104px; }
+  .topbar-actions .btn-icon[title="NotificaÃ§Ãµes"],
+  .topbar-actions .btn-icon[title="Notificações"] {
+    display: none;
+  }
+  .stat-grid { grid-template-columns: 1fr; }
+  .btn {
+    min-height: 40px;
+    justify-content: center;
+  }
+  .form-control,
+  .form-select {
+    font-size: 16px;
+  }
+  .calendar-grid,
+  .cal-header { gap: 3px; }
+  .cal-day {
+    border-radius: 7px;
+    min-height: 34px;
+    font-size: .68rem;
+  }
+  #page-portfolio > div:first-child {
+    padding: 24px !important;
+    gap: 16px !important;
+  }
+  #portfolioAvatar {
+    width: 88px !important;
+    height: 88px !important;
+    border-radius: 12px !important;
+  }
+  #portfolioNome {
+    font-size: 1.45rem !important;
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (max-width: 768px) {
+  #page-clientes .card,
+  #page-contratos .card,
+  #page-pagamentos .card {
+    overflow: visible;
+  }
+
+  #page-clientes .card > div[style*="display:flex"],
+  #page-contratos .card > div[style*="display:flex"],
+  #page-pagamentos .card > div[style*="display:flex"] {
+    align-items: stretch !important;
+    flex-direction: column;
+    gap: 12px !important;
+  }
+
+  #page-clientes .card .btn,
+  #page-contratos .card .btn,
+  #page-pagamentos .card .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  #page-clientes .cm-table,
+  #page-clientes .cm-table tbody,
+  #page-clientes .cm-table tr,
+  #page-clientes .cm-table td,
+  #page-contratos .cm-table,
+  #page-contratos .cm-table tbody,
+  #page-contratos .cm-table tr,
+  #page-contratos .cm-table td,
+  #page-pagamentos .cm-table,
+  #page-pagamentos .cm-table tbody,
+  #page-pagamentos .cm-table tr,
+  #page-pagamentos .cm-table td {
+    display: block;
+    width: 100%;
+    min-width: 0;
+  }
+
+  #page-clientes .cm-table thead,
+  #page-contratos .cm-table thead,
+  #page-pagamentos .cm-table thead {
+    display: none;
+  }
+
+  #page-clientes .cm-table tr,
+  #page-contratos .cm-table tr,
+  #page-pagamentos .cm-table tr {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 10px;
+    overflow: hidden;
+  }
+
+  #page-clientes .cm-table td,
+  #page-contratos .cm-table td,
+  #page-pagamentos .cm-table td {
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 12px 14px;
+    font-size: .82rem;
+    text-align: right;
+    overflow-wrap: anywhere;
+  }
+
+  #page-clientes .cm-table td:last-child,
+  #page-contratos .cm-table td:last-child,
+  #page-pagamentos .cm-table td:last-child {
+    border-bottom: none;
+  }
+
+  #page-clientes .cm-table td[colspan],
+  #page-contratos .cm-table td[colspan],
+  #page-pagamentos .cm-table td[colspan] {
+    display: block;
+    text-align: center;
+  }
+
+  #page-clientes .cm-table td[colspan]::before,
+  #page-contratos .cm-table td[colspan]::before,
+  #page-pagamentos .cm-table td[colspan]::before {
+    content: none;
+  }
+
+  #page-clientes .cm-table td::before,
+  #page-contratos .cm-table td::before,
+  #page-pagamentos .cm-table td::before {
+    color: var(--text2);
+    content: "";
+    flex: 0 0 92px;
+    font-size: .66rem;
+    font-weight: 800;
+    letter-spacing: .06em;
+    text-align: left;
+    text-transform: uppercase;
+  }
+
+  #page-clientes .cm-table td:nth-child(1)::before { content: "Cliente"; }
+  #page-clientes .cm-table td:nth-child(2)::before { content: "Contato"; }
+  #page-clientes .cm-table td:nth-child(3)::before { content: "Tipo"; }
+  #page-clientes .cm-table td:nth-child(4)::before { content: "Status"; }
+  #page-clientes .cm-table td:nth-child(5)::before { content: "Último"; }
+  #page-clientes .cm-table td:nth-child(6)::before { content: "Ações"; }
+
+  #page-contratos .cm-table td:nth-child(1)::before { content: "Contrato"; }
+  #page-contratos .cm-table td:nth-child(2)::before { content: "Cliente"; }
+  #page-contratos .cm-table td:nth-child(3)::before { content: "Valor"; }
+  #page-contratos .cm-table td:nth-child(4)::before { content: "Status"; }
+  #page-contratos .cm-table td:nth-child(5)::before { content: "Ações"; }
+
+  #page-pagamentos .cm-table td:nth-child(1)::before { content: "Ensaio"; }
+  #page-pagamentos .cm-table td:nth-child(2)::before { content: "Cliente"; }
+  #page-pagamentos .cm-table td:nth-child(3)::before { content: "Valor"; }
+  #page-pagamentos .cm-table td:nth-child(4)::before { content: "Data"; }
+  #page-pagamentos .cm-table td:nth-child(5)::before { content: "Status"; }
+
+  #page-clientes .cm-table td:last-child,
+  #page-contratos .cm-table td:last-child,
+  #page-pagamentos .cm-table td:last-child {
+    align-items: center;
+  }
+
+  #page-clientes .cm-table td:last-child .btn,
+  #page-contratos .cm-table td:last-child .btn,
+  #page-pagamentos .cm-table td:last-child .btn {
+    width: auto;
+    min-height: 34px;
+    padding-inline: 12px;
+  }
+}
+
+/* ---------- LANDING PAGE ---------- */
+.landing {
+  min-height: 100vh;
+  background: var(--bg);
+}
+
+.landing-nav {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 48px;
+  height: var(--navbar-height);
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  position: sticky; top: 0; z-index: 100;
+}
+
+.landing-brand {
+  display: flex; align-items: center; gap: 10px;
+  font-weight: 800; font-size: 1.1rem;
+  color: var(--text);
+}
+
+.landing-brand .l-icon {
+  width: 34px; height: 34px;
+  background: var(--accent);
+  border-radius: 9px;
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; font-size: 1rem;
+}
+
+.landing-nav-links { display: flex; align-items: center; gap: 8px; }
+.landing-nav-links a {
+  padding: 7px 14px;
+  font-size: .875rem;
+  font-weight: 500;
+  color: var(--text2);
+  border-radius: var(--radius-sm);
+  transition: all var(--transition);
+}
+.landing-nav-links a:hover { background: var(--surface2); color: var(--text); }
+
+/* HERO */
+.landing-hero {
+  padding: 80px 48px;
+  max-width: 1200px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 60px;
+  align-items: center;
+}
+
+.hero-eyebrow {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: var(--accent-light);
+  color: var(--accent-text);
+  font-size: .72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  padding: 5px 14px;
+  border-radius: 99px;
+  margin-bottom: 20px;
+}
+
+.hero-h1 {
+  font-size: clamp(2rem, 4vw, 3.2rem);
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--text);
+  margin-bottom: 20px;
+}
+
+.hero-h1 em { color: var(--accent-text); font-style: normal; }
+
+.hero-p {
+  font-size: 1rem;
+  color: var(--text2);
+  line-height: 1.7;
+  margin-bottom: 32px;
+  max-width: 420px;
+}
+
+.hero-ctas { display: flex; gap: 12px; flex-wrap: wrap; }
+
+.hero-stats {
+  display: flex; gap: 32px; margin-top: 40px;
+}
+.hero-stat-num {
+  font-size: 1.8rem;
+  font-weight: 800;
+  color: var(--accent-text);
+  font-family: var(--font-mono);
+  line-height: 1;
+}
+.hero-stat-label { font-size: .75rem; color: var(--text2); margin-top: 2px; }
+
+/* Mockup dashboard preview */
+.hero-visual {
+  position: relative;
+}
+
+.mockup-shell {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+  animation: float 5s ease-in-out infinite;
+}
+
+@keyframes float {
+  0%,100% { transform: translateY(0) rotate(-1deg); }
+  50%      { transform: translateY(-12px) rotate(-1deg); }
+}
+
+.mockup-topbar {
+  background: var(--surface2);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 16px;
+  display: flex; align-items: center; gap: 8px;
+}
+.mockup-dot { width: 10px; height: 10px; border-radius: 50%; }
+.mockup-dot.r { background: #ff5f57; }
+.mockup-dot.y { background: #ffbd2e; }
+.mockup-dot.g { background: #28c840; }
+
+.mockup-body { padding: 16px; }
+.mockup-row { display: grid; grid-template-columns: repeat(4,1fr); gap: 8px; margin-bottom: 12px; }
+.mockup-stat { background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px; }
+.mockup-stat .ms-num { font-size: .9rem; font-weight: 800; color: var(--accent-text); }
+.mockup-stat .ms-lbl { font-size: .6rem; color: var(--text2); }
+.mockup-chart { height: 80px; background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius-sm); display: flex; align-items: flex-end; padding: 8px; gap: 4px; overflow: hidden; }
+.mockup-bar { background: var(--accent); border-radius: 3px 3px 0 0; flex: 1; opacity: .7; transition: height .5s ease; }
+.mockup-bar:nth-child(2) { height: 60%; opacity: .85; }
+.mockup-bar:nth-child(3) { height: 40%; opacity: .6; }
+.mockup-bar:nth-child(4) { height: 80%; opacity: .9; }
+.mockup-bar:nth-child(5) { height: 55%; opacity: .75; }
+.mockup-bar:nth-child(6) { height: 90%; opacity: 1; }
+.mockup-bar:nth-child(7) { height: 70%; opacity: .85; }
+
+/* FEATURES SECTION */
+.landing-section { padding: 80px 48px; max-width: 1200px; margin: 0 auto; }
+
+.section-tag {
+  display: inline-block;
+  background: var(--accent-light);
+  color: var(--accent-text);
+  font-size: .7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  padding: 4px 14px;
+  border-radius: 99px;
+  margin-bottom: 12px;
+}
+
+.section-title {
+  font-size: clamp(1.6rem, 3vw, 2.4rem);
+  font-weight: 800;
+  color: var(--text);
+  line-height: 1.15;
+  margin-bottom: 10px;
+}
+
+.section-sub { font-size: 1rem; color: var(--text2); max-width: 480px; }
+
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 20px;
+  margin-top: 48px;
+}
+
+.feat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 28px 24px;
+  transition: all var(--transition);
+}
+
+.feat-card:hover { box-shadow: var(--shadow-lg); transform: translateY(-4px); border-color: var(--accent); }
+
+.feat-icon {
+  width: 44px; height: 44px;
+  background: var(--accent-light);
+  color: var(--accent-text);
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.2rem;
+  margin-bottom: 16px;
+}
+
+.feat-title { font-size: .95rem; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+.feat-desc  { font-size: .82rem; color: var(--text2); line-height: 1.6; }
+
+/* PRICING */
+.pricing-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
+  margin-top: 48px;
+}
+
+.price-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  padding: 28px;
+  position: relative;
+  transition: all var(--transition);
+}
+
+.price-card.featured {
+  border-color: var(--accent);
+  box-shadow: var(--shadow-lg);
+}
+
+.price-badge {
+  position: absolute; top: -12px; left: 50%; transform: translateX(-50%);
+  background: var(--accent); color: #fff;
+  font-size: .65rem; font-weight: 700; text-transform: uppercase;
+  padding: 3px 14px; border-radius: 99px; letter-spacing: .06em;
+  white-space: nowrap;
+}
+
+.price-name { font-size: .8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--text2); margin-bottom: 8px; }
+.price-amount { font-size: 2.2rem; font-weight: 800; color: var(--text); font-family: var(--font-mono); line-height: 1; }
+.price-amount span { font-size: .9rem; font-weight: 400; color: var(--text2); font-family: var(--font); }
+.price-list { list-style: none; margin: 20px 0; display: flex; flex-direction: column; gap: 9px; }
+.price-list li { font-size: .82rem; color: var(--text2); display: flex; align-items: center; gap: 8px; }
+.price-list li i { color: var(--accent-text); font-size: .9rem; }
+
+/* LANDING FOOTER */
+.landing-footer {
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  padding: 24px 48px;
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 12px;
+}
+.landing-footer p { font-size: .8rem; color: var(--text2); }
+
+@media (max-width: 768px) {
+  .landing-hero { grid-template-columns: 1fr; padding: 40px 20px; gap: 32px; }
+  .hero-visual { display: none; }
+  .landing-nav { padding: 0 20px; }
+  .landing-section { padding: 48px 20px; }
+  .landing-footer { padding: 20px; }
+  .landing-nav-links .hide-mobile { display: none; }
+}
+
+</style>
+</head>
+<body>
+
+<div class="app-layout" id="app-layout">
+
+  <!-- ══════════════════════════════════════════
+       SIDEBAR
+  ══════════════════════════════════════════ -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon logo-image"><img src="icons/logo.svg" alt="Click Manager logo"/></div>
+      <div>
+        <div class="brand-text">Click Manager</div>
+        <div class="brand-sub">Área administrativa</div>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Principal</div>
+      <button class="nav-item active" data-page="dashboard">
+        <i class="bi bi-grid-1x2-fill"></i> Dashboard
+      </button>
+      <button class="nav-item" data-page="agenda">
+        <i class="bi bi-calendar3"></i> Minha Agenda
+      </button>
+
+      <div class="nav-section-label" style="margin-top:8px">Gestão</div>
+      <button class="nav-item" data-page="clientes">
+        <i class="bi bi-people-fill"></i> Clientes
+      </button>
+      <button class="nav-item" data-page="ensaios">
+        <i class="bi bi-camera2"></i> Ensaios
+      </button>
+      <button class="nav-item" data-page="galeria">
+        <i class="bi bi-images"></i> Galeria do Ensaio
+      </button>
+      <button class="nav-item" data-page="contratos">
+        <i class="bi bi-file-earmark-text"></i> Contratos
+      </button>
+      <button class="nav-item" data-page="pagamentos">
+        <i class="bi bi-credit-card"></i> Pagamentos
+      </button>
+
+      <div class="nav-section-label" style="margin-top:8px">Público</div>
+      <button class="nav-item" data-page="portfolio">
+        <i class="bi bi-person-badge"></i> Portfólio
+      </button>
+
+      <div class="nav-section-label" style="margin-top:8px">Sistema</div>
+      <button class="nav-item" data-page="configuracoes">
+        <i class="bi bi-gear"></i> Configurações
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <button id="btnSair" class="nav-item" style="color:var(--danger)">
+        <i class="bi bi-box-arrow-left"></i> Sair
+      </button>
+    </div>
+  </aside>
+
+  <!-- ══════════════════════════════════════════
+       MAIN
+  ══════════════════════════════════════════ -->
+  <div class="main-content">
+
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <span class="topbar-title" id="topbarTitle">Dashboard</span>
+      <div class="topbar-actions">
+        <span id="apiStatus" class="badge badge-warning" title="Status da API">Verificando</span>
+        <button class="btn-icon" id="themeToggle" aria-label="Alternar tema">
+          <i class="bi bi-moon-fill" id="themeIcon"></i>
+        </button>
+        <button class="btn-icon" title="Notificações"><i class="bi bi-bell"></i></button>
+        <div id="userAvatarBtn" title="Ver portfólio" aria-label="Ver portfólio" role="button" tabindex="0" data-goto="portfolio" style="width:36px;height:36px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.8rem;cursor:pointer;overflow:hidden;flex-shrink:0;border:2px solid var(--border)"><span id="userAvatarContent">CM</span></div>
+      </div>
+    </header>
+
+    <!-- ═══ PAGE: DASHBOARD ═══ -->
+    <div class="page active" id="page-dashboard" data-title="Dashboard">
+      <div class="page-eyebrow">Painel do fotógrafo</div>
+      <div class="page-header-row">
+        <h1 class="page-title" style="margin:0">Dashboard</h1>
+        <button class="btn btn-primary" data-goto="portfolio"><i class="bi bi-person-badge"></i> Ver portfólio</button>
+      </div>
+
+      <!-- HERO CARD -->
+      <div class="hero-card">
+        <div class="hero-card-body">
+          <div class="eyebrow">Visão Geral</div>
+          <h2>Acompanhe sua agenda e seus<br>atendimentos desta semana.</h2>
+          <p>Monitore próximos ensaios, recebimentos e os clientes mais recentes sem sair da tela principal.</p>
+        </div>
+        <div class="hero-card-value">
+          <div class="val-label">Média mensal estimada</div>
+          <div class="val-amount" id="statMediaHero">—</div>
+          <div class="val-sub" id="statMediaHeroSub">Calculando...</div>
+        </div>
+      </div>
+
+      <!-- STAT CARDS -->
+      <div class="stat-grid">
+        <div class="stat-card">
+          <div class="stat-label">Próximos ensaios</div>
+          <div class="stat-value" id="statProximos">—</div>
+          <div class="stat-sub">Agenda registrada no sistema</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Pagamentos pendentes</div>
+          <div class="stat-value" id="statPendentes">—</div>
+          <div class="stat-sub">Recebimentos vinculados aos ensaios</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Clientes ativos</div>
+          <div class="stat-value" id="statClientes">—</div>
+          <div class="stat-sub">Base com contrato ativo</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Média estimada mensal</div>
+          <div class="stat-value" id="statMedia" style="font-size:1.4rem;font-family:var(--font-mono)">—</div>
+          <div class="stat-sub">Baseada nos seus ensaios</div>
+        </div>
+      </div>
+
+      <!-- GRÁFICOS: faturamento + ensaios por dia -->
+      <div class="two-col" style="margin-bottom:24px">
+        <div class="card">
+          <div class="card-label">Financeiro · Últimos 7 dias</div>
+          <div class="card-title" style="margin-bottom:16px">Faturamento por dia</div>
+          <div class="viz-wrap" id="vizFaturamento"></div>
+        </div>
+        <div class="card">
+          <div class="card-label">Agenda · Últimos 7 dias</div>
+          <div class="card-title" style="margin-bottom:16px">Ensaios agendados por dia</div>
+          <div class="viz-wrap" id="vizEnsaiosDia"></div>
+        </div>
+      </div>
+
+      <!-- GRÁFICOS: status -->
+      <div class="two-col" style="margin-bottom:24px">
+        <div class="card">
+          <div class="card-label">Financeiro</div>
+          <div class="card-title" style="margin-bottom:16px">Status dos pagamentos</div>
+          <div class="viz-wrap" id="vizStatusPagamentos"></div>
+        </div>
+        <div class="card">
+          <div class="card-label">Agenda</div>
+          <div class="card-title" style="margin-bottom:16px">Status dos ensaios</div>
+          <div class="viz-wrap" id="vizStatusEnsaios"></div>
+        </div>
+      </div>
+
+      <!-- DOIS CARDS -->
+      <div class="two-col">
+        <div class="card">
+          <div class="card-label">Organização · Agenda da semana</div>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+            <div class="card-title">Agenda da semana</div>
+            <button class="btn btn-ghost btn-sm" data-goto="agenda">Abrir Minha Agenda</button>
+          </div>
+          <div id="dashAgendaList"><p style="color:var(--text2);font-size:.85rem;padding:8px 0">Carregando...</p></div>
+        </div>
+
+        <div class="card">
+          <div class="card-label">Disponibilidade · Visão rápida</div>
+          <div class="card-title">Visão rápida</div>
+          <p style="font-size:.85rem;color:var(--text2);margin-bottom:16px">
+            <strong style="color:var(--text)">Disponibilidade controlada pelo fotógrafo</strong><br>
+            Os horários vistos pelo cliente dependem dos dias e períodos configurados em Minha Agenda.
+          </p>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div style="display:flex;justify-content:space-between;font-size:.82rem;padding:8px 12px;background:var(--surface2);border-radius:var(--radius-sm)">
+              <span>Segunda–Sexta</span><span class="badge badge-success">Disponível</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:.82rem;padding:8px 12px;background:var(--surface2);border-radius:var(--radius-sm)">
+              <span>Sábado</span><span class="badge badge-warning">Sob consulta</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:.82rem;padding:8px 12px;background:var(--surface2);border-radius:var(--radius-sm)">
+              <span>Domingo</span><span class="badge badge-danger">Bloqueado</span>
+            </div>
+          </div>
+          <button class="btn btn-outline btn-sm" style="margin-top:16px;width:100%;justify-content:center" data-goto="agenda">
+            <i class="bi bi-calendar3"></i> Gerenciar agenda
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ PAGE: AGENDA ═══ -->
+    <div class="page" id="page-agenda" data-title="Minha Agenda">
+      <div class="page-eyebrow">Planejamento</div>
+      <div class="page-header-row">
+        <h1 class="page-title" style="margin:0">Minha Agenda</h1>
+        <button class="btn btn-primary" data-goto="ensaios"><i class="bi bi-camera2"></i> Gerenciar ensaios</button>
+      </div>
+
+      <div class="hero-card" style="margin-bottom:24px">
+        <div class="hero-card-body">
+          <div class="eyebrow">Disponibilidade Profissional</div>
+          <h2>Organize sua rotina e mostre ao<br>cliente apenas horários realmente livres.</h2>
+          <p>Defina os dias em que você trabalha, escolha os horários disponíveis e acompanhe no calendário as datas com ensaios já agendados.</p>
+        </div>
+        <div class="hero-card-value">
+          <div class="val-label">Status da agenda</div>
+          <div class="val-amount" style="font-size:1.4rem">Atualizada</div>
+          <div class="val-sub">Uso interno e visão do cliente no mesmo fluxo</div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <!-- CALENDÁRIO -->
+        <div class="card">
+          <div class="card-label">Minha Agenda · Calendário de disponibilidade</div>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+            <div class="card-title" style="margin:0">Calendário</div>
+            <div style="display:flex;align-items:center;gap:8px">
+              <button class="btn-icon" id="calPrev"><i class="bi bi-chevron-left"></i></button>
+              <span style="font-size:.85rem;font-weight:600;color:var(--text);min-width:120px;text-align:center" id="calMonthLabel"></span>
+              <button class="btn-icon" id="calNext"><i class="bi bi-chevron-right"></i></button>
+            </div>
+          </div>
+          <p style="font-size:.78rem;color:var(--text2);margin-bottom:12px">
+            <i class="bi bi-info-circle"></i> Mesmo sem ensaios cadastrados, você já pode definir os dias e horários em que trabalha.
+          </p>
+          <div class="cal-header">
+            <div class="cal-header-day">Dom</div>
+            <div class="cal-header-day">Seg</div>
+            <div class="cal-header-day">Ter</div>
+            <div class="cal-header-day">Qua</div>
+            <div class="cal-header-day">Qui</div>
+            <div class="cal-header-day">Sex</div>
+            <div class="cal-header-day">Sáb</div>
+          </div>
+          <div class="calendar-grid" id="calGrid"></div>
+          <div style="display:flex;gap:16px;margin-top:12px;font-size:.72rem;color:var(--text2)">
+            <span><span class="cal-legend-chip"></span>Com ensaio</span>
+            <span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--accent-light);border:2px solid var(--accent);margin-right:4px"></span>Hoje</span>
+          </div>
+        </div>
+
+        <!-- CONFIGURAÇÃO DE DIAS -->
+        <div class="card">
+          <div class="card-label">Configuração do fotógrafo</div>
+          <div class="card-title">Dias e horários de trabalho</div>
+          <!-- Preenchido a partir de GET /api/disponibilidade (mesma grade do aplicativo). -->
+          <div id="dispLista" style="display:flex;flex-direction:column;gap:10px;margin-top:16px">
+            <p style="color:var(--text2);font-size:.85rem">Carregando...</p>
+          </div>
+          <button class="btn btn-primary" id="btnSalvarDisponibilidade" style="margin-top:16px;width:100%;justify-content:center">
+            <i class="bi bi-check2"></i> Salvar configurações
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ PAGE: ENSAIOS ═══ -->
+    <div class="page" id="page-ensaios" data-title="Ensaios">
+      <div class="page-eyebrow">Planejamento</div>
+      <div class="page-header-row">
+        <h1 class="page-title" style="margin:0">Ensaios</h1>
+        <button class="btn btn-primary" id="btnNovoEnsaio"><i class="bi bi-plus-lg"></i> Agendar ensaio</button>
+      </div>
+
+      <div class="card">
+        <div class="card-label">Filtro por data</div>
+        <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:20px">
+          <div class="card-title" style="margin:0;flex:1">Agenda de sessões</div>
+          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+            <div>
+              <label style="font-size:.72rem;color:var(--text2);display:block;margin-bottom:2px">De</label>
+              <input type="date" class="form-control" style="width:auto" id="filterDe" />
+            </div>
+            <div>
+              <label style="font-size:.72rem;color:var(--text2);display:block;margin-bottom:2px">Até</label>
+              <input type="date" class="form-control" style="width:auto" id="filterAte" />
+            </div>
+          </div>
+        </div>
+        <div id="ensaiosList"></div>
+      </div>
+    </div>
+
+    <!-- ═══ PAGE: CLIENTES ═══ -->
+    <div class="page" id="page-clientes" data-title="Clientes">
+      <div class="page-eyebrow">Relacionamento</div>
+      <div class="page-header-row">
+        <h1 class="page-title" style="margin:0">Clientes</h1>
+        <button class="btn btn-primary" id="btnNovoCliente"><i class="bi bi-person-plus-fill"></i> Adicionar cliente</button>
+      </div>
+
+      <div class="card">
+        <div class="card-label">Base ativa</div>
+        <div class="card-title" style="margin-bottom:20px">Lista de clientes</div>
+        <div style="overflow-x:auto">
+          <table class="cm-table">
+            <thead>
+              <tr>
+                <th>Cliente</th>
+                <th>Contato</th>
+                <th>Tipo</th>
+                <th>Status</th>
+                <th>Último ensaio</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="clientesTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ PAGE: GALERIA ═══ -->
+    <div class="page" id="page-galeria" data-title="Galeria do Ensaio">
+      <div class="page-eyebrow">Entrega</div>
+      <div class="page-header-row">
+        <h1 class="page-title" style="margin:0">Galeria do Ensaio</h1>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn btn-ghost" id="btnCompartilharGaleria"><i class="bi bi-share"></i> Compartilhar</button>
+          <button class="btn btn-primary" id="btnEnviarImagens"><i class="bi bi-upload"></i> Enviar imagens</button>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:16px">
+        <label class="form-label" for="galeriaEnsaioAtual">Ensaio</label>
+        <select class="form-select" id="galeriaEnsaioAtual"><option value="">Selecione um ensaio</option></select>
+      </div>
+
+      <div class="card" id="galeriaEmptyCard" style="text-align:center;padding:48px">
+        <i class="bi bi-images" style="font-size:3rem;color:var(--text2);margin-bottom:16px;display:block"></i>
+        <div class="card-title" id="galeriaEmptyTitle">Nenhuma imagem ainda</div>
+        <p id="galeriaEmptyText" style="color:var(--text2);font-size:.875rem;margin-bottom:20px">Selecione um ensaio acima e envie as fotos para montar a galeria de entrega ao cliente.</p>
+        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+          <button class="btn btn-primary" id="btnFazerUpload"><i class="bi bi-upload"></i> Fazer upload</button>
+        </div>
+      </div>
+      <div id="galeriaGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;display:none"></div>
+    </div>
+
+    <!-- ═══ PAGE: CONTRATOS ═══ -->
+    <div class="page" id="page-contratos" data-title="Contratos">
+      <div class="page-eyebrow">Documentos</div>
+      <div class="page-header-row">
+        <h1 class="page-title" style="margin:0">Contratos</h1>
+        <button class="btn btn-primary" id="btnNovoContrato"><i class="bi bi-file-earmark-plus"></i> Novo contrato</button>
+      </div>
+      <div class="two-col" style="margin-bottom:20px">
+        <div class="stat-card">
+          <div class="stat-label">Contratos ativos</div>
+          <div class="stat-value" id="contratoAtivos">—</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Aguardando assinatura</div>
+          <div class="stat-value" id="contratoAguardando">—</div>
+        </div>
+      </div>
+      <div class="card">
+        <table class="cm-table">
+          <thead>
+            <tr><th>Contrato</th><th>Cliente</th><th>Valor</th><th>Status</th><th>Ações</th></tr>
+          </thead>
+          <tbody id="contratosTbody">
+            <tr><td colspan="5" style="text-align:center;color:var(--text2);padding:24px">Carregando...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ═══ PAGE: PAGAMENTOS ═══ -->
+    <div class="page" id="page-pagamentos" data-title="Pagamentos">
+      <div class="page-eyebrow">Financeiro</div>
+      <div class="page-header-row">
+        <h1 class="page-title" style="margin:0">Pagamentos</h1>
+        <button class="btn btn-primary" id="btnRegistrarPagamento"><i class="bi bi-plus-lg"></i> Registrar pagamento</button>
+      </div>
+      <div class="stat-grid" style="margin-bottom:24px">
+        <div class="stat-card">
+          <div class="stat-label">Total recebido</div>
+          <div class="stat-value" id="pagTotalRecebido" style="font-family:var(--font-mono);font-size:1.5rem">—</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Pendente</div>
+          <div class="stat-value" id="pagPendente">—</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Este mês</div>
+          <div class="stat-value" id="pagEsteMes" style="font-family:var(--font-mono);font-size:1.5rem">—</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Média mensal</div>
+          <div class="stat-value" id="pagMedia" style="font-family:var(--font-mono);font-size:1.5rem">—</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title" style="margin-bottom:20px">Histórico</div>
+        <table class="cm-table">
+          <thead>
+            <tr><th>Ensaio</th><th>Cliente</th><th>Valor</th><th>Data</th><th>Status</th></tr>
+          </thead>
+          <tbody id="pagamentosTbody">
+            <tr><td colspan="5" style="text-align:center;color:var(--text2);padding:24px">Carregando...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ═══ PAGE: PORTFÓLIO ═══ -->
+    <div class="page" id="page-portfolio" data-title="Portfólio Público">
+      <!-- HEADER BANNER -->
+      <div id="portfolioBanner" style="background:linear-gradient(135deg,var(--accent) 0%,#4338ca 100%);border-radius:var(--radius);padding:40px;margin-bottom:24px;color:#fff;display:flex;align-items:flex-start;gap:24px;flex-wrap:wrap;background-size:cover;background-position:center">
+        <!-- Avatar -->
+        <div id="portfolioAvatarContainer" style="flex-shrink:0">
+          <img id="portfolioAvatar" src="icons/avatar-placeholder.png" alt="Foto do fotógrafo" style="width:120px;height:120px;border-radius:16px;border:3px solid rgba(255,255,255,.25);object-fit:cover;background:rgba(255,255,255,.1)">
+        </div>
+        
+        <!-- Info -->
+        <div style="flex:1;min-width:280px">
+          <button class="btn" style="background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.3);margin-bottom:16px">
+            <img src="icons/logo.svg" alt="" style="width:16px;height:16px;object-fit:contain"/> Click Manager
+          </button>
+          <div style="font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;opacity:.8;margin-bottom:4px">Portfólio Público</div>
+          <h2 id="portfolioNome" style="font-size:2rem;font-weight:800;margin-bottom:8px">—</h2>
+          <p id="portfolioBio" style="opacity:.8;font-size:.9rem">Atualize sua bio em Configurações para apresentar melhor seu trabalho.</p>
+          <p id="portfolioInsta" style="opacity:.6;font-size:.82rem;margin-top:4px;cursor:pointer" data-goto="configuracoes"><i class="bi bi-instagram"></i> Adicione seu Instagram em Configurações</p>
+        </div>
+      </div>
+
+      <!-- TABS -->
+      <div style="display:flex;gap:8px;margin-bottom:24px">
+        <button class="btn btn-primary btn-sm">Portfólio</button>
+        <button class="btn btn-ghost btn-sm" data-goto="galeria">Galeria do Ensaio</button>
+        <button class="btn btn-ghost btn-sm" data-goto="dashboard">Voltar ao Dashboard</button>
+      </div>
+
+      <!-- GERENCIAMENTO -->
+      <div class="card" style="margin-bottom:16px">
+        <div class="card-label">Gerenciamento</div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+          <div class="card-title" style="margin:0">Editar portfólio</div>
+          <span style="font-size:.8rem;color:var(--text2)" id="portfolioCount">0 imagens</span>
+        </div>
+        <p style="font-size:.82rem;color:var(--text2);margin-bottom:16px">
+          Faça upload das suas imagens em alta qualidade e arraste os cards para definir a ordem de exibição.
+        </p>
+        <div style="display:flex;gap:12px;flex-wrap:wrap">
+          <div style="flex:1;padding:16px;border:1.5px dashed var(--border);border-radius:var(--radius-sm);cursor:pointer" id="uploadArea">
+            <strong style="font-size:.875rem" id="uploadAreaLabel">Enviar imagens</strong>
+            <p style="font-size:.78rem;color:var(--text2);margin-top:4px">Selecione arquivos JPG, PNG ou WEBP para publicar no portfólio.</p>
+          </div>
+          <button class="btn btn-ghost" id="btnLimparPortfolio">Limpar portfólio</button>
+        </div>
+      </div>
+
+      <!-- GRID PORTFÓLIO -->
+      <div class="card">
+        <div id="portfolioGrid">
+          <div style="text-align:center;padding:40px;color:var(--text2)">
+            <i class="bi bi-image" style="font-size:2.5rem;margin-bottom:12px;display:block"></i>
+            <strong>Nenhuma imagem no portfólio</strong>
+            <p style="font-size:.82rem;margin-top:4px">Envie suas fotos para começar a montar a vitrine pública do fotógrafo.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ PAGE: CONFIGURAÇÕES ═══ -->
+    <div class="page" id="page-configuracoes" data-title="Configurações">
+      <div class="page-eyebrow">Sistema</div>
+      <h1 class="page-title">Configurações</h1>
+      <div class="two-col">
+        <div class="card">
+          <div class="card-label">Perfil</div>
+          <div class="card-title" style="margin-bottom:16px">Dados do fotógrafo</div>
+
+          <!-- FOTO DE PERFIL -->
+          <div style="display:flex;align-items:center;gap:16px;padding:16px;background:var(--surface2);border-radius:var(--radius);margin-bottom:20px;border:1px solid var(--border)">
+            <div id="avatarPreviewConf" style="width:72px;height:72px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.5rem;font-weight:700;overflow:hidden;flex-shrink:0;border:3px solid var(--border)">
+              <span id="avatarConfInner">CM</span>
+            </div>
+            <div style="flex:1;min-width:0">
+              <div style="font-weight:600;margin-bottom:3px">Foto de perfil</div>
+              <div style="font-size:.78rem;color:var(--text2);margin-bottom:10px">JPG, PNG ou WEBP · máx. 2 MB</div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <label for="fotoPerfilInput" class="btn btn-outline btn-sm" style="cursor:pointer;display:inline-flex;align-items:center;gap:6px">
+                  <i class="bi bi-camera"></i> Alterar foto
+                </label>
+                <button id="btnRemoverFoto" class="btn btn-ghost btn-sm" style="color:var(--danger);display:none">
+                  <i class="bi bi-trash"></i> Remover
+                </button>
+              </div>
+              <input type="file" id="fotoPerfilInput" accept="image/jpeg,image/png,image/webp" style="display:none">
+            </div>
+          </div>
+
+          <div class="form-group"><label class="form-label">Nome</label><input id="confNome" class="form-control" placeholder="Seu nome" /></div>
+          <div class="form-group"><label class="form-label">E-mail</label><input id="confEmail" class="form-control" placeholder="seu@email.com" readonly /></div>
+          <div class="form-group"><label class="form-label">Instagram</label><input id="confInstagram" class="form-control" placeholder="@seuinstagram" /></div>
+          <div class="form-group"><label class="form-label">Bio</label><textarea id="confBio" class="form-control" rows="3" placeholder="Conte sua história..."></textarea></div>
+          <button id="btnSalvarPerfil" class="btn btn-primary">Salvar perfil</button>
+
+          <div style="border-top:1px solid var(--border);margin-top:20px;padding-top:16px">
+            <label class="form-label">Senha</label>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+              <span style="letter-spacing:3px;color:var(--text2);font-size:.9rem">••••••••</span>
+              <button type="button" id="btnAbrirAlterarSenha" class="btn btn-outline btn-sm">Alterar</button>
+            </div>
+            <div id="senhaExpandida" style="display:none;margin-top:14px">
+              <div class="form-group"><label class="form-label">Senha atual</label><input type="password" id="senhaAtual" class="form-control" placeholder="••••••••" autocomplete="current-password"/></div>
+              <div class="form-group"><label class="form-label">Nova senha</label><input type="password" id="senhaNova" class="form-control" placeholder="Mínimo 8 caracteres" autocomplete="new-password"/></div>
+              <div class="form-group"><label class="form-label">Confirmar nova senha</label><input type="password" id="senhaNovaConfirma" class="form-control" placeholder="Repita a nova senha" autocomplete="new-password"/></div>
+              <div id="senhaErro" style="display:none;color:var(--danger);font-size:.82rem;margin-bottom:8px"></div>
+              <div style="display:flex;gap:8px">
+                <button type="button" id="btnSalvarNovaSenha" class="btn btn-outline btn-sm">Salvar nova senha</button>
+                <button type="button" id="btnCancelarAlterarSenha" class="btn btn-ghost btn-sm">Cancelar</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-label">Portfólio</div>
+          <div class="card-title" style="margin-bottom:16px">Banner do portfólio</div>
+          <p style="font-size:.82rem;color:var(--text2);margin-bottom:14px">Escolha um estilo pronto ou envie sua própria imagem para o topo do seu portfólio público.</p>
+          <div id="bannerPresets" style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px">
+            <button type="button" class="banner-preset-swatch" data-preset="flores" style="width:64px;height:64px;border-radius:12px;border:2px solid transparent;cursor:pointer;background:url('icons/banners/flores.jpg') center/cover no-repeat,linear-gradient(135deg,#f7d9d0 0%,#c97b8b 100%)" title="Flores"></button>
+            <button type="button" class="banner-preset-swatch" data-preset="ceu" style="width:64px;height:64px;border-radius:12px;border:2px solid transparent;cursor:pointer;background:url('icons/banners/ceu.jpg') center/cover no-repeat,linear-gradient(135deg,#cdd7ea 0%,#8fa3c9 100%)" title="Céu"></button>
+            <button type="button" class="banner-preset-swatch" data-preset="vintage" style="width:64px;height:64px;border-radius:12px;border:2px solid transparent;cursor:pointer;background:url('icons/banners/vintage.jpg') center/cover no-repeat,linear-gradient(135deg,#d9b7a0 0%,#8a5a45 100%)" title="Vintage"></button>
+            <button type="button" class="banner-preset-swatch" data-preset="estrelas" style="width:64px;height:64px;border-radius:12px;border:2px solid transparent;cursor:pointer;background:url('icons/banners/estrelas.jpg') center/cover no-repeat,linear-gradient(135deg,#efe6d3 0%,#c9a86a 100%)" title="Estrelas"></button>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+            <label for="bannerImagemInput" class="btn btn-outline btn-sm" style="cursor:pointer;display:inline-flex;align-items:center;gap:6px">
+              <i class="bi bi-image"></i> Enviar imagem personalizada
+            </label>
+            <button id="btnRemoverBannerImagem" class="btn btn-ghost btn-sm" style="color:var(--danger);display:none">
+              <i class="bi bi-trash"></i> Remover imagem
+            </button>
+            <input type="file" id="bannerImagemInput" accept="image/jpeg,image/png,image/webp" style="display:none">
+          </div>
+          <div style="font-size:.78rem;color:var(--text2);margin-top:8px">JPG, PNG ou WEBP · máx. 2 MB</div>
+        </div>
+      </div>
+
+      <div class="card" style="border-color:var(--danger);margin-top:20px">
+        <div class="card-label" style="color:var(--danger)">Zona de risco</div>
+        <div class="card-title" style="margin-bottom:8px">Excluir conta</div>
+        <p style="font-size:.875rem;color:var(--text2);margin-bottom:16px">
+          Remove permanentemente sua conta, clientes, ensaios, contratos, pagamentos e imagens. Essa ação não pode ser desfeita.
+          Veja como tratamos seus dados na <a href="politica-privacidade.html" target="_blank">Política de Privacidade</a>.
+        </p>
+        <button class="btn btn-ghost" id="btnAbrirExcluirConta" style="color:var(--danger);border-color:var(--danger)">
+          <i class="bi bi-trash"></i> Excluir minha conta
+        </button>
+      </div>
+    </div>
+
+  </div><!-- /main-content -->
+</div><!-- /app-layout -->
+
+<!-- ══ MODAIS ══ -->
+
+<!-- Modal: Detalhe do dia no calendário -->
+<div class="modal-overlay" id="modalDiaEnsaio">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modalDiaTitle">Ensaios do dia</div>
+      <button class="btn-icon" data-modal-close="modalDiaEnsaio"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div id="modalDiaBody" style="display:flex;flex-direction:column;gap:12px;margin-top:4px"></div>
+    <div style="margin-top:20px;display:flex;justify-content:flex-end">
+      <button class="btn btn-ghost" data-modal-close="modalDiaEnsaio">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Novo Ensaio -->
+<div class="modal-overlay" id="modalNovoEnsaio">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Agendar ensaio</div>
+      <button class="btn-icon" data-modal-close="modalNovoEnsaio"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="form-group"><label class="form-label">Título *</label><input class="form-control" id="ensaioTitulo" placeholder="Ex: Festa 15 Anos Ana" /></div>
+    <div class="form-group"><label class="form-label">Cliente *</label><input class="form-control" id="ensaioCliente" placeholder="Nome do cliente" /></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div class="form-group"><label class="form-label">Data *</label><input type="date" class="form-control" id="ensaioData" /></div>
+      <div class="form-group"><label class="form-label">Valor</label><input class="form-control" id="ensaioValor" placeholder="700,00" /></div>
+    </div>
+    <div class="form-group"><label class="form-label">Local</label><input class="form-control" id="ensaioLocal" placeholder="Cidade ou endereço" /></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px;padding:0">
+      <div>
+        <label class="form-label" style="margin-bottom:4px">Pagamento</label>
+        <div style="font-size:.78rem;color:var(--text2)">Marque se o pagamento já foi realizado.</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <span id="ensaioPagoStatus" style="font-size:.85rem;color:var(--text2)">Pendente</span>
+        <label class="toggle-switch" aria-label="Status de pagamento">
+          <input type="checkbox" id="ensaioPago" />
+          <span class="switch-track"></span>
+        </label>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:22px">
+      <button class="btn btn-ghost" data-modal-close="modalNovoEnsaio">Cancelar</button>
+      <button class="btn btn-primary" id="btnSalvarEnsaio">Salvar ensaio</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Novo Cliente -->
+<div class="modal-overlay" id="modalNovoCliente">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Adicionar cliente</div>
+      <button class="btn-icon" data-modal-close="modalNovoCliente"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="form-group"><label class="form-label">Nome *</label><input class="form-control" id="clienteNome" placeholder="Nome completo" /></div>
+    <div class="form-group"><label class="form-label">E-mail *</label><input class="form-control" id="clienteEmail" placeholder="email@exemplo.com" /></div>
+    <div class="form-group"><label class="form-label">Telefone</label><input class="form-control" id="clienteTelefone" placeholder="(11) 99999-9999" /></div>
+    <div class="form-group">
+      <label class="form-label">Tipo de ensaio</label>
+      <select class="form-select" id="clienteTipo">
+        <option value="Casamento">Casamento</option>
+        <option value="Newborn">Newborn</option>
+        <option value="Infantil">Infantil</option>
+        <option value="Festa">Festa</option>
+        <option value="Corporativo">Corporativo</option>
+      </select>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:flex-end">
+      <button class="btn btn-ghost" data-modal-close="modalNovoCliente">Cancelar</button>
+      <button class="btn btn-primary" id="btnSalvarCliente">Adicionar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Novo Contrato -->
+<div class="modal-overlay" id="modalNovoContrato">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Novo contrato</div>
+      <button class="btn-icon" data-modal-close="modalNovoContrato"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Ensaio vinculado *</label>
+      <select class="form-select" id="contratoEnsaioId"><option value="">Carregando...</option></select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Conteúdo / observações</label>
+      <textarea class="form-control" id="contratoConteudo" rows="4" placeholder="Descreva os termos, combinações, entregas..."></textarea>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:flex-end">
+      <button class="btn btn-ghost" data-modal-close="modalNovoContrato">Cancelar</button>
+      <button class="btn btn-primary" id="btnSalvarContrato">Criar contrato</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Registrar Pagamento -->
+<div class="modal-overlay" id="modalNovoPagamento">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Registrar pagamento</div>
+      <button class="btn-icon" data-modal-close="modalNovoPagamento"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Ensaio *</label>
+      <select class="form-select" id="pagamentoEnsaioId"><option value="">Selecione o ensaio</option></select>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div class="form-group"><label class="form-label">Valor (R$) *</label><input class="form-control" id="pagamentoValor" placeholder="0,00" /></div>
+      <div class="form-group">
+        <label class="form-label">Método</label>
+        <select class="form-select" id="pagamentoMetodo">
+          <option value="Pix">Pix</option>
+          <option value="CartaoCredito">Cartão de crédito</option>
+          <option value="CartaoDebito">Cartão de débito</option>
+          <option value="Dinheiro">Dinheiro</option>
+          <option value="Transferencia">Transferência</option>
+          <option value="Boleto">Boleto</option>
+        </select>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr;gap:12px">
+      <div class="form-group">
+        <label class="form-label">Status</label>
+        <select class="form-select" id="pagamentoStatus">
+          <option value="Pago">Pago (já recebido)</option>
+          <option value="Pendente">Pendente (combinado, a receber)</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group"><label class="form-label">Data do pagamento</label><input type="date" class="form-control" id="pagamentoData" /></div>
+    <div style="display:flex;gap:10px;justify-content:flex-end">
+      <button class="btn btn-ghost" data-modal-close="modalNovoPagamento">Cancelar</button>
+      <button class="btn btn-primary" id="btnSalvarPagamento">Registrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Upload Galeria -->
+<div class="modal-overlay" id="modalGaleriaUpload">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Enviar imagens</div>
+      <button class="btn-icon" data-modal-close="modalGaleriaUpload"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Ensaio *</label>
+      <select class="form-select" id="galeriaEnsaioId"><option value="">Selecione o ensaio</option></select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Imagens (JPG, PNG, WEBP)</label>
+      <input type="file" id="galeriaFileInput" accept="image/jpeg,image/png,image/webp" multiple style="display:none"/>
+      <div id="galeriaDropArea" style="border:1.5px dashed var(--border);border-radius:var(--radius-sm);padding:24px;text-align:center;cursor:pointer;transition:border-color .2s">
+        <i class="bi bi-images" style="font-size:2rem;color:var(--text3);display:block;margin-bottom:8px"></i>
+        <div style="font-size:.875rem;font-weight:600">Clique para selecionar</div>
+        <div id="galeriaDropLabel" style="font-size:.75rem;color:var(--text2);margin-top:4px">Máx. 10 arquivos · JPG, PNG ou WEBP</div>
+      </div>
+      <div id="galeriaPreview" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"></div>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:flex-end">
+      <button class="btn btn-ghost" data-modal-close="modalGaleriaUpload">Cancelar</button>
+      <button class="btn btn-primary" id="btnEnviarGaleriaOk">Enviar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Compartilhar Galeria -->
+<div class="modal-overlay" id="modalGaleriaLink">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Compartilhar galeria</div>
+      <button class="btn-icon" data-modal-close="modalGaleriaLink"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <p style="font-size:.82rem;color:var(--text2);margin-bottom:16px">
+      Qualquer pessoa com este link consegue ver e baixar as fotos do ensaio, sem precisar de login.
+    </p>
+    <div class="form-group" id="galeriaLinkAtivoGroup" style="display:none">
+      <label class="form-label">Link público</label>
+      <div style="display:flex;gap:8px">
+        <input type="text" class="form-control" id="galeriaLinkUrl" readonly/>
+        <button class="btn btn-ghost" id="btnCopiarLinkGaleria"><i class="bi bi-clipboard"></i></button>
+      </div>
+    </div>
+    <p id="galeriaLinkInativoMsg" style="font-size:.82rem;color:var(--text2);margin-bottom:16px">Este ensaio ainda não tem um link ativo.</p>
+    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:16px">
+      <button class="btn btn-ghost" id="btnRevogarLinkGaleria" style="display:none;color:var(--danger)">Revogar link</button>
+      <button class="btn btn-primary" id="btnGerarLinkGaleria">Gerar link</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Excluir Conta (LGPD) -->
+<div class="modal-overlay" id="modalExcluirConta">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" style="color:var(--danger)">Excluir conta</div>
+      <button class="btn-icon" data-modal-close="modalExcluirConta"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <p style="font-size:.85rem;color:var(--text2);margin-bottom:16px">
+      Esta ação apaga <strong>permanentemente</strong> sua conta e todos os clientes, ensaios, contratos, pagamentos e imagens associados. Não é possível desfazer.
+    </p>
+    <div class="form-group">
+      <label class="form-label">Confirme sua senha para continuar</label>
+      <input type="password" class="form-control" id="excluirContaSenha" placeholder="••••••••" autocomplete="current-password"/>
+    </div>
+    <div id="excluirContaErro" style="display:none;color:var(--danger);font-size:.82rem;margin-bottom:8px"></div>
+    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:16px">
+      <button class="btn btn-ghost" data-modal-close="modalExcluirConta">Cancelar</button>
+      <button class="btn" id="btnConfirmarExcluirConta" style="background:var(--danger);color:#fff">Excluir permanentemente</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- MOBILE NAV -->
+<div class="mobile-more-overlay" id="mobileMoreOverlay" aria-hidden="true">
+  <div class="mobile-more-sheet" role="dialog" aria-label="Mais opções de navegação">
+    <div class="mobile-more-grid">
+      <button class="mobile-more-item" data-goto="galeria"><i class="bi bi-images"></i> Galeria</button>
+      <button class="mobile-more-item" data-goto="contratos"><i class="bi bi-file-earmark-text"></i> Contratos</button>
+      <button class="mobile-more-item" data-goto="pagamentos"><i class="bi bi-credit-card"></i> Pagamentos</button>
+      <button class="mobile-more-item" data-goto="portfolio"><i class="bi bi-person-badge"></i> Portfólio</button>
+      <button class="mobile-more-item" data-goto="configuracoes"><i class="bi bi-gear"></i> Configurações</button>
+      <button class="mobile-more-item danger" id="mobileLogoutBtn"><i class="bi bi-box-arrow-left"></i> Sair</button>
+    </div>
+  </div>
+</div>
+
+<nav class="mobile-bottom-nav" aria-label="Navegação principal">
+  <button class="mobile-nav-item active" data-mobile-page="dashboard" data-goto="dashboard"><i class="bi bi-grid-1x2-fill"></i><span>Início</span></button>
+  <button class="mobile-nav-item" data-mobile-page="agenda" data-goto="agenda"><i class="bi bi-calendar3"></i><span>Agenda</span></button>
+  <button class="mobile-nav-item" data-mobile-page="clientes" data-goto="clientes"><i class="bi bi-people-fill"></i><span>Clientes</span></button>
+  <button class="mobile-nav-item" data-mobile-page="ensaios" data-goto="ensaios"><i class="bi bi-camera2"></i><span>Ensaios</span></button>
+  <button class="mobile-nav-item" id="mobileMoreBtn" type="button" aria-expanded="false" aria-controls="mobileMoreOverlay"><i class="bi bi-three-dots"></i><span>Mais</span></button>
+</nav>
+
+<script>
+/**
+ * Click Manager v2 – main.js
+ * Todos os eventos declarados via JS (sem onclick/onsubmit no HTML)
+ * Tema claro/escuro via data-theme no <html>
+ * Comunicação com API via fetch (AJAX)
+ */
+
+/* ============================================================
+   CONFIG
+   ============================================================ */
+var API = (["localhost","127.0.0.1",""].indexOf(location.hostname) >= 0)
+  ? "http://localhost:5000/api"
+  : "https://clickmanager-api-production.up.railway.app/api";
+
+/* ============================================================
+   1. TEMA CLARO / ESCURO  (corrigido)
+   ============================================================ */
+(function initTheme() {
+  var html = document.documentElement;
+  var btn  = document.getElementById("themeToggle");
+  var icon = document.getElementById("themeIcon");
+  if (!btn) return;
+
+  var saved = localStorage.getItem("cm-theme") ||
+              (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  applyTheme(saved);
+
+  btn.addEventListener("click", function () {
+    applyTheme(html.getAttribute("data-theme") === "dark" ? "light" : "dark");
+  });
+
+  function applyTheme(t) {
+    html.setAttribute("data-theme", t);
+    localStorage.setItem("cm-theme", t);
+    if (icon) icon.className = t === "dark" ? "bi bi-sun-fill" : "bi bi-moon-fill";
+    if (btn)  btn.setAttribute("aria-label", t === "dark" ? "Tema claro" : "Tema escuro");
+  }
+})();
+
+/* ============================================================
+   2. NAVEGAÇÃO SPA (troca de páginas sem recarregar)
+   ============================================================ */
+(function initNav() {
+  // Decide qual layout está ativo (landing ou app)
+  var isApp = !!document.getElementById("app-layout");
+  if (!isApp) return;
+
+  var navItems = document.querySelectorAll(".nav-item[data-page]");
+  var mobileNavItems = document.querySelectorAll(".mobile-nav-item[data-mobile-page]");
+  var mobileMoreBtn = document.getElementById("mobileMoreBtn");
+  var pages    = document.querySelectorAll(".page");
+  var topbarTitle = document.getElementById("topbarTitle");
+
+  navItems.forEach(function (item) {
+    item.addEventListener("click", function () {
+      var target = this.getAttribute("data-page");
+      navigateTo(target);
+    });
+  });
+
+  // Botões que navegam dentro do conteúdo
+  document.addEventListener("click", function (e) {
+    var el = e.target.closest("[data-goto]");
+    if (el) navigateTo(el.getAttribute("data-goto"));
+  });
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Enter" && e.key !== " ") return;
+    var el = e.target.closest("[data-goto]");
+    if (!el) return;
+    e.preventDefault();
+    navigateTo(el.getAttribute("data-goto"));
+  });
+
+  function navigateTo(pageId) {
+    pages.forEach(function (p) { p.classList.remove("active"); });
+    navItems.forEach(function (n) { n.classList.remove("active"); });
+
+    var targetPage = document.getElementById("page-" + pageId);
+    var targetNav  = document.querySelector(".nav-item[data-page='" + pageId + "']");
+
+    if (targetPage) {
+      targetPage.classList.add("active");
+      if (targetNav) targetNav.classList.add("active");
+      mobileNavItems.forEach(function (n) {
+        n.classList.toggle("active", n.getAttribute("data-mobile-page") === pageId);
+      });
+      if (mobileMoreBtn) {
+        var isMorePage = ["galeria", "contratos", "pagamentos", "portfolio", "configuracoes"].indexOf(pageId) >= 0;
+        mobileMoreBtn.classList.toggle("active", isMorePage);
+      }
+      if (topbarTitle) topbarTitle.textContent = targetPage.getAttribute("data-title") || "Click Manager";
+      window.scrollTo(0,0);
+      // Dispara evento customizado (outras partes do JS podem ouvir)
+      document.dispatchEvent(new CustomEvent("pagechange", { detail: { page: pageId } }));
+    }
+  }
+
+  // Ativa dashboard por padrão
+  navigateTo("dashboard");
+})();
+
+/* ============================================================
+   3. MOBILE BOTTOM NAV
+   ============================================================ */
+(function initMobileBottomNav() {
+  var moreBtn = document.getElementById("mobileMoreBtn");
+  var overlay = document.getElementById("mobileMoreOverlay");
+  if (!moreBtn || !overlay) return;
+
+  function setOpen(open) {
+    overlay.classList.toggle("open", open);
+    overlay.setAttribute("aria-hidden", open ? "false" : "true");
+    moreBtn.setAttribute("aria-expanded", open ? "true" : "false");
+  }
+
+  moreBtn.addEventListener("click", function () {
+    setOpen(!overlay.classList.contains("open"));
+  });
+
+  overlay.addEventListener("click", function (e) {
+    if (e.target === overlay || e.target.closest("[data-goto]")) setOpen(false);
+  });
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") setOpen(false);
+  });
+})();
+
+/* ============================================================
+   4. DASHBOARD – carrega dados reais da API
+   ============================================================ */
+(function initDashboard() {
+  document.addEventListener("pagechange", function (e) {
+    if (e.detail.page !== "dashboard") return;
+    loadDashboard();
+  });
+
+  function authHeaders() {
+    var token = localStorage.getItem("cm-token");
+    return token ? { "Authorization": "Bearer " + token, "Content-Type": "application/json" } : { "Content-Type": "application/json" };
+  }
+
+  function set(id, val) { var el = document.getElementById(id); if (el) el.textContent = val; }
+
+  function loadDashboard() {
+    var hoje = new Date().toISOString().slice(0,10);
+
+    var fetchEnsaios = apiEnsaios();
+    var fetchClientes = fetch(API + "/clientes", { headers: authHeaders() }).then(function(r){ return r.ok ? r.json() : []; }).catch(function(){ return []; });
+
+    Promise.all([fetchEnsaios, fetchClientes]).then(function(results) {
+      var ensaios  = results[0];
+      var clientes = results[1];
+
+      var proximos  = ensaios.filter(function(e){ return (e.dataHora || e.data || "").slice(0,10) >= hoje; }).length;
+      var pendentes = ensaios.filter(function(e){ return e.statusPgto === "Pendente" || e.status === "Pendente"; }).length;
+
+      // Média mensal: soma dos valores dos últimos 12 meses ÷ 12
+      var valorTotal = ensaios.reduce(function(acc, e) {
+        var v = parseFloat((e.valor || "0").toString().replace(/[^0-9,.]/g,"").replace(",",".")) || 0;
+        return acc + v;
+      }, 0);
+      var media = ensaios.length > 0 ? (valorTotal / Math.max(1, Math.ceil(ensaios.length / 8))) : 0;
+      var mediaFmt = media > 0 ? "R$" + media.toLocaleString("pt-BR", {maximumFractionDigits:0}) : "R$0";
+
+      set("statProximos",  proximos);
+      set("statPendentes", pendentes);
+      set("statClientes",  clientes.filter(function(c){ return c.status === "Ativo"; }).length);
+      set("statMedia",     mediaFmt);
+      set("statMediaHero", mediaFmt);
+      set("statMediaHeroSub", ensaios.length + " ensaio(s) registrado(s)");
+
+      // Indicador de status da API
+      var el = document.getElementById("apiStatus");
+      if (el) { el.textContent = "Online"; el.className = "badge badge-success"; }
+    }).catch(function(){
+      var el = document.getElementById("apiStatus");
+      if (el) { el.textContent = "Offline"; el.className = "badge badge-danger"; }
+    });
+  }
+
+  loadDashboard();
+})();
+
+/* ============================================================
+   4a-2. GRÁFICOS DO DASHBOARD — faturamento, ensaios por dia,
+   status de pagamentos e de ensaios. SVG desenhado à mão (sem
+   dependência externa), com hover/tooltip acessível.
+   ============================================================ */
+(function initDashboardCharts() {
+  document.addEventListener("pagechange", function (e) {
+    if (e.detail.page !== "dashboard") return;
+    loadCharts();
+  });
+
+  function authHeaders() {
+    var token = localStorage.getItem("cm-token");
+    return token ? { "Authorization": "Bearer " + token } : {};
+  }
+
+  function cssVar(name) {
+    return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  }
+
+  function fmtBRL(v) {
+    return "R$ " + (v || 0).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  // ── Tooltip (compartilhado por todos os gráficos) ──────────
+  var tooltip = document.createElement("div");
+  tooltip.className = "viz-tooltip";
+  document.body.appendChild(tooltip);
+
+  function showTooltip(x, y, rowsHtml) {
+    tooltip.innerHTML = "";
+    rowsHtml.forEach(function (row) {
+      var div = document.createElement("div");
+      div.className = "viz-tt-row";
+      if (row.color) {
+        var key = document.createElement("span");
+        key.className = "viz-tt-key";
+        key.style.background = row.color;
+        div.appendChild(key);
+      }
+      var label = document.createTextNode(row.label + ": ");
+      var strong = document.createElement("span");
+      strong.className = "viz-tt-value";
+      strong.textContent = row.value;
+      div.appendChild(label);
+      div.appendChild(strong);
+      tooltip.appendChild(div);
+    });
+    tooltip.style.left = x + "px";
+    tooltip.style.top  = y + "px";
+    tooltip.classList.add("show");
+  }
+  function hideTooltip() { tooltip.classList.remove("show"); }
+
+  // ── Datas: últimos 7 dias (hoje incluso) ───────────────────
+  function last7Days() {
+    var days = [];
+    for (var i = 6; i >= 0; i--) {
+      var d = new Date();
+      d.setHours(0,0,0,0);
+      d.setDate(d.getDate() - i);
+      days.push(d);
+    }
+    return days;
+  }
+  function dateKey(d) {
+    return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+  }
+  function dayLabel(d) { return String(d.getDate()).padStart(2,"0") + "/" + String(d.getMonth()+1).padStart(2,"0"); }
+
+  function aggregateByDay(items, dateField, valueFn, filterFn) {
+    var days = last7Days();
+    var map = {};
+    days.forEach(function (d) { map[dateKey(d)] = 0; });
+    items.forEach(function (it) {
+      if (filterFn && !filterFn(it)) return;
+      var key = (it[dateField] || "").slice(0, 10);
+      if (key in map) map[key] += valueFn(it);
+    });
+    return days.map(function (d) { return { label: dayLabel(d), value: map[dateKey(d)] }; });
+  }
+
+  function aggregateStatus(items, field, order, colorVars) {
+    var counts = {};
+    items.forEach(function (it) {
+      var v = it[field] || "—";
+      counts[v] = (counts[v] || 0) + 1;
+    });
+    return order
+      .filter(function (k) { return counts[k] > 0; })
+      .map(function (k) { return { label: k, value: counts[k], color: cssVar(colorVars[k]) }; });
+  }
+
+  // ── Gráfico de linha (com área) ─────────────────────────────
+  function renderLine(containerId, data, valueFmt) {
+    var el = document.getElementById(containerId);
+    if (!el) return;
+    var total = data.reduce(function (a, d) { return a + d.value; }, 0);
+    if (total === 0) { el.innerHTML = '<div class="viz-empty">Sem dados nos últimos 7 dias.</div>'; return; }
+
+    var W = 560, H = 200, padL = 8, padR = 8, padT = 16, padB = 28;
+    var innerW = W - padL - padR, innerH = H - padT - padB;
+    var maxVal = Math.max.apply(null, data.map(function (d) { return d.value; })) || 1;
+    var stepX = innerW / (data.length - 1);
+
+    function xAt(i) { return padL + i * stepX; }
+    function yAt(v) { return padT + innerH - (v / maxVal) * innerH; }
+
+    var linePts = data.map(function (d, i) { return xAt(i) + "," + yAt(d.value); }).join(" ");
+    var areaPath = "M" + xAt(0) + "," + (padT + innerH) +
+      " " + data.map(function (d, i) { return "L" + xAt(i) + "," + yAt(d.value); }).join(" ") +
+      " L" + xAt(data.length - 1) + "," + (padT + innerH) + " Z";
+
+    var gridLines = "";
+    for (var g = 0; g <= 3; g++) {
+      var gy = padT + (innerH / 3) * g;
+      gridLines += '<line class="viz-gridline" x1="' + padL + '" x2="' + (W - padR) + '" y1="' + gy + '" y2="' + gy + '"/>';
+    }
+
+    var labels = data.map(function (d, i) {
+      if (i % 2 !== 0 && i !== data.length - 1) return "";
+      return '<text class="viz-axis-label" x="' + xAt(i) + '" y="' + (H - 6) + '" text-anchor="middle">' + d.label + '</text>';
+    }).join("");
+
+    var last = data[data.length - 1];
+    var lastLabel = '<text x="' + xAt(data.length-1) + '" y="' + (yAt(last.value) - 12) + '" text-anchor="end" style="fill:var(--text);font-weight:700;font-size:12px">' + valueFmt(last.value) + '</text>';
+
+    var dots = data.map(function (d, i) {
+      return '<circle class="viz-dot" cx="' + xAt(i) + '" cy="' + yAt(d.value) + '" r="4" opacity="0"/>';
+    }).join("");
+
+    var hits = data.map(function (d, i) {
+      return '<rect class="viz-hit" data-i="' + i + '" x="' + (xAt(i) - stepX/2) + '" y="' + padT + '" width="' + stepX + '" height="' + innerH + '"/>';
+    }).join("");
+
+    el.innerHTML =
+      '<svg class="viz-svg" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid meet">' +
+        gridLines +
+        '<path class="viz-area" d="' + areaPath + '"/>' +
+        '<polyline class="viz-line" points="' + linePts + '"/>' +
+        '<line class="viz-crosshair" id="' + containerId + 'Crosshair" x1="0" x2="0" y1="' + padT + '" y2="' + (padT+innerH) + '"/>' +
+        dots +
+        labels +
+        lastLabel +
+        hits +
+      '</svg>';
+
+    var svg = el.querySelector("svg");
+    var crosshair = el.querySelector("#" + containerId + "Crosshair");
+    var dotEls = el.querySelectorAll(".viz-dot");
+
+    el.querySelectorAll(".viz-hit").forEach(function (hit) {
+      hit.addEventListener("pointermove", function (ev) {
+        var i = parseInt(hit.getAttribute("data-i"), 10);
+        var d = data[i];
+        crosshair.setAttribute("x1", xAt(i)); crosshair.setAttribute("x2", xAt(i));
+        crosshair.style.opacity = 1;
+        dotEls.forEach(function (dot, di) { dot.setAttribute("opacity", di === i ? 1 : 0); });
+        var rect = svg.getBoundingClientRect();
+        var scale = rect.width / W;
+        showTooltip(rect.left + xAt(i) * scale, rect.top + yAt(d.value) * scale + window.scrollY, [
+          { label: d.label, value: valueFmt(d.value), color: cssVar("--accent-text") }
+        ]);
+      });
+      hit.addEventListener("pointerleave", function () {
+        crosshair.style.opacity = 0;
+        dotEls.forEach(function (dot) { dot.setAttribute("opacity", 0); });
+        hideTooltip();
+      });
+    });
+  }
+
+  // ── Gráfico de barras ────────────────────────────────────────
+  function renderBar(containerId, data, valueFmt) {
+    var el = document.getElementById(containerId);
+    if (!el) return;
+    var total = data.reduce(function (a, d) { return a + d.value; }, 0);
+    if (total === 0) { el.innerHTML = '<div class="viz-empty">Sem dados nos últimos 7 dias.</div>'; return; }
+
+    var W = 560, H = 200, padL = 8, padR = 8, padT = 16, padB = 28;
+    var innerW = W - padL - padR, innerH = H - padT - padB;
+    var maxVal = Math.max.apply(null, data.map(function (d) { return d.value; })) || 1;
+    var slot = innerW / data.length;
+    var barW = Math.min(24, slot * 0.5);
+
+    function yAt(v) { return padT + innerH - (v / maxVal) * innerH; }
+
+    var gridLines = "";
+    for (var g = 0; g <= 3; g++) {
+      var gy = padT + (innerH / 3) * g;
+      gridLines += '<line class="viz-gridline" x1="' + padL + '" x2="' + (W - padR) + '" y1="' + gy + '" y2="' + gy + '"/>';
+    }
+
+    var maxIdx = data.reduce(function (best, d, i) { return d.value > data[best].value ? i : best; }, 0);
+
+    var bars = data.map(function (d, i) {
+      var cx = padL + slot * i + slot / 2;
+      var barH = (d.value / maxVal) * innerH;
+      var y = padT + innerH - barH;
+      var r = Math.min(4, barH);
+      var label = (i === maxIdx && d.value > 0)
+        ? '<text x="' + cx + '" y="' + (y - 8) + '" text-anchor="middle" style="fill:var(--text);font-weight:700;font-size:12px">' + valueFmt(d.value) + '</text>'
+        : "";
+      return '<rect class="viz-bar" data-i="' + i + '" x="' + (cx - barW/2) + '" y="' + y + '" width="' + barW + '" height="' + Math.max(barH,1) + '" rx="' + r + '"/>' + label;
+    }).join("");
+
+    var labels = data.map(function (d, i) {
+      var cx = padL + slot * i + slot / 2;
+      return '<text class="viz-axis-label" x="' + cx + '" y="' + (H - 6) + '" text-anchor="middle">' + d.label + '</text>';
+    }).join("");
+
+    el.innerHTML = '<svg class="viz-svg" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid meet">' + gridLines + bars + labels + '</svg>';
+
+    var svg = el.querySelector("svg");
+    el.querySelectorAll(".viz-bar").forEach(function (bar) {
+      bar.addEventListener("pointerenter", function () {
+        bar.classList.add("is-active");
+        var i = parseInt(bar.getAttribute("data-i"), 10);
+        var d = data[i];
+        var rect = svg.getBoundingClientRect();
+        var scale = rect.width / W;
+        var bx = parseFloat(bar.getAttribute("x")) + barW/2;
+        var by = parseFloat(bar.getAttribute("y"));
+        showTooltip(rect.left + bx * scale, rect.top + by * scale + window.scrollY, [
+          { label: d.label, value: valueFmt(d.value), color: cssVar("--accent-text") }
+        ]);
+      });
+      bar.addEventListener("pointerleave", function () { bar.classList.remove("is-active"); hideTooltip(); });
+    });
+  }
+
+  // ── Donut ────────────────────────────────────────────────────
+  function renderDonut(containerId, data, centerLabel) {
+    var el = document.getElementById(containerId);
+    if (!el) return;
+    var total = data.reduce(function (a, d) { return a + d.value; }, 0);
+    if (total === 0) { el.innerHTML = '<div class="viz-empty">Sem dados ainda.</div>'; return; }
+
+    var size = 180, cx = size/2, cy = size/2, r = 62, strokeW = 22;
+    var circumference = 2 * Math.PI * r;
+    var gapDeg = 3; // pequeno respiro entre segmentos (spacer, não borda)
+    var offset = 0;
+
+    var segs = data.map(function (d, i) {
+      var frac = d.value / total;
+      var segLen = Math.max(circumference * frac - gapDeg, 1);
+      var dasharray = segLen + " " + (circumference - segLen);
+      var rotate = (offset / circumference) * 360 - 90;
+      offset += circumference * frac;
+      return '<circle class="viz-donut-seg" data-i="' + i + '" cx="' + cx + '" cy="' + cy + '" r="' + r + '" ' +
+        'fill="none" stroke="' + d.color + '" stroke-width="' + strokeW + '" stroke-dasharray="' + dasharray + '" ' +
+        'stroke-dashoffset="0" transform="rotate(' + rotate + ' ' + cx + ' ' + cy + ')" stroke-linecap="butt"/>';
+    }).join("");
+
+    var legend = data.map(function (d) {
+      return '<div class="viz-legend-item"><span class="viz-legend-swatch" style="background:' + d.color + '"></span>' + d.label + ' · ' + d.value + '</div>';
+    }).join("");
+
+    el.innerHTML =
+      '<div style="display:flex;align-items:center;gap:20px;flex-wrap:wrap">' +
+        '<svg class="viz-svg" style="width:180px;height:180px;flex-shrink:0" viewBox="0 0 ' + size + ' ' + size + '">' +
+          segs +
+          '<text class="viz-donut-center-value" x="' + cx + '" y="' + (cy - 2) + '" text-anchor="middle">' + total + '</text>' +
+          '<text class="viz-donut-center-label" x="' + cx + '" y="' + (cy + 16) + '" text-anchor="middle">' + centerLabel + '</text>' +
+        '</svg>' +
+        '<div class="viz-legend" style="margin-top:0;flex-direction:column;gap:8px">' + legend + '</div>' +
+      '</div>';
+
+    var svg = el.querySelector("svg");
+    el.querySelectorAll(".viz-donut-seg").forEach(function (seg, i) {
+      seg.addEventListener("pointerenter", function (ev) {
+        seg.classList.add("is-active");
+        var d = data[i];
+        var pct = Math.round((d.value / total) * 100);
+        var rect = svg.getBoundingClientRect();
+        showTooltip(rect.left + rect.width/2, rect.top + window.scrollY - 6, [
+          { label: d.label, value: d.value + " (" + pct + "%)", color: d.color }
+        ]);
+      });
+      seg.addEventListener("pointerleave", function () { seg.classList.remove("is-active"); hideTooltip(); });
+    });
+  }
+
+  function loadCharts() {
+    var fetchEnsaios = apiEnsaios();
+    var fetchPagamentos = apiPagamentos();
+
+    Promise.all([fetchEnsaios, fetchPagamentos]).then(function (results) {
+      var ensaios = results[0], pagamentos = results[1];
+
+      var faturamento = aggregateByDay(pagamentos, "dataPagamento",
+        function (p) { return parseFloat(p.valor) || 0; },
+        function (p) { return p.status === "Pago"; });
+      renderLine("vizFaturamento", faturamento, fmtBRL);
+
+      var ensaiosDia = aggregateByDay(ensaios, "dataHora", function () { return 1; }, null);
+      renderBar("vizEnsaiosDia", ensaiosDia, function (v) { return v + (v === 1 ? " ensaio" : " ensaios"); });
+
+      var statusPag = aggregateStatus(pagamentos, "status", ["Pago", "Pendente", "Cancelado"],
+        { "Pago": "--success", "Pendente": "--warning", "Cancelado": "--danger" });
+      renderDonut("vizStatusPagamentos", statusPag, "pagamentos");
+
+      var statusEns = aggregateStatus(ensaios, "status", ["Agendado", "Confirmado", "Realizado", "Entregue", "Cancelado"],
+        { "Agendado": "--text3", "Confirmado": "--accent-text", "Realizado": "--warning", "Entregue": "--success", "Cancelado": "--danger" });
+      renderDonut("vizStatusEnsaios", statusEns, "ensaios");
+    });
+  }
+
+  loadCharts();
+})();
+
+/* ============================================================
+   4b. LOGOUT
+   ============================================================ */
+(function initLogout() {
+  var buttons = [
+    document.getElementById("btnSair"),
+    document.getElementById("mobileLogoutBtn")
+  ].filter(Boolean);
+  if (!buttons.length) return;
+
+  function logout() {
+    localStorage.removeItem("cm-token");
+    localStorage.removeItem("cm-user");
+    localStorage.removeItem("cm-user-id");
+    window.location.href = "login.html";
+  }
+
+  buttons.forEach(function (btn) {
+    btn.addEventListener("click", logout);
+  });
+})();
+
+/* ============================================================
+   5. CALENDÁRIO (Agenda) — dados reais da API
+   ============================================================ */
+(function initCalendar() {
+  var monthEl = document.getElementById("calMonthLabel");
+  var gridEl  = document.getElementById("calGrid");
+  var prevBtn = document.getElementById("calPrev");
+  var nextBtn = document.getElementById("calNext");
+  if (!monthEl || !gridEl) return;
+
+  var today   = new Date();
+  var current = new Date(today.getFullYear(), today.getMonth(), 1);
+  var eventsMap = {}; // { "YYYY-MM-DD": [ ensaio, ... ] }
+
+  function fmtD(d) {
+    return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+  }
+
+  function loadEnsaiosCalendario() {
+    apiEnsaios()
+      .then(function(list) {
+        eventsMap = {};
+        list.forEach(function(e) {
+          var key = (e.dataHora || e.data || "").slice(0,10);
+          if (!key) return;
+          if (!eventsMap[key]) eventsMap[key] = [];
+          eventsMap[key].push(e);
+        });
+        renderCal();
+        renderDashAgenda(list);
+      })
+      .catch(function(){ renderCal(); });
+  }
+
+  function renderCal() {
+    var months = ["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
+    monthEl.textContent = months[current.getMonth()] + " " + current.getFullYear();
+
+    var firstDay    = new Date(current.getFullYear(), current.getMonth(), 1).getDay();
+    var daysInMonth = new Date(current.getFullYear(), current.getMonth()+1, 0).getDate();
+    var daysInPrev  = new Date(current.getFullYear(), current.getMonth(), 0).getDate();
+    var todayStr    = fmtD(today);
+
+    gridEl.innerHTML = "";
+
+    for (var i = firstDay - 1; i >= 0; i--) {
+      var d = document.createElement("div");
+      d.className = "cal-day other-month";
+      d.textContent = daysInPrev - i;
+      gridEl.appendChild(d);
+    }
+
+    for (var day = 1; day <= daysInMonth; day++) {
+      var dateStr = current.getFullYear() + "-" + String(current.getMonth()+1).padStart(2,"0") + "-" + String(day).padStart(2,"0");
+      var isToday = dateStr === todayStr;
+      var ensaiosDia = eventsMap[dateStr] || [];
+      var hasEv = ensaiosDia.length > 0;
+
+      var d = document.createElement("div");
+      d.className = "cal-day" + (isToday ? " today" : "") + (hasEv ? " has-event" : "");
+      d.textContent = day;
+
+      if (hasEv) {
+        (function(lista, ds) {
+          d.addEventListener("click", function() {
+            var title = document.getElementById("modalDiaTitle");
+            var body  = document.getElementById("modalDiaBody");
+            if (!title || !body) return;
+            var parts = ds.split("-");
+            title.textContent = "Ensaios em " + parts[2] + "/" + parts[1] + "/" + parts[0];
+            body.innerHTML = "";
+            lista.forEach(function(e) {
+              var dh = e.dataHora || e.data || "";
+              var hora = dh.length >= 16 ? dh.slice(11,16) : "–";
+              var card = document.createElement("div");
+              card.style.cssText = "padding:14px 16px;background:var(--surface2);border-radius:var(--radius-sm);border-left:3px solid var(--accent)";
+              card.innerHTML =
+                '<div style="font-weight:700;font-size:.95rem;margin-bottom:6px">' + (e.titulo||"Ensaio") + '</div>' +
+                '<div style="font-size:.82rem;color:var(--text2);display:flex;flex-wrap:wrap;gap:10px">' +
+                  '<span><i class="bi bi-person"></i> ' + (e.cliente||"–") + '</span>' +
+                  '<span><i class="bi bi-clock"></i> ' + hora + '</span>' +
+                  '<span><i class="bi bi-geo-alt"></i> ' + (e.local||"–") + '</span>' +
+                  '<span><i class="bi bi-currency-dollar"></i> ' + fmtBRL(e.valor) + '</span>' +
+                  '<span class="badge ' + (e.statusPgto==="Pago"?"badge-success":"badge-warning") + '">' + (e.statusPgto||"–") + '</span>' +
+                '</div>';
+              body.appendChild(card);
+            });
+            openModal("modalDiaEnsaio");
+          });
+        })(ensaiosDia, dateStr);
+      }
+      gridEl.appendChild(d);
+    }
+
+    var total = firstDay + daysInMonth;
+    var remaining = total % 7 === 0 ? 0 : 7 - (total % 7);
+    for (var j = 1; j <= remaining; j++) {
+      var d = document.createElement("div");
+      d.className = "cal-day other-month";
+      d.textContent = j;
+      gridEl.appendChild(d);
+    }
+  }
+
+  function renderDashAgenda(list) {
+    var container = document.getElementById("dashAgendaList");
+    if (!container) return;
+    var hoje = fmtD(today);
+    var proximos = list
+      .filter(function(e){ return (e.dataHora||e.data||"").slice(0,10) >= hoje; })
+      .sort(function(a,b){ return (a.dataHora||a.data||"").localeCompare(b.dataHora||b.data||""); })
+      .slice(0,3);
+
+    if (proximos.length === 0) {
+      container.innerHTML = '<p style="color:var(--text2);font-size:.85rem;padding:8px 0">Nenhum ensaio próximo.</p>';
+      return;
+    }
+    container.innerHTML = "";
+    proximos.forEach(function(e) {
+      var dh = e.dataHora || e.data || "";
+      var dataPart = dh.slice(0,10);
+      var horaPart = dh.length >= 16 ? dh.slice(11,16) : "–";
+      var el = document.createElement("div");
+      el.className = "list-item";
+      el.style.cursor = "default";
+      el.innerHTML =
+        '<div class="list-item-title">' + (e.titulo||"Ensaio") + '</div>' +
+        '<div class="list-item-sub">' +
+          '<span><i class="bi bi-calendar3"></i>' + dataPart + ' · ' + horaPart + '</span>' +
+          '<span><i class="bi bi-person"></i>' + (e.cliente||"–") + '</span>' +
+          (e.local ? '<span><i class="bi bi-geo-alt"></i>' + e.local + '</span>' : '') +
+        '</div>';
+      container.appendChild(el);
+    });
+  }
+
+  if (prevBtn) prevBtn.addEventListener("click", function() { current.setMonth(current.getMonth()-1); renderCal(); });
+  if (nextBtn) nextBtn.addEventListener("click", function() { current.setMonth(current.getMonth()+1); renderCal(); });
+
+  document.addEventListener("pagechange", function(e) {
+    if (e.detail.page === "agenda" || e.detail.page === "dashboard") loadEnsaiosCalendario();
+  });
+
+  loadEnsaiosCalendario();
+})();
+
+/* ============================================================
+   6. FORMULÁRIO DE CONTATO / LANDING
+      Envia via AJAX para a API ASP.NET Core
+   ============================================================ */
+(function initContactForm() {
+  var btn  = document.getElementById("btnSubmit");
+  var form = document.getElementById("contactForm");
+  if (!btn || !form) return;
+
+  var fields = {
+    inputName:  function(v){ return v.trim().length >= 3; },
+    inputEmail: function(v){ return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()); },
+    selectPlan: function(v){ return v !== ""; },
+    checkTerms: function(){ return document.getElementById("checkTerms").checked; },
+  };
+
+  // Limpa validação ao editar
+  Object.keys(fields).forEach(function(id) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    var ev = (el.tagName === "SELECT" || el.type === "checkbox") ? "change" : "input";
+    el.addEventListener(ev, function(){ el.classList.remove("is-valid","is-invalid"); });
+  });
+
+  btn.addEventListener("click", function() {
+    var ok = true;
+    Object.keys(fields).forEach(function(id) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      var v = el.type === "checkbox" ? "x" : el.value;
+      var passes = fields[id](v);
+      el.classList.toggle("is-valid", passes);
+      el.classList.toggle("is-invalid", !passes);
+      if (!passes) ok = false;
+    });
+    if (!ok) return;
+
+    var planos = { starter: "Essencial", pro: "Profissional", studio: "Estudio" };
+    var plano = document.getElementById("selectPlan").value;
+    var payload = {
+      nome:     document.getElementById("inputName").value.trim(),
+      email:    document.getElementById("inputEmail").value.trim(),
+      telefone: (document.getElementById("inputPhone") || {}).value || "",
+      plano:    planos[plano] || null,
+      mensagem: (document.getElementById("inputMessage") || {}).value || "",
+    };
+
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span> Enviando...';
+
+    fetch(API + "/contato", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    })
+    .then(function(r){ return r.json().then(function(d){ return {ok:r.ok, d:d}; }); })
+    .then(function(res) {
+      btn.disabled = false;
+      btn.textContent = "Enviar solicitação";
+      if (res.ok && res.d.success) {
+        showFormAlert("success", "✅ " + res.d.message);
+        form.reset();
+      } else {
+        showFormAlert("danger", "⚠️ " + (res.d.detail || res.d.message || "Erro ao enviar."));
+      }
+    })
+    .catch(function() {
+      btn.disabled = false;
+      btn.textContent = "Enviar solicitação";
+      showFormAlert("danger", "⚠️ Não foi possível conectar ao servidor. Tente novamente em instantes.");
+    });
+  });
+
+  function showFormAlert(type, msg) {
+    var el = document.getElementById("formAlert");
+    if (!el) return;
+    el.className = "alert alert-" + type;
+    el.textContent = msg;
+    el.style.display = "block";
+  }
+})();
+
+/* ============================================================
+   7. MODAL HELPERS
+   ============================================================ */
+window.openModal = function(id) {
+  var m = document.getElementById(id);
+  if (m) m.classList.add("open");
+};
+window.closeModal = function(id) {
+  var m = document.getElementById(id);
+  if (m) m.classList.remove("open");
+};
+
+// Fecha ao clicar fora do modal
+document.addEventListener("click", function(e) {
+  if (e.target.classList.contains("modal-overlay")) {
+    e.target.classList.remove("open");
+  }
+});
+
+// Botões de modal via data-modal-open / data-modal-close
+document.addEventListener("click", function(e) {
+  var opener = e.target.closest("[data-modal-open]");
+  if (opener) openModal(opener.getAttribute("data-modal-open"));
+  var closer = e.target.closest("[data-modal-close]");
+  if (closer) closeModal(closer.getAttribute("data-modal-close"));
+});
+
+/* ============================================================
+   8. TOAST GLOBAL
+   ============================================================ */
+window.showToast = function(msg, type) {
+  var container = document.getElementById("toastContainer");
+  if (!container) return;
+  var toast = document.createElement("div");
+  toast.className = "toast" + (type ? " " + type : "");
+  toast.textContent = msg;
+  container.appendChild(toast);
+  setTimeout(function() {
+    toast.style.opacity = "0";
+    toast.style.transition = "opacity .3s";
+    setTimeout(function(){ toast.remove(); }, 300);
+  }, 3500);
+};
+
+/* ============================================================
+   HELPERS compartilhados
+   ============================================================ */
+function authHdr() {
+  var t = localStorage.getItem("cm-token");
+  return t ? { "Authorization": "Bearer " + t, "Content-Type": "application/json" }
+           : { "Content-Type": "application/json" };
+}
+function fmtBRL(v) {
+  var n = parseFloat((v||"0").toString().replace(/[^0-9,.]/g,"").replace(",",".")) || 0;
+  return "R$ " + n.toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+function fmtDate(s) {
+  if (!s) return "–";
+  // Data pura (AAAA-MM-DD) é dia do calendário, não instante: sem isso o
+  // fuso a deslocaria para a véspera.
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) { var p = s.split("-"); return p[2] + "/" + p[1] + "/" + p[0]; }
+  var d = new Date(s); if (isNaN(d)) return s;
+  return d.toLocaleDateString("pt-BR");
+}
+
+/* ── Adaptadores da API ─────────────────────────────────────────
+   A API responde em UTC e com nomes do contrato compartilhado com o
+   aplicativo (clienteNome, situacaoFinanceira...). Estas funções
+   convertem para o horário local e acrescentam os nomes que as telas
+   do painel usam (cliente, statusPgto...). */
+function localIso(s) {
+  if (!s) return "";
+  var d = new Date(s); if (isNaN(d)) return s;
+  function p(n) { return String(n).padStart(2, "0"); }
+  return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) +
+         "T" + p(d.getHours()) + ":" + p(d.getMinutes());
+}
+function lerLista(r, campo) {
+  if (!r.ok) return [];
+  return r.json().then(function (d) { return campo ? (d[campo] || []) : (d || []); });
+}
+function apiEnsaios() {
+  return fetch(API + "/v2/ensaios/agenda?pagina=1&tamanho=200", { headers: authHdr() })
+    .then(function (r) { return lerLista(r, "itens"); })
+    .then(function (list) {
+      return list.map(function (e) {
+        e.dataHora   = localIso(e.dataHora);
+        e.cliente    = e.clienteNome;
+        e.statusPgto = e.situacaoFinanceira;
+        e.contrato   = e.contratoNumero;
+        return e;
+      });
+    })
+    .catch(function () { return []; });
+}
+function apiContratos() {
+  return fetch(API + "/contratos", { headers: authHdr() })
+    .then(function (r) { return lerLista(r); })
+    .then(function (list) {
+      return list.map(function (c) { c.cliente = c.clienteNome; c.ensaio = c.ensaioTitulo; return c; });
+    });
+}
+function apiPagamentos() {
+  return fetch(API + "/pagamentos", { headers: authHdr() })
+    .then(function (r) { return lerLista(r); })
+    .then(function (list) {
+      return list.map(function (p) { p.cliente = p.clienteNome; p.ensaio = p.ensaioTitulo; return p; });
+    })
+    .catch(function () { return []; });
+}
+/** Mensagem da API (campo detail do ProblemDetails) ou a mensagem padrão. */
+function lerErro(r, padrao) {
+  return r.json()
+    .then(function (d) { return (d && (d.detail || d.message || d.title)) || padrao; })
+    .catch(function () { return padrao; });
+}
+function falhaApi(padrao) {
+  return function (r) {
+    return lerErro(r, padrao).then(function (msg) { return Promise.reject(new Error(msg)); });
+  };
+}
+/** Chave de idempotência: gerada no clique, reaproveitada se o envio repetir. */
+function novaChave() {
+  if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+  var b = crypto.getRandomValues(new Uint8Array(16));
+  b[6] = (b[6] & 15) | 64; b[8] = (b[8] & 63) | 128;
+  var h = Array.from(b, function (x) { return x.toString(16).padStart(2, "0"); }).join("");
+  return h.slice(0,8)+"-"+h.slice(8,12)+"-"+h.slice(12,16)+"-"+h.slice(16,20)+"-"+h.slice(20);
+}
+
+/* ============================================================
+   9. ENSAIOS — dados reais da API
+   ============================================================ */
+(function initEnsaios() {
+  var ensaiosTodos = [];
+
+  function loadEnsaios() {
+    var container = document.getElementById("ensaiosList");
+    if (container) container.innerHTML = '<p style="color:var(--text2);text-align:center;padding:24px">Carregando...</p>';
+    apiEnsaios()
+      .then(function(list){ ensaiosTodos = list; renderFiltrados(); })
+      .catch(function(){ ensaiosTodos = []; renderFiltrados(); });
+  }
+
+  function renderFiltrados() {
+    var de  = (document.getElementById("filterDe")||{}).value  || "";
+    var ate = (document.getElementById("filterAte")||{}).value || "";
+    var list = ensaiosTodos.filter(function(e) {
+      var d = (e.dataHora || e.data || "").slice(0,10);
+      if (de  && d < de)  return false;
+      if (ate && d > ate) return false;
+      return true;
+    });
+    renderEnsaios(list);
+  }
+
+  document.addEventListener("pagechange", function(e) {
+    if (e.detail.page === "ensaios") loadEnsaios();
+  });
+
+  document.addEventListener("change", function(e) {
+    if (e.target.id === "filterDe" || e.target.id === "filterAte") renderFiltrados();
+  });
+
+  document.addEventListener("click", function(e) {
+    if (e.target.closest("#btnNovoEnsaio")) openModal("modalNovoEnsaio");
+  });
+
+  document.addEventListener("click", function(e) {
+    if (!e.target.closest("#btnSalvarEnsaio")) return;
+    var titulo      = ((document.getElementById("ensaioTitulo")||{}).value||"").trim();
+    var clienteNome = ((document.getElementById("ensaioCliente")||{}).value||"").trim();
+    var data        = (document.getElementById("ensaioData")||{}).value||"";
+    var local       = ((document.getElementById("ensaioLocal")||{}).value||"").trim();
+    var valorStr    = (document.getElementById("ensaioValor")||{}).value||"";
+    if (!titulo || !clienteNome || !data) { showToast("Preencha os campos obrigatórios.", "error"); return; }
+    var valorNum = parseFloat(valorStr.replace(",",".")) || 0;
+    var btn = document.getElementById("btnSalvarEnsaio");
+    if (btn) { btn.disabled = true; btn.textContent = "Salvando..."; }
+
+    // 1. Busca clientes existentes para encontrar ou criar o cliente pelo nome
+    fetch(API + "/clientes", { headers: authHdr() })
+      .then(function(r){ return r.ok ? r.json() : []; })
+      .then(function(clientes) {
+        var match = clientes.find(function(c){ return c.nome.toLowerCase() === clienteNome.toLowerCase(); });
+        if (match) return match.id;
+        // Cliente não existe — cria
+        return fetch(API + "/clientes", {
+          method:"POST", headers: authHdr(),
+          body: JSON.stringify({ nome: clienteNome, status: "Ativo" })
+        }).then(function(r){ return r.ok ? r.json() : Promise.reject("Erro ao criar cliente"); })
+          .then(function(c){ return c.id; });
+      })
+      .then(function(clienteId) {
+        return fetch(API + "/ensaios", {
+          method:"POST", headers: authHdr(),
+          // Horário local do navegador convertido para UTC, como a API espera.
+          body: JSON.stringify({ clienteId: clienteId, titulo: titulo, dataHora: new Date(data + "T10:00:00").toISOString(), local: local, valor: valorNum })
+        });
+      })
+      .then(function(r){ return r.ok ? r.json() : falhaApi("Erro ao salvar ensaio.")(r); })
+      .then(function(ensaio){
+        // "Já está pago" registra um lançamento do valor total.
+        var pago = !!document.getElementById("ensaioPago") && document.getElementById("ensaioPago").checked;
+        if (!pago || !(ensaio.valor > 0)) return;
+        return fetch(API + "/pagamentos", {
+          method:"POST", headers: authHdr(),
+          body: JSON.stringify({ ensaioId: ensaio.id, valor: ensaio.valor, metodo: "Pix", chaveIdempotencia: novaChave() })
+        }).then(function(r){ if (!r.ok) showToast("Ensaio salvo, mas o pagamento não foi registrado.", "warning"); });
+      })
+      .then(function(){
+        closeModal("modalNovoEnsaio");
+        showToast("Ensaio agendado com sucesso!", "success");
+        loadEnsaios();
+      })
+      .catch(function(err){ console.error(err); showToast(err.message || "Erro ao salvar ensaio.", "error"); })
+      .finally(function(){ if (btn) { btn.disabled = false; btn.textContent = "Salvar ensaio"; } });
+  });
+
+  function renderEnsaios(list) {
+    var container = document.getElementById("ensaiosList");
+    if (!container) return;
+    container.innerHTML = "";
+    if (!list || list.length === 0) {
+      container.innerHTML = '<p style="color:var(--text2);text-align:center;padding:32px">Nenhum ensaio encontrado.</p>';
+      return;
+    }
+    list.forEach(function(e) {
+      var dh = e.dataHora || e.data || "";
+      var dataPart = dh.slice(0,10);
+      var horaPart = dh.length >= 16 ? dh.slice(11,16) : "–";
+      var statusPgto = e.statusPgto || e.status || "–";
+      var el = document.createElement("div");
+      el.className = "list-item";
+      el.innerHTML =
+        '<div class="list-item-title">' + (e.titulo||"") + '</div>' +
+        '<div class="list-item-sub">' +
+          '<span><i class="bi bi-person"></i>' + (e.cliente||"") + '</span>' +
+          '<span><i class="bi bi-calendar3"></i>' + dataPart + ' · ' + horaPart + '</span>' +
+          '<span><i class="bi bi-geo-alt"></i>' + (e.local||"–") + '</span>' +
+          (e.contrato ? '<span><i class="bi bi-file-text"></i>' + e.contrato + '</span>' : '') +
+          '<span><i class="bi bi-currency-dollar"></i>' + fmtBRL(e.valor) + '</span>' +
+          '<span class="badge ' + (statusPgto==="Pago"?"badge-success":"badge-warning") + '">' + statusPgto + '</span>' +
+          '<span class="badge">' + (e.status||"Agendado") + '</span>' +
+        '</div>' +
+        '<button class="btn btn-ghost btn-sm btn-editar-ensaio" data-id="' + e.id + '" style="margin-top:8px">Editar</button>';
+      container.appendChild(el);
+    });
+  }
+
+  // ── Editar ensaio ────────────────────────────────────────
+  document.addEventListener("click", function (e) {
+    var btn = e.target.closest(".btn-editar-ensaio");
+    if (!btn) return;
+    var en = ensaiosTodos.find(function (x) { return x.id === parseInt(btn.dataset.id); });
+    if (!en) return;
+    var ex = document.getElementById("modalEditarEnsaio"); if (ex) ex.remove();
+    var m = document.createElement("div");
+    m.id = "modalEditarEnsaio"; m.className = "modal-overlay";
+    var dh = en.dataHora || "";
+    var dataVal = dh.slice(0, 16); // yyyy-MM-ddTHH:mm p/ datetime-local
+    m.innerHTML =
+      '<div class="modal">' +
+        '<div class="modal-header"><div class="modal-title">Editar ensaio</div>' +
+        '<button class="btn-icon" id="btnFecharEditEnsaio"><i class="bi bi-x-lg"></i></button></div>' +
+        '<div class="form-group"><label class="form-label">Título *</label><input class="form-control" id="editEnsaioTitulo" value="' + (en.titulo||"").replace(/"/g,"&quot;") + '" /></div>' +
+        '<div class="form-group"><label class="form-label">Data e hora *</label><input type="datetime-local" class="form-control" id="editEnsaioData" value="' + dataVal + '" /></div>' +
+        '<div class="form-group"><label class="form-label">Local</label><input class="form-control" id="editEnsaioLocal" value="' + (en.local||"").replace(/"/g,"&quot;") + '" /></div>' +
+        '<div class="form-group"><label class="form-label">Valor</label><input class="form-control" id="editEnsaioValor" value="' + (en.valor||0) + '" /></div>' +
+        '<div class="form-group"><label class="form-label">Status</label>' +
+        '<select class="form-select" id="editEnsaioStatus">' +
+          ['Agendado','Confirmado','Realizado','Entregue','Cancelado'].map(function(s){ return '<option value="'+s+'"'+(en.status===s?' selected':'')+'>'+s+'</option>'; }).join("") +
+        '</select></div>' +
+        '<div class="form-group" id="editEnsaioMotivoGrupo" style="display:none"><label class="form-label">Motivo do cancelamento</label>' +
+        '<input class="form-control" id="editEnsaioMotivo" placeholder="Obrigatório se faltar menos de 24 h" /></div>' +
+        '<div style="display:flex;gap:10px;justify-content:flex-end">' +
+          '<button class="btn btn-ghost" id="btnCancelarEditEnsaio">Cancelar</button>' +
+          '<button class="btn btn-primary" id="btnSalvarEditEnsaio" data-id="' + en.id + '">Salvar</button>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(m);
+    requestAnimationFrame(function () { m.classList.add("open"); });
+    m.querySelector("#btnFecharEditEnsaio").onclick = function () { m.remove(); };
+    m.querySelector("#btnCancelarEditEnsaio").onclick = function () { m.remove(); };
+    m.addEventListener("click", function (ev) { if (ev.target === m) m.remove(); });
+    var selStatus = m.querySelector("#editEnsaioStatus");
+    selStatus.addEventListener("change", function () {
+      m.querySelector("#editEnsaioMotivoGrupo").style.display = this.value === "Cancelado" ? "block" : "none";
+    });
+    m.querySelector("#btnSalvarEditEnsaio").addEventListener("click", function () {
+      var btnSalvar = this;
+      var id = this.dataset.id;
+      var titulo = document.getElementById("editEnsaioTitulo").value.trim();
+      var dataHora = document.getElementById("editEnsaioData").value;
+      if (!titulo || !dataHora) { showToast("Preencha título e data.", "error"); return; }
+      var valorNum = parseFloat((document.getElementById("editEnsaioValor").value||"0").replace(",",".")) || 0;
+      var local = document.getElementById("editEnsaioLocal").value.trim();
+      var novoStatus = selStatus.value;
+
+      // Dados e status são operações distintas na API: a remarcação valida
+      // conflito de agenda; o status segue o ciclo de vida do ensaio.
+      var dadosMudaram = titulo !== (en.titulo||"") || dataHora !== dh.slice(0,16) ||
+                         local !== (en.local||"") || valorNum !== (en.valor||0);
+
+      btnSalvar.disabled = true; btnSalvar.textContent = "Salvando...";
+      var etapa = Promise.resolve();
+      if (dadosMudaram) {
+        etapa = etapa.then(function () {
+          return fetch(API + "/ensaios/" + id, {
+            method: "PUT", headers: authHdr(),
+            body: JSON.stringify({
+              clienteId: en.clienteId,
+              titulo: titulo,
+              dataHora: new Date(dataHora).toISOString(),
+              duracaoMinutos: en.duracaoMinutos || 120,
+              local: local,
+              valor: valorNum
+            })
+          }).then(function (r) { if (!r.ok) return falhaApi("Erro ao atualizar ensaio.")(r); });
+        });
+      }
+      if (novoStatus !== en.status) {
+        etapa = etapa.then(function () {
+          var req = novoStatus === "Cancelado"
+            ? fetch(API + "/ensaios/cancelar", { method: "POST", headers: authHdr(),
+                body: JSON.stringify({ ensaioId: en.id, motivo: document.getElementById("editEnsaioMotivo").value.trim() }) })
+            : fetch(API + "/ensaios/" + id + "/status", { method: "POST", headers: authHdr(),
+                body: JSON.stringify({ status: novoStatus }) });
+          return req.then(function (r) { if (!r.ok) return falhaApi("Não foi possível alterar o status.")(r); });
+        });
+      }
+      etapa
+        .then(function () { m.remove(); showToast("Ensaio atualizado!", "success"); loadEnsaios(); })
+        .catch(function (err) {
+          showToast(err.message || "Erro ao atualizar ensaio.", "error");
+          btnSalvar.disabled = false; btnSalvar.textContent = "Salvar";
+        });
+    });
+  });
+})();
+
+/* ============================================================
+   10. CLIENTES — dados reais da API
+   ============================================================ */
+(function initClientes() {
+  var clientesCache = [];
+
+  function loadClientes() {
+    fetch(API + "/clientes", { headers: authHdr() })
+      .then(function(r){ return r.ok ? r.json() : []; })
+      .then(function(list){ clientesCache = list; renderClientes(list); })
+      .catch(function(){ renderClientes([]); });
+  }
+
+  document.addEventListener("pagechange", function(e) {
+    if (e.detail.page === "clientes") loadClientes();
+  });
+
+  // ── Editar cliente ────────────────────────────────────────
+  document.addEventListener("click", function(e) {
+    var btn = e.target.closest(".btn-editar-cliente");
+    if (!btn) return;
+    var c = clientesCache.find(function(x){ return x.id === parseInt(btn.dataset.id); });
+    if (!c) return;
+    var ex = document.getElementById("modalEditarCliente"); if (ex) ex.remove();
+    var m = document.createElement("div");
+    m.id = "modalEditarCliente"; m.className = "modal-overlay";
+    m.innerHTML =
+      '<div class="modal">' +
+        '<div class="modal-header"><div class="modal-title">Editar cliente</div>' +
+        '<button class="btn-icon" id="btnFecharEditCliente"><i class="bi bi-x-lg"></i></button></div>' +
+        '<div class="form-group"><label class="form-label">Nome *</label><input class="form-control" id="editClienteNome" value="' + (c.nome||"") + '" /></div>' +
+        '<div class="form-group"><label class="form-label">E-mail</label><input class="form-control" id="editClienteEmail" value="' + (c.email||"") + '" /></div>' +
+        '<div class="form-group"><label class="form-label">Telefone</label><input class="form-control" id="editClienteTelefone" value="' + (c.telefone||"") + '" /></div>' +
+        '<div class="form-group"><label class="form-label">Tipo de ensaio</label>' +
+        '<select class="form-select" id="editClienteTipo">' +
+          ['Casamento','Newborn','Infantil','Festa','Corporativo'].map(function(t){
+            return '<option value="'+t+'"'+(c.tipoEnsaio===t?' selected':'')+'>'+t+'</option>';
+          }).join("") +
+        '</select></div>' +
+        '<div class="form-group"><label class="form-label">Observações</label><textarea class="form-control" id="editClienteObs" rows="2">' + (c.observacoes||"") + '</textarea></div>' +
+        '<div style="display:flex;gap:10px;justify-content:flex-end">' +
+          '<button class="btn btn-ghost" id="btnCancelarEditCliente">Cancelar</button>' +
+          '<button class="btn btn-primary" id="btnSalvarEditCliente" data-id="' + c.id + '">Salvar</button>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(m);
+    requestAnimationFrame(function(){ m.classList.add("open"); });
+    m.querySelector("#btnFecharEditCliente").onclick = function(){ m.remove(); };
+    m.querySelector("#btnCancelarEditCliente").onclick = function(){ m.remove(); };
+    m.addEventListener("click", function(e){ if(e.target===m) m.remove(); });
+    m.querySelector("#btnSalvarEditCliente").addEventListener("click", function() {
+      var id   = this.dataset.id;
+      var nome = document.getElementById("editClienteNome").value.trim();
+      if (!nome) { showToast("Nome é obrigatório.", "error"); return; }
+      this.disabled = true; this.textContent = "Salvando...";
+      fetch(API + "/clientes/" + id, {
+        method:"PUT", headers: authHdr(),
+        body: JSON.stringify({
+          nome: nome,
+          email: document.getElementById("editClienteEmail").value.trim(),
+          telefone: document.getElementById("editClienteTelefone").value.trim(),
+          tipoEnsaio: document.getElementById("editClienteTipo").value,
+          observacoes: document.getElementById("editClienteObs").value.trim(),
+          status: c.status || "Ativo"
+        })
+      })
+      .then(function(r){ return r.ok ? r.json() : falhaApi("Erro ao atualizar cliente.")(r); })
+      .then(function(){ m.remove(); showToast("Cliente atualizado!", "success"); loadClientes(); })
+      .catch(function(err){ showToast(err.message || "Erro ao atualizar cliente.", "error"); });
+    });
+  });
+
+  document.addEventListener("click", function(e) {
+    if (e.target.closest("#btnNovoCliente")) openModal("modalNovoCliente");
+  });
+
+  document.addEventListener("click", function(e) {
+    if (!e.target.closest("#btnSalvarCliente")) return;
+    var nome  = ((document.getElementById("clienteNome")||{}).value||"").trim();
+    var email = ((document.getElementById("clienteEmail")||{}).value||"").trim();
+    var tipo  = (document.getElementById("clienteTipo")||{}).value||"";
+    var tel   = ((document.getElementById("clienteTelefone")||{}).value||"").trim();
+    if (!nome || !email) { showToast("Preencha nome e e-mail.", "error"); return; }
+    fetch(API + "/clientes", {
+      method:"POST", headers: authHdr(),
+      body: JSON.stringify({ nome:nome, email:email, tipoEnsaio:tipo, telefone:tel, status:"Ativo" })
+    })
+    .then(function(r){ return r.ok ? r.json() : falhaApi("Erro ao salvar cliente.")(r); })
+    .then(function(){
+      closeModal("modalNovoCliente");
+      showToast("Cliente adicionado!", "success");
+      loadClientes();
+    })
+    .catch(function(err){ console.error("Clientes POST:", err); showToast(err.message || "Erro ao salvar cliente.", "error"); });
+  });
+
+  function renderClientes(list) {
+    var tbody = document.getElementById("clientesTbody");
+    if (!tbody) return;
+    tbody.innerHTML = "";
+    if (!list || list.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--text2);padding:24px">Nenhum cliente cadastrado.</td></tr>';
+      return;
+    }
+    list.forEach(function(c) {
+      var ue = c.ultimoEnsaio ? fmtDate(c.ultimoEnsaio) : "–";
+      var tr = document.createElement("tr");
+      tr.innerHTML =
+        '<td><strong>' + (c.nome||"") + '</strong></td>' +
+        '<td>' + (c.email||"") + '</td>' +
+        '<td>' + (c.tipoEnsaio||c.tipo||"–") + '</td>' +
+        '<td><span class="badge ' + (c.status==="Ativo"?"badge-success":"badge-warning") + '">' + (c.status||"–") + '</span></td>' +
+        '<td>' + ue + '</td>' +
+        '<td><button class="btn btn-ghost btn-sm btn-editar-cliente" data-id="' + c.id + '">Editar</button></td>';
+      tbody.appendChild(tr);
+    });
+  }
+})();
+
+/* ============================================================
+   10b. CONTRATOS — dados reais da API
+   ============================================================ */
+(function initContratos() {
+  var contratosCache = [];
+
+  function loadContratos() {
+    apiContratos()
+      .then(function(list){ contratosCache = list; renderContratos(list); })
+      .catch(function(){ contratosCache = []; renderContratos([]); });
+  }
+
+  document.addEventListener("pagechange", function(e) {
+    if (e.detail.page === "contratos") loadContratos();
+  });
+
+  function renderContratos(list) {
+    var tbody = document.getElementById("contratosTbody");
+    if (!tbody) return;
+    var ativos = 0, aguardando = 0;
+    tbody.innerHTML = "";
+    if (!list || list.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--text2);padding:24px">Nenhum contrato encontrado.</td></tr>';
+    } else {
+      list.forEach(function(c) {
+        var isAssinado = (c.status||"").toLowerCase() === "assinado";
+        if (isAssinado) ativos++; else aguardando++;
+        var tr = document.createElement("tr");
+        tr.innerHTML =
+          '<td><strong>' + (c.numero||c.id) + '</strong></td>' +
+          '<td>' + (c.cliente||"–") + '</td>' +
+          '<td style="font-family:var(--font-mono)">' + fmtBRL(c.valor) + '</td>' +
+          '<td><span class="badge ' + (isAssinado?"badge-success":"badge-warning") + '">' + (c.status||"–") + '</span></td>' +
+          '<td><button class="btn btn-ghost btn-sm btn-ver-contrato" data-id="' + c.id + '">Ver</button></td>';
+        tbody.appendChild(tr);
+      });
+    }
+    var el1 = document.getElementById("contratoAtivos");     if (el1) el1.textContent = ativos;
+    var el2 = document.getElementById("contratoAguardando"); if (el2) el2.textContent = aguardando;
+  }
+
+  // ── Novo contrato ─────────────────────────────────────────
+  document.addEventListener("click", function(e) {
+    if (!e.target.closest("#btnNovoContrato")) return;
+    apiEnsaios()
+      .then(function(list) {
+        var sel = document.getElementById("contratoEnsaioId");
+        if (!sel) return;
+        // Todo agendamento já nasce com contrato; sobram os ensaios sem um.
+        var semContrato = list.filter(function(e){ return !e.contratoNumero && e.status !== "Cancelado"; });
+        sel.innerHTML = semContrato.length
+          ? semContrato.map(function(e){ return '<option value="'+e.id+'">'+( e.titulo||"Ensaio #"+e.id )+' — '+(e.cliente||"")+'</option>'; }).join("")
+          : '<option value="">Todos os ensaios já têm contrato</option>';
+      });
+    document.getElementById("contratoConteudo").value = "";
+    openModal("modalNovoContrato");
+  });
+
+  document.addEventListener("click", function(e) {
+    if (!e.target.closest("#btnSalvarContrato")) return;
+    var ensaioId = parseInt((document.getElementById("contratoEnsaioId")||{}).value);
+    var conteudo = ((document.getElementById("contratoConteudo")||{}).value||"").trim();
+    if (!ensaioId) { showToast("Selecione um ensaio.", "error"); return; }
+    var btn = document.getElementById("btnSalvarContrato");
+    btn.disabled = true; btn.textContent = "Criando...";
+    fetch(API + "/contratos", {
+      method:"POST", headers: authHdr(),
+      body: JSON.stringify({ ensaioId: ensaioId, conteudo: conteudo })
+    })
+    .then(function(r){ return r.ok ? r.json() : falhaApi("Erro ao criar contrato.")(r); })
+    .then(function(){ closeModal("modalNovoContrato"); showToast("Contrato criado!", "success"); loadContratos(); })
+    .catch(function(err){ showToast(err.message || "Erro ao criar contrato.", "error"); })
+    .finally(function(){ btn.disabled = false; btn.textContent = "Criar contrato"; });
+  });
+
+  // Modal detalhe do contrato
+  document.addEventListener("click", function(e) {
+    var btn = e.target.closest(".btn-ver-contrato");
+    if (!btn) return;
+    var id = parseInt(btn.dataset.id);
+    var c = contratosCache.find(function(x){ return x.id === id; });
+    if (!c) return;
+    abrirDetalheContrato(c);
+  });
+
+  function abrirDetalheContrato(c) {
+    var isAssinado = (c.status||"").toLowerCase() === "assinado";
+    var badgeCls = isAssinado ? "badge-success" : "badge-warning";
+    var dataAssinatura = c.dataAssinatura ? fmtDate(c.dataAssinatura) : "—";
+    var dataCriacao = c.criadoEm ? fmtDate(c.criadoEm) : "—";
+
+    var existing = document.getElementById("modalDetalheContrato");
+    if (existing) existing.remove();
+
+    var modal = document.createElement("div");
+    modal.id = "modalDetalheContrato";
+    modal.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:1000;display:flex;align-items:center;justify-content:center;padding:16px";
+    modal.innerHTML =
+      '<div style="background:var(--surface);border-radius:14px;padding:32px;width:100%;max-width:480px;box-shadow:0 20px 60px rgba(0,0,0,.15)">' +
+        '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">' +
+          '<h3 style="font-family:var(--font-serif);font-size:1.3rem;margin:0">' + (c.numero||"Contrato") + '</h3>' +
+          '<button id="btnFecharDetalheContrato" style="background:none;border:none;font-size:1.3rem;cursor:pointer;color:var(--text2);line-height:1">&times;</button>' +
+        '</div>' +
+        '<div style="display:grid;gap:14px">' +
+          '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">' +
+            '<div style="background:var(--bg2);border-radius:10px;padding:14px">' +
+              '<div style="font-size:.7rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--text3);margin-bottom:4px">Cliente</div>' +
+              '<div style="font-weight:600">' + (c.cliente||"—") + '</div>' +
+            '</div>' +
+            '<div style="background:var(--bg2);border-radius:10px;padding:14px">' +
+              '<div style="font-size:.7rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--text3);margin-bottom:4px">Valor</div>' +
+              '<div style="font-weight:600;font-family:var(--font-mono)">' + fmtBRL(c.valor) + '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px">' +
+            '<div style="background:var(--bg2);border-radius:10px;padding:14px">' +
+              '<div style="font-size:.7rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--text3);margin-bottom:4px">Status</div>' +
+              '<span class="badge ' + badgeCls + '">' + (c.status||"—") + '</span>' +
+            '</div>' +
+            '<div style="background:var(--bg2);border-radius:10px;padding:14px">' +
+              '<div style="font-size:.7rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--text3);margin-bottom:4px">Criado em</div>' +
+              '<div style="font-size:.88rem">' + dataCriacao + '</div>' +
+            '</div>' +
+            '<div style="background:var(--bg2);border-radius:10px;padding:14px">' +
+              '<div style="font-size:.7rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--text3);margin-bottom:4px">Assinado em</div>' +
+              '<div style="font-size:.88rem">' + dataAssinatura + '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div style="background:var(--bg2);border-radius:10px;padding:14px">' +
+            '<div style="font-size:.7rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--text3);margin-bottom:4px">Ensaio vinculado</div>' +
+            '<div style="font-weight:500">' + (c.ensaio||"—") + '</div>' +
+          '</div>' +
+        '</div>' +
+        (!isAssinado ?
+          '<div style="margin-top:20px;display:flex;gap:10px;justify-content:flex-end">' +
+            '<button id="btnAssinarContrato" data-id="' + c.id + '" style="padding:9px 20px;border-radius:8px;border:none;background:var(--accent);color:#fff;font-family:var(--font);font-size:.875rem;font-weight:700;cursor:pointer">Marcar como assinado</button>' +
+          '</div>' : '') +
+      '</div>';
+
+    document.body.appendChild(modal);
+
+    document.getElementById("btnFecharDetalheContrato").addEventListener("click", function(){ modal.remove(); });
+    modal.addEventListener("click", function(e){ if(e.target===modal) modal.remove(); });
+
+    var btnAssinar = document.getElementById("btnAssinarContrato");
+    if (btnAssinar) {
+      btnAssinar.addEventListener("click", function() {
+        var cid = this.dataset.id;
+        btnAssinar.disabled = true; btnAssinar.textContent = "Salvando...";
+        fetch(API + "/contratos/" + cid + "/assinar", { method:"PATCH", headers: authHdr() })
+          // 204 sem corpo: não há JSON a ler.
+          .then(function(r){ return r.ok ? null : falhaApi("Erro ao assinar contrato.")(r); })
+          .then(function() {
+            showToast("Contrato marcado como assinado!", "success");
+            modal.remove();
+            loadContratos();
+          })
+          .catch(function(err){ showToast(err.message || "Erro ao assinar contrato.", "error"); btnAssinar.disabled=false; btnAssinar.textContent="Marcar como assinado"; });
+      });
+    }
+  }
+})();
+
+/* ============================================================
+   10c. PAGAMENTOS — dados reais da API
+   ============================================================ */
+(function initPagamentos() {
+  function loadPagamentos() {
+    apiPagamentos()
+      .then(renderPagamentos)
+      .catch(function(){ renderPagamentos([]); });
+  }
+
+  document.addEventListener("pagechange", function(e) {
+    if (e.detail.page === "pagamentos") loadPagamentos();
+  });
+
+  // ── Registrar pagamento ───────────────────────────────────
+  document.addEventListener("click", function(e) {
+    if (!e.target.closest("#btnRegistrarPagamento")) return;
+    apiEnsaios()
+      .then(function(list) {
+        var sel = document.getElementById("pagamentoEnsaioId");
+        if (!sel) return;
+        // Só ensaios ativos com saldo a receber.
+        var abertos = list.filter(function(e){ return e.status !== "Cancelado" && e.saldoDevedor > 0; });
+        sel.innerHTML = '<option value="">Selecione o ensaio</option>' +
+          abertos.map(function(e){ return '<option value="'+e.id+'">'+( e.titulo||"Ensaio #"+e.id )+' — '+(e.cliente||"")+' (falta '+fmtBRL(e.saldoDevedor)+')</option>'; }).join("");
+      });
+    var dp = document.getElementById("pagamentoData");
+    if (dp) dp.value = new Date().toISOString().slice(0,10);
+    var pv = document.getElementById("pagamentoValor");
+    if (pv) pv.value = "";
+    openModal("modalNovoPagamento");
+  });
+
+  document.addEventListener("click", function(e) {
+    if (!e.target.closest("#btnSalvarPagamento")) return;
+    var ensaioId = parseInt((document.getElementById("pagamentoEnsaioId")||{}).value||"0");
+    var valorRaw = ((document.getElementById("pagamentoValor")||{}).value||"").replace(",",".");
+    var valor = parseFloat(valorRaw) || 0;
+    if (!ensaioId || !valor) { showToast("Preencha ensaio e valor.", "error"); return; }
+    var btn = document.getElementById("btnSalvarPagamento");
+    btn.disabled = true; btn.textContent = "Salvando...";
+    // A chave de idempotência nasce no clique: um duplo clique ou um reenvio
+    // devolvem o mesmo lançamento em vez de duplicar o valor.
+    if (!btn.dataset.chave) btn.dataset.chave = novaChave();
+    fetch(API + "/pagamentos", {
+      method:"POST", headers: authHdr(),
+      body: JSON.stringify({
+        ensaioId:          ensaioId,
+        valor:             valor,
+        metodo:            (document.getElementById("pagamentoMetodo")||{}).value || "Pix",
+        status:            (document.getElementById("pagamentoStatus")||{}).value || "Pago",
+        dataPagamento:     (document.getElementById("pagamentoData")||{}).value   || null,
+        chaveIdempotencia: btn.dataset.chave
+      })
+    })
+    .then(function(r){ return r.ok ? r.json() : falhaApi("Erro ao registrar pagamento.")(r); })
+    .then(function(){ delete btn.dataset.chave; closeModal("modalNovoPagamento"); showToast("Pagamento registrado!", "success"); loadPagamentos(); })
+    .catch(function(err){ showToast(err.message || "Erro ao registrar pagamento.", "error"); })
+    .finally(function(){ btn.disabled = false; btn.textContent = "Registrar"; });
+  });
+
+  document.addEventListener("click", function(e) {
+    var btn = e.target.closest(".btn-confirmar-pagamento");
+    if (!btn) return;
+    btn.disabled = true;
+    fetch(API + "/pagamentos/" + btn.dataset.id + "/confirmar", { method: "PATCH", headers: authHdr() })
+      .then(function(r){ return r.ok ? r.json() : falhaApi("Não foi possível confirmar.")(r); })
+      .then(function(){ showToast("Pagamento confirmado!", "success"); loadPagamentos(); })
+      .catch(function(err){ showToast(err.message, "error"); btn.disabled = false; });
+  });
+
+  function renderPagamentos(list) {
+    var tbody = document.getElementById("pagamentosTbody");
+    if (!tbody) return;
+    var totalRecebido = 0, totalPendente = 0, esteMes = 0;
+    var mesAtual = new Date().getMonth();
+    var anoAtual = new Date().getFullYear();
+    tbody.innerHTML = "";
+    if (!list || list.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--text2);padding:24px">Nenhum pagamento registrado.</td></tr>';
+    } else {
+      list.forEach(function(p) {
+        var v = parseFloat((p.valor||"0").toString().replace(/[^0-9,.]/g,"").replace(",",".")) || 0;
+        if ((p.status||"").toLowerCase() === "pago") {
+          totalRecebido += v;
+          var dp = p.dataPagamento ? new Date(p.dataPagamento) : null;
+          if (dp && dp.getMonth() === mesAtual && dp.getFullYear() === anoAtual) esteMes += v;
+        } else {
+          totalPendente += v;
+        }
+        var tr = document.createElement("tr");
+        tr.innerHTML =
+          '<td>' + (p.ensaio||"–") + '</td>' +
+          '<td>' + (p.cliente||"–") + '</td>' +
+          '<td style="font-family:var(--font-mono)">' + fmtBRL(p.valor) + '</td>' +
+          '<td>' + fmtDate(p.dataPagamento) + '</td>' +
+          '<td><span class="badge ' + ((p.status||"")==="Pago"?"badge-success":"badge-warning") + '">' + (p.status||"–") + '</span>' +
+          ((p.status||"") === "Pendente"
+            ? ' <button class="btn btn-ghost btn-sm btn-confirmar-pagamento" data-id="' + p.id + '">Confirmar</button>'
+            : '') + '</td>';
+        tbody.appendChild(tr);
+      });
+    }
+    var mediaM = list.length > 0 ? totalRecebido / Math.max(1, new Set(list.filter(function(p){ return p.status==="Pago" && p.dataPagamento; }).map(function(p){ return p.dataPagamento.slice(0,7); })).size) : 0;
+    function s(id,v){ var el=document.getElementById(id); if(el) el.textContent=v; }
+    s("pagTotalRecebido", fmtBRL(totalRecebido));
+    s("pagPendente",      fmtBRL(totalPendente));
+    // "Pendente" é o saldo a receber de todos os ensaios ativos, não só os
+    // lançamentos marcados como pendentes.
+    fetch(API + "/ensaios/indicadores", { headers: authHdr() })
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(ind){ if (ind) s("pagPendente", fmtBRL(ind.totalPendente)); })
+      .catch(function(){});
+    s("pagEsteMes",       fmtBRL(esteMes));
+    s("pagMedia",         fmtBRL(mediaM));
+  }
+})();
+
+/* ============================================================
+   10c2. GALERIA DO ENSAIO
+   ============================================================ */
+(function initGaleria() {
+  var ensaioSelecionado = null;
+
+  function carregarEnsaiosSelect(selId) {
+    return apiEnsaios()
+      .then(function(list) {
+        var sel = document.getElementById(selId);
+        if (sel) {
+          var valorAtual = sel.value;
+          sel.innerHTML = '<option value="">Selecione o ensaio</option>' +
+            list.map(function(e){ return '<option value="'+e.id+'">'+( e.titulo||"Ensaio #"+e.id )+' — '+(e.cliente||"")+'</option>'; }).join("");
+          if (valorAtual) sel.value = valorAtual;
+        }
+        return list;
+      })
+      .catch(function(err) { console.error("Erro carregando ensaios:", err); return []; });
+  }
+
+  document.addEventListener("pagechange", function(e) {
+    if (e.detail.page !== "galeria") return;
+    carregarEnsaiosSelect("galeriaEnsaioAtual");
+    carregarEnsaiosSelect("galeriaEnsaioId");
+    atualizarEstadoGaleria();
+  });
+
+  document.addEventListener("change", function(e) {
+    if (e.target.id !== "galeriaEnsaioAtual") return;
+    ensaioSelecionado = e.target.value || null;
+    atualizarEstadoGaleria();
+  });
+
+  function atualizarEstadoGaleria() {
+    var titleEl = document.getElementById("galeriaEmptyTitle");
+    var textEl  = document.getElementById("galeriaEmptyText");
+    var grid    = document.getElementById("galeriaGrid");
+    var empty   = document.getElementById("galeriaEmptyCard");
+    if (!titleEl || !textEl || !grid || !empty) return;
+
+    if (!ensaioSelecionado) {
+      empty.style.display = "block";
+      grid.style.display  = "none";
+      titleEl.textContent = "Selecione um ensaio";
+      textEl.textContent  = "Escolha um ensaio acima para ver ou enviar fotos da galeria de entrega.";
+      return;
+    }
+
+    fetch(API + "/galeria/" + ensaioSelecionado, { headers: authHdr() })
+      .then(function(r){ return r.ok ? r.json() : []; })
+      .then(function(imagens) { renderGaleriaGrid(Array.isArray(imagens) ? imagens : []); })
+      .catch(function() { renderGaleriaGrid([]); });
+  }
+
+  function renderGaleriaGrid(imagens) {
+    var titleEl = document.getElementById("galeriaEmptyTitle");
+    var textEl  = document.getElementById("galeriaEmptyText");
+    var grid    = document.getElementById("galeriaGrid");
+    var empty   = document.getElementById("galeriaEmptyCard");
+
+    if (imagens.length === 0) {
+      empty.style.display = "block";
+      grid.style.display  = "none";
+      titleEl.textContent = "Nenhuma imagem ainda";
+      textEl.textContent  = "Envie as fotos deste ensaio para montar a galeria de entrega ao cliente.";
+      return;
+    }
+
+    empty.style.display = "none";
+    grid.style.display  = "grid";
+    grid.innerHTML = "";
+    imagens.forEach(function(img) {
+      var url = img.url || img.Url;
+      var id  = img.id  || img.Id;
+      var div = document.createElement("div");
+      div.style.cssText = "position:relative;border-radius:var(--radius-sm);overflow:hidden;aspect-ratio:1;border:1px solid var(--border)";
+      div.innerHTML =
+        '<img src="' + url + '" style="width:100%;height:100%;object-fit:cover;display:block" alt=""/>' +
+        '<button class="btn-icon" style="position:absolute;top:6px;right:6px;background:rgba(0,0,0,.5);color:#fff;border:none" data-del-img="' + id + '"><i class="bi bi-trash"></i></button>';
+      grid.appendChild(div);
+    });
+  }
+
+  document.addEventListener("click", function(e) {
+    var delBtn = e.target.closest("[data-del-img]");
+    if (!delBtn) return;
+    fetch(API + "/galeria/imagens/" + delBtn.getAttribute("data-del-img"), { method: "DELETE", headers: authHdr() })
+      .then(function(r) { if (!r.ok) return falhaApi("Erro ao remover imagem.")(r); })
+      .then(function() { showToast("Imagem removida.", "success"); atualizarEstadoGaleria(); })
+      .catch(function() { showToast("Erro ao remover imagem.", "error"); });
+  });
+
+  function abrirModalUpload() {
+    carregarEnsaiosSelect("galeriaEnsaioId").then(function(list) {
+      if (!list || list.length === 0) {
+        showToast("Não há ensaios marcados. Você será levado para agendar um ensaio.", "info");
+        var target = document.querySelector(".nav-item[data-page='ensaios']");
+        if (target) target.click();
+        return;
+      }
+
+      var modalSel = document.getElementById("galeriaEnsaioId");
+      if (ensaioSelecionado) modalSel.value = ensaioSelecionado;
+      var preview = document.getElementById("galeriaPreview");
+      if (preview) preview.innerHTML = "";
+      var fi = document.getElementById("galeriaFileInput");
+      if (fi) fi.value = "";
+      var lbl = document.getElementById("galeriaDropLabel");
+      if (lbl) lbl.textContent = "Máx. 10 arquivos · JPG, PNG ou WEBP";
+      openModal("modalGaleriaUpload");
+    });
+  }
+
+  document.addEventListener("click", function(e) {
+    if (e.target.closest("#btnEnviarImagens") || e.target.closest("#btnFazerUpload")) abrirModalUpload();
+  });
+
+  document.addEventListener("click", function(e) {
+    if (e.target.closest("#galeriaDropArea")) {
+      var fi = document.getElementById("galeriaFileInput");
+      if (fi) fi.click();
+    }
+  });
+
+  document.addEventListener("change", function(e) {
+    if (e.target.id !== "galeriaFileInput") return;
+    var files = Array.from(e.target.files).slice(0,10);
+    var preview = document.getElementById("galeriaPreview");
+    var lbl = document.getElementById("galeriaDropLabel");
+    if (lbl) lbl.textContent = files.length + " arquivo(s) selecionado(s)";
+    if (!preview) return;
+    preview.innerHTML = "";
+    files.forEach(function(f) {
+      var div = document.createElement("div");
+      div.style.cssText = "width:64px;height:64px;border-radius:8px;overflow:hidden;background:var(--bg2);flex-shrink:0";
+      var reader = new FileReader();
+      reader.onload = function(ev) {
+        div.style.backgroundImage = "url(" + ev.target.result + ")";
+        div.style.backgroundSize = "cover";
+        div.style.backgroundPosition = "center";
+      };
+      reader.readAsDataURL(f);
+      preview.appendChild(div);
+    });
+  });
+
+  document.addEventListener("click", function(e) {
+    if (!e.target.closest("#btnEnviarGaleriaOk")) return;
+    var ensaioId = (document.getElementById("galeriaEnsaioId")||{}).value;
+    var fi = document.getElementById("galeriaFileInput");
+    var files = fi ? fi.files : [];
+    if (!ensaioId) { showToast("Selecione um ensaio.", "error"); return; }
+    if (!files.length) { showToast("Selecione ao menos uma imagem.", "error"); return; }
+    var btn = document.getElementById("btnEnviarGaleriaOk");
+    btn.disabled = true; btn.textContent = "Enviando...";
+    // Uma requisição por imagem: o servidor aceita cada arquivo na fila de
+    // processamento e responde 202; a galeria é atualizada logo em seguida.
+    var envios = Array.from(files).slice(0, 10).map(function(f) {
+      var formData = new FormData();
+      formData.append("arquivo", f);
+      return fetch(API + "/v2/ensaios/" + ensaioId + "/imagens", {
+        method:"POST",
+        headers: { "Authorization": authHdr()["Authorization"] },
+        body: formData
+      }).then(function(r){ return r.ok ? true : falhaApi("Erro ao enviar " + f.name + ".")(r); });
+    });
+    Promise.all(envios)
+    .then(function() {
+      closeModal("modalGaleriaUpload");
+      showToast("Imagens enviadas com sucesso!", "success");
+      if (ensaioId === ensaioSelecionado) setTimeout(atualizarEstadoGaleria, 1500);
+    })
+    .catch(function(err){ showToast(err.message || "Erro ao enviar imagens.", "error"); })
+    .finally(function(){ btn.disabled = false; btn.textContent = "Enviar"; });
+  });
+
+  // ── Compartilhar / link público ───────────────────────────
+  document.addEventListener("click", function(e) {
+    if (!e.target.closest("#btnCompartilharGaleria")) return;
+    if (!ensaioSelecionado) { showToast("Selecione um ensaio primeiro.", "error"); return; }
+    fetch(API + "/galeria/" + ensaioSelecionado + "/link", { headers: authHdr() })
+      .then(function(r){ return r.json(); })
+      .then(function(data){ atualizarModalLink(data.ativo, data.url); })
+      .catch(function(){ atualizarModalLink(false, null); });
+    openModal("modalGaleriaLink");
+  });
+
+  function atualizarModalLink(ativo, url) {
+    document.getElementById("galeriaLinkAtivoGroup").style.display = ativo ? "block" : "none";
+    document.getElementById("galeriaLinkInativoMsg").style.display = ativo ? "none"  : "block";
+    document.getElementById("btnRevogarLinkGaleria").style.display = ativo ? "inline-flex" : "none";
+    document.getElementById("btnGerarLinkGaleria").textContent     = ativo ? "Gerar novo link" : "Gerar link";
+    if (ativo) document.getElementById("galeriaLinkUrl").value = url;
+  }
+
+  document.addEventListener("click", function(e) {
+    if (!e.target.closest("#btnGerarLinkGaleria")) return;
+    fetch(API + "/galeria/" + ensaioSelecionado + "/link?regenerar=true", { method: "POST", headers: authHdr() })
+      .then(function(r){ return r.json(); })
+      .then(function(data){ atualizarModalLink(true, data.url); showToast("Link gerado!", "success"); })
+      .catch(function(){ showToast("Erro ao gerar link.", "error"); });
+  });
+
+  document.addEventListener("click", function(e) {
+    if (!e.target.closest("#btnRevogarLinkGaleria")) return;
+    fetch(API + "/galeria/" + ensaioSelecionado + "/link", { method: "DELETE", headers: authHdr() })
+      .then(function(r){ if (!r.ok) return falhaApi("Erro ao revogar link.")(r); })
+      .then(function(){ atualizarModalLink(false, null); showToast("Link revogado.", "info"); })
+      .catch(function(){ showToast("Erro ao revogar link.", "error"); });
+  });
+
+  document.addEventListener("click", function(e) {
+    if (!e.target.closest("#btnCopiarLinkGaleria")) return;
+    var input = document.getElementById("galeriaLinkUrl");
+    input.select();
+    navigator.clipboard && navigator.clipboard.writeText(input.value);
+    showToast("Link copiado!", "success");
+  });
+
+  atualizarEstadoGaleria();
+})();
+
+/* ============================================================
+   10d. CONFIGURAÇÕES — carrega dados do usuário logado
+   ============================================================ */
+(function initConfiguracoes() {
+  var user = JSON.parse(localStorage.getItem("cm-user") || "null");
+
+  // ── Avatar helpers ─────────────────────────────────────────
+  function getInitials(nome) {
+    if (!nome) return "CM";
+    var parts = nome.trim().split(/\s+/);
+    return parts.length >= 2
+      ? (parts[0][0] + parts[parts.length-1][0]).toUpperCase()
+      : parts[0].slice(0,2).toUpperCase();
+  }
+
+  function applyAvatar(dataUrl) {
+    var img = '<img src="' + dataUrl + '" style="width:100%;height:100%;object-fit:cover">';
+    var topbar = document.getElementById("userAvatarContent");
+    var confInner = document.getElementById("avatarConfInner");
+    var portfolioAvatar = document.getElementById("portfolioAvatar");
+    if (topbar) topbar.outerHTML = img.replace('id="userAvatarContent"','');
+    if (confInner) confInner.outerHTML = img;
+    if (portfolioAvatar) portfolioAvatar.src = dataUrl;
+    var btnRem = document.getElementById("btnRemoverFoto");
+    if (btnRem) btnRem.style.display = "";
+  }
+
+  function applyInitials(initials) {
+    var topbar = document.getElementById("userAvatarBtn");
+    if (topbar) topbar.innerHTML = '<span id="userAvatarContent">' + initials + '</span>';
+    var confInner = document.getElementById("avatarConfInner");
+    if (confInner) confInner.textContent = initials;
+    var btnRem = document.getElementById("btnRemoverFoto");
+    if (btnRem) btnRem.style.display = "none";
+  }
+
+  function initAvatarDisplay() {
+    var fotoUrl = user && user.fotoUrl;
+    if (fotoUrl) {
+      applyAvatar(fotoUrl);
+    } else {
+      applyInitials(getInitials(user && user.nome));
+    }
+  }
+
+  initAvatarDisplay();
+
+  // Foto de perfil: enviada pro servidor (POST /api/auth/foto) — antes ficava
+  // só no localStorage do navegador, então não aparecia em outro aparelho
+  // (ex: enviada no computador, sumia ao abrir pelo celular).
+  var fotoInput = document.getElementById("fotoPerfilInput");
+  if (fotoInput) {
+    fotoInput.addEventListener("change", function() {
+      var file = this.files[0];
+      if (!file) return;
+      if (file.size > 2 * 1024 * 1024) { showToast("Foto muito grande. Máx. 2 MB.", "error"); return; }
+
+      var formData = new FormData();
+      formData.append("arquivo", file);
+      fetch(API + "/auth/foto", {
+        method: "POST",
+        headers: { "Authorization": authHdr()["Authorization"] },
+        body: formData
+      })
+      .then(function(r) { return r.ok ? r.json() : Promise.reject(r.status); })
+      .then(function(atualizado) {
+        user = atualizado;
+        localStorage.setItem("cm-user", JSON.stringify(user));
+        applyAvatar(atualizado.fotoUrl);
+        showToast("Foto de perfil atualizada!", "success");
+      })
+      .catch(function() { showToast("Erro ao enviar a foto. Tente novamente.", "error"); });
+    });
+  }
+
+  var btnRemover = document.getElementById("btnRemoverFoto");
+  if (btnRemover) {
+    btnRemover.addEventListener("click", function() {
+      fetch(API + "/auth/foto", { method: "DELETE", headers: authHdr() })
+        .then(function(r) { return r.ok ? r.json() : Promise.reject(r.status); })
+        .then(function(atualizado) {
+          user = atualizado;
+          localStorage.setItem("cm-user", JSON.stringify(user));
+          applyInitials(getInitials(user && user.nome));
+          showToast("Foto removida.", "success");
+        })
+        .catch(function() { showToast("Erro ao remover a foto.", "error"); });
+    });
+  }
+
+  // ── Banner do portfólio: presets com foto (fallback em gradiente
+  // enquanto a imagem não é salva em icons/banners/) ou imagem própria.
+  // Um véu escuro semitransparente garante contraste do texto branco
+  // sobre qualquer foto clara.
+  var BANNER_SCRIM = "linear-gradient(rgba(15,10,25,.32),rgba(15,10,25,.32))";
+  var BANNER_PRESETS = {
+    flores:   { img: "icons/banners/flores.jpg",   fallback: "linear-gradient(135deg,#f7d9d0 0%,#c97b8b 100%)" },
+    ceu:      { img: "icons/banners/ceu.jpg",       fallback: "linear-gradient(135deg,#cdd7ea 0%,#8fa3c9 100%)" },
+    vintage:  { img: "icons/banners/vintage.jpg",   fallback: "linear-gradient(135deg,#d9b7a0 0%,#8a5a45 100%)" },
+    estrelas: { img: "icons/banners/estrelas.jpg",  fallback: "linear-gradient(135deg,#efe6d3 0%,#c9a86a 100%)" }
+  };
+
+  function applyBanner(u) {
+    var banner = document.getElementById("portfolioBanner");
+    if (banner) {
+      if (u && u.bannerUrl) {
+        banner.style.background = BANNER_SCRIM + ", url('" + u.bannerUrl + "') center/cover no-repeat";
+      } else {
+        var preset = BANNER_PRESETS[(u && u.bannerPreset)] || BANNER_PRESETS.flores;
+        banner.style.background = BANNER_SCRIM + ", url('" + preset.img + "') center/cover no-repeat, " + preset.fallback;
+      }
+    }
+    var selecionado = (u && !u.bannerUrl) ? ((u.bannerPreset) || "flores") : null;
+    document.querySelectorAll(".banner-preset-swatch").forEach(function(btn) {
+      btn.style.borderColor = (btn.getAttribute("data-preset") === selecionado) ? "var(--accent-text)" : "transparent";
+    });
+    var btnRemBanner = document.getElementById("btnRemoverBannerImagem");
+    if (btnRemBanner) btnRemBanner.style.display = (u && u.bannerUrl) ? "" : "none";
+  }
+
+  applyBanner(user);
+
+  document.querySelectorAll(".banner-preset-swatch").forEach(function(btn) {
+    btn.addEventListener("click", function() {
+      fetch(API + "/auth/banner", {
+        method: "PUT",
+        headers: authHdr(),
+        body: JSON.stringify({ preset: btn.getAttribute("data-preset") })
+      })
+      .then(function(r) { return r.ok ? r.json() : Promise.reject(r.status); })
+      .then(function(atualizado) {
+        user = atualizado;
+        localStorage.setItem("cm-user", JSON.stringify(user));
+        applyBanner(user);
+        showToast("Banner atualizado!", "success");
+      })
+      .catch(function() { showToast("Erro ao atualizar o banner.", "error"); });
+    });
+  });
+
+  var bannerInput = document.getElementById("bannerImagemInput");
+  if (bannerInput) {
+    bannerInput.addEventListener("change", function() {
+      var file = this.files[0];
+      if (!file) return;
+      if (file.size > 2 * 1024 * 1024) { showToast("Imagem muito grande. Máx. 2 MB.", "error"); return; }
+
+      var formData = new FormData();
+      formData.append("arquivo", file);
+      fetch(API + "/auth/banner-imagem", {
+        method: "POST",
+        headers: { "Authorization": authHdr()["Authorization"] },
+        body: formData
+      })
+      .then(function(r) { return r.ok ? r.json() : Promise.reject(r.status); })
+      .then(function(atualizado) {
+        user = atualizado;
+        localStorage.setItem("cm-user", JSON.stringify(user));
+        applyBanner(user);
+        showToast("Banner atualizado!", "success");
+      })
+      .catch(function() { showToast("Erro ao enviar a imagem.", "error"); });
+    });
+  }
+
+  var btnRemoverBanner = document.getElementById("btnRemoverBannerImagem");
+  if (btnRemoverBanner) {
+    btnRemoverBanner.addEventListener("click", function() {
+      var presetVolta = (user && user.bannerPreset && user.bannerPreset !== "custom" && BANNER_PRESETS[user.bannerPreset]) ? user.bannerPreset : "flores";
+      fetch(API + "/auth/banner", {
+        method: "PUT",
+        headers: authHdr(),
+        body: JSON.stringify({ preset: presetVolta })
+      })
+      .then(function(r) { return r.ok ? r.json() : Promise.reject(r.status); })
+      .then(function(atualizado) {
+        user = atualizado;
+        localStorage.setItem("cm-user", JSON.stringify(user));
+        applyBanner(user);
+        showToast("Imagem removida.", "success");
+      })
+      .catch(function() { showToast("Erro ao remover a imagem.", "error"); });
+    });
+  }
+
+  // ── Preencher campos ───────────────────────────────────────
+  function renderPortfolioInstagram(insta) {
+    var pInsta = document.getElementById("portfolioInsta");
+    if (!pInsta) return;
+
+    if (!insta || !insta.trim()) {
+      pInsta.innerHTML = '<i class="bi bi-instagram"></i> Adicione seu Instagram em Configurações';
+      pInsta.setAttribute("data-goto", "configuracoes");
+      pInsta.style.cursor = "pointer";
+      return;
+    }
+
+    var handle = insta.trim();
+    if (handle.charAt(0) !== "@") handle = "@" + handle;
+    var username = handle.replace(/^@+/, "");
+
+    pInsta.textContent = "";
+    pInsta.removeAttribute("data-goto");
+    pInsta.style.cursor = "default";
+
+    var link = document.createElement("a");
+    link.href = "https://www.instagram.com/" + encodeURIComponent(username) + "/";
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.textContent = handle;
+    link.style.color = "inherit";
+    link.style.textDecoration = "none";
+    pInsta.appendChild(link);
+  }
+
+  function preencherCampos() {
+    if (!user) return;
+    var nome  = document.getElementById("confNome");
+    var email = document.getElementById("confEmail");
+    var insta = document.getElementById("confInstagram");
+    var bio   = document.getElementById("confBio");
+    if (nome  && !nome.value)  nome.value  = user.nome  || "";
+    if (email && !email.value) email.value = user.email || "";
+    if (insta && !insta.value) insta.value = user.instagram || "";
+    if (bio && !bio.value)     bio.value   = user.bio       || "";
+    var pNome = document.getElementById("portfolioNome");
+    if (pNome) pNome.textContent = user.nome || "Fotógrafo";
+    if (user.instagram) renderPortfolioInstagram(user.instagram);
+    if (user.bio) {
+      var pBio = document.getElementById("portfolioBio");
+      if (pBio) pBio.textContent = user.bio;
+    }
+    if (user.fotoUrl) {
+      var portfolioAvatar = document.getElementById("portfolioAvatar");
+      if (portfolioAvatar) portfolioAvatar.src = user.fotoUrl;
+    }
+  }
+
+  document.addEventListener("pagechange", function(e) {
+    if (e.detail.page === "configuracoes" || e.detail.page === "portfolio") preencherCampos();
+  });
+
+  preencherCampos();
+
+  var btnSalvar = document.getElementById("btnSalvarPerfil");
+  if (btnSalvar) {
+    btnSalvar.addEventListener("click", function() {
+      var nome  = (document.getElementById("confNome")||{}).value||"";
+      var insta = (document.getElementById("confInstagram")||{}).value||"";
+      var bio   = (document.getElementById("confBio")||{}).value||"";
+      var payload = {
+        nome: nome.trim(),
+        instagram: insta.trim(),
+        bio: bio.trim()
+      };
+
+      function applyLocalUpdate(data) {
+        if (!user) return;
+        user.nome = data.nome || user.nome;
+        user.instagram = data.instagram || null;
+        user.bio = data.bio || null;
+        localStorage.setItem("cm-user", JSON.stringify(user));
+      }
+
+      function refreshPortfolio() {
+        if (!(user && user.fotoUrl)) {
+          var pAvatar = document.getElementById("portfolioAvatar");
+          if (pAvatar) pAvatar.src = "/icons/avatar-placeholder.png";
+        }
+        var pNome  = document.getElementById("portfolioNome");  if (pNome)  pNome.textContent  = nome || (user&&user.nome) || "Fotógrafo";
+        var pBio   = document.getElementById("portfolioBio");   if (pBio)   pBio.textContent   = bio || "Atualize sua bio em Configurações para apresentar melhor seu trabalho.";
+        renderPortfolioInstagram(insta);
+      }
+
+      if (localStorage.getItem("cm-token")) {
+        fetch(API + "/auth/profile", {
+          method: "PUT",
+          headers: authHdr(),
+          body: JSON.stringify(payload)
+        })
+        .then(function(r){ return r.ok ? r.json() : Promise.reject(r); })
+        .then(function(data){
+          var updated = data.fotografo || data;
+          applyLocalUpdate(updated);
+          refreshPortfolio();
+          showToast("Perfil salvo!", "success");
+        })
+        .catch(function(){
+          applyLocalUpdate(payload);
+          refreshPortfolio();
+          showToast("Perfil salvo localmente. Não foi possível atualizar o servidor.", "warning");
+        });
+      } else {
+        applyLocalUpdate(payload);
+        refreshPortfolio();
+        showToast("Perfil salvo localmente.", "success");
+      }
+    });
+  }
+
+  // Bloco de senha recolhido por padrão (estilo Windows: mostra só um
+  // botão "Alterar" pequeno; clicar expande os campos).
+  var senhaExpandida = document.getElementById("senhaExpandida");
+  var btnAbrirSenha  = document.getElementById("btnAbrirAlterarSenha");
+  function fecharSenhaExpandida() {
+    if (!senhaExpandida) return;
+    senhaExpandida.style.display = "none";
+    document.getElementById("senhaAtual").value = "";
+    document.getElementById("senhaNova").value = "";
+    document.getElementById("senhaNovaConfirma").value = "";
+    document.getElementById("senhaErro").style.display = "none";
+  }
+  if (btnAbrirSenha && senhaExpandida) {
+    btnAbrirSenha.addEventListener("click", function() {
+      senhaExpandida.style.display = senhaExpandida.style.display === "none" ? "block" : "none";
+    });
+  }
+  var btnCancelarSenha = document.getElementById("btnCancelarAlterarSenha");
+  if (btnCancelarSenha) btnCancelarSenha.addEventListener("click", fecharSenhaExpandida);
+
+  var btnSenha = document.getElementById("btnSalvarNovaSenha");
+  if (btnSenha) {
+    btnSenha.addEventListener("click", function() {
+      var atual    = (document.getElementById("senhaAtual")||{}).value||"";
+      var nova     = (document.getElementById("senhaNova")||{}).value||"";
+      var confirma = (document.getElementById("senhaNovaConfirma")||{}).value||"";
+      var erro     = document.getElementById("senhaErro");
+      erro.style.display = "none";
+
+      if (!atual || !nova || !confirma) {
+        erro.textContent = "Preencha todos os campos.";
+        erro.style.display = "block";
+        return;
+      }
+      if (nova.length < 8) {
+        erro.textContent = "A nova senha deve ter pelo menos 8 caracteres.";
+        erro.style.display = "block";
+        return;
+      }
+      if (nova !== confirma) {
+        erro.textContent = "As senhas não coincidem.";
+        erro.style.display = "block";
+        return;
+      }
+
+      btnSenha.disabled = true;
+      fetch(API + "/auth/senha", {
+        method: "PUT",
+        headers: authHdr(),
+        body: JSON.stringify({ senhaAtual: atual, novaSenha: nova })
+      })
+      .then(function(r) {
+        if (r.ok) return null;
+        return r.json().catch(function(){ return {}; }).then(function(body) {
+          throw new Error(body.detail || body.message || "Não foi possível alterar a senha.");
+        });
+      })
+      .then(function() {
+        showToast("Senha alterada com sucesso!", "success");
+        fecharSenhaExpandida();
+      })
+      .catch(function(err) {
+        erro.textContent = err.message || "Não foi possível alterar a senha.";
+        erro.style.display = "block";
+      })
+      .finally(function() {
+        btnSenha.disabled = false;
+      });
+    });
+  }
+})();
+
+/* ============================================================
+   10e. EXCLUIR CONTA (LGPD — direito ao esquecimento)
+   ============================================================ */
+(function initExcluirConta() {
+  document.addEventListener("click", function (e) {
+    if (!e.target.closest("#btnAbrirExcluirConta")) return;
+    document.getElementById("excluirContaSenha").value = "";
+    document.getElementById("excluirContaErro").style.display = "none";
+    openModal("modalExcluirConta");
+  });
+
+  document.addEventListener("click", function (e) {
+    if (!e.target.closest("#btnConfirmarExcluirConta")) return;
+    var btn   = e.target.closest("#btnConfirmarExcluirConta");
+    var senha = document.getElementById("excluirContaSenha").value;
+    var erro  = document.getElementById("excluirContaErro");
+    erro.style.display = "none";
+
+    if (!senha) {
+      erro.textContent = "Digite sua senha para confirmar.";
+      erro.style.display = "block";
+      return;
+    }
+
+    btn.disabled = true;
+    fetch(API + "/auth/me", {
+      method: "DELETE",
+      headers: authHdr(),
+      body: JSON.stringify({ senha: senha })
+    })
+    .then(function (r) {
+      if (r.status === 204) {
+        localStorage.removeItem("cm-token");
+        localStorage.removeItem("cm-user");
+        localStorage.removeItem("cm-user-id");
+        window.location.href = "index.html";
+        return;
+      }
+      return r.json().then(function (d) {
+        erro.textContent = d.detail || d.message || "Não foi possível excluir a conta.";
+        erro.style.display = "block";
+      });
+    })
+    .catch(function () {
+      erro.textContent = "Não foi possível conectar ao servidor.";
+      erro.style.display = "block";
+    })
+    .finally(function () { btn.disabled = false; });
+  });
+})();
+
+/* ============================================================
+   10f. DIAS E HORÁRIOS DE TRABALHO — GET/PUT /api/disponibilidade
+   Uma faixa por dia nesta tela; faixas adicionais cadastradas pelo
+   aplicativo são preservadas ao salvar.
+   ============================================================ */
+(function initDisponibilidade() {
+  var lista = document.getElementById("dispLista");
+  var btn   = document.getElementById("btnSalvarDisponibilidade");
+  if (!lista || !btn) return;
+
+  var NOMES = ["Domingo","Segunda-feira","Terça-feira","Quarta-feira","Quinta-feira","Sexta-feira","Sábado"];
+  var DIAS  = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+  var extras = [];   // faixas além da primeira de cada dia
+
+  function indiceDia(d) { return typeof d === "number" ? d : DIAS.indexOf(d); }
+  function hhmm(t) { return (t || "").slice(0, 5); }
+
+  function carregar() {
+    fetch(API + "/disponibilidade", { headers: authHdr() })
+      .then(function (r) { return r.ok ? r.json() : { faixas: [] }; })
+      .then(function (d) { desenhar(d.faixas || []); })
+      .catch(function () { desenhar([]); });
+  }
+
+  function desenhar(faixas) {
+    var primeira = {};
+    extras = [];
+    faixas.forEach(function (f) {
+      var i = indiceDia(f.dia);
+      if (primeira[i]) extras.push(f); else primeira[i] = f;
+    });
+    lista.innerHTML = "";
+    // Segunda a domingo, a ordem de uso no dia a dia.
+    [1,2,3,4,5,6,0].forEach(function (i) {
+      var f = primeira[i];
+      var ativo = !!(f && f.ativo);
+      var linha = document.createElement("div");
+      linha.className = "disp-dia";
+      linha.setAttribute("data-dia", i);
+      linha.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 16px;background:var(--surface2);border-radius:var(--radius-sm)";
+      linha.innerHTML =
+        '<strong style="font-size:.875rem;min-width:110px">' + NOMES[i] + '</strong>' +
+        '<div style="display:flex;align-items:center;gap:6px;font-size:.8rem;color:var(--text2)">' +
+          '<input type="time" class="form-control disp-inicio" style="width:110px;padding:6px 8px" value="' + (f ? hhmm(f.inicio) : "09:00") + '" aria-label="Início em ' + NOMES[i] + '">' +
+          'às' +
+          '<input type="time" class="form-control disp-fim" style="width:110px;padding:6px 8px" value="' + (f ? hhmm(f.fim) : "18:00") + '" aria-label="Fim em ' + NOMES[i] + '">' +
+        '</div>' +
+        '<label class="toggle-switch" aria-label="Atender em ' + NOMES[i] + '">' +
+          '<input type="checkbox" class="disp-ativo"' + (ativo ? " checked" : "") + ' /><span class="switch-track"></span>' +
+        '</label>';
+      lista.appendChild(linha);
+    });
+  }
+
+  btn.addEventListener("click", function () {
+    var faixas = [];
+    var erro = null;
+    lista.querySelectorAll(".disp-dia").forEach(function (linha) {
+      var i = parseInt(linha.getAttribute("data-dia"), 10);
+      var inicio = linha.querySelector(".disp-inicio").value;
+      var fim = linha.querySelector(".disp-fim").value;
+      var ativo = linha.querySelector(".disp-ativo").checked;
+      if (!inicio || !fim) return;
+      if (fim <= inicio) { erro = "Em " + NOMES[i] + ", o fim deve ser depois do início."; return; }
+      faixas.push({ dia: DIAS[i], inicio: inicio + ":00", fim: fim + ":00", ativo: ativo });
+    });
+    if (erro) { showToast(erro, "error"); return; }
+    extras.forEach(function (f) { faixas.push(f); });
+
+    btn.disabled = true;
+    fetch(API + "/disponibilidade", { method: "PUT", headers: authHdr(), body: JSON.stringify({ faixas: faixas }) })
+      .then(function (r) { return r.ok ? r.json() : falhaApi("Não foi possível salvar os horários.")(r); })
+      .then(function (d) { desenhar(d.faixas || []); showToast("Dias e horários salvos!", "success"); })
+      .catch(function (err) { showToast(err.message, "error"); })
+      .finally(function () { btn.disabled = false; });
+  });
+
+  document.addEventListener("pagechange", function (e) {
+    if (e.detail.page === "agenda") carregar();
+  });
+})();
+
+/* ============================================================
+   11. AJAX TICKER (dica do dia na landing)
+   ============================================================ */
+(function initTicker() {
+  var el = document.getElementById("tickerContent");
+  if (!el) return;
+  var fallback = [
+    "Organize seus ensaios com tags para encontrá-los mais rápido.",
+    "Envie o contrato digital antes de confirmar qualquer sessão.",
+    "Clientes satisfeitos indicam — peça avaliações após cada entrega.",
+    "Acompanhe seu fluxo de caixa semanalmente para precificar melhor.",
+  ];
+  fetch("https://api.quotable.io/random?tags=inspirational&maxLength=100")
+    .then(function(r){ return r.json(); })
+    .then(function(d){ if(d && d.content) el.textContent = "\u201c" + d.content + "\u201d — " + d.author; else throw 0; })
+    .catch(function(){ el.textContent = fallback[Math.floor(Math.random()*fallback.length)]; });
+})();
+</script>
+<script>
+  // Portfólio: carrega, envia e remove imagens de verdade via API (antes só
+  // criava preview local com URL.createObjectURL — nunca salvava no servidor,
+  // por isso as imagens "somiam" ao reabrir o app em outro aparelho/sessão).
+  var portfolioImagens = [];
+
+  function renderPortfolioGrid() {
+    var grid  = document.getElementById("portfolioGrid");
+    var count = document.getElementById("portfolioCount");
+    if (count) count.textContent = portfolioImagens.length + (portfolioImagens.length === 1 ? " imagem" : " imagens");
+
+    if (!grid) return;
+    if (portfolioImagens.length === 0) {
+      grid.innerHTML = '<div style="text-align:center;padding:40px;color:var(--text2)"><i class="bi bi-image" style="font-size:2.5rem;margin-bottom:12px;display:block"></i><strong>Nenhuma imagem no portfólio</strong><p style="font-size:.82rem;margin-top:4px">Envie suas fotos para começar a montar a vitrine pública do fotógrafo.</p></div>';
+      return;
+    }
+    grid.innerHTML = '<div class="portfolio-grid" id="portfolioGridInner"></div>';
+    var inner = document.getElementById("portfolioGridInner");
+    portfolioImagens.forEach(function(img) {
+      var div = document.createElement("div");
+      div.className = "portfolio-thumb";
+      div.innerHTML =
+        '<img src="' + img.url + '" alt="" style="width:100%;height:100%;object-fit:cover;display:block"/>' +
+        '<button class="btn-icon" data-del-portfolio="' + img.id + '" style="position:absolute;top:6px;right:6px;background:rgba(0,0,0,.5);color:#fff;border:none"><i class="bi bi-trash"></i></button>';
+      inner.appendChild(div);
+    });
+  }
+
+  function carregarPortfolio() {
+    fetch(API + "/portfolio", { headers: authHdr() })
+      .then(function(r) { return r.ok ? r.json() : []; })
+      .then(function(data) {
+        portfolioImagens = Array.isArray(data) ? data : [];
+        renderPortfolioGrid();
+      })
+      .catch(function() { portfolioImagens = []; renderPortfolioGrid(); });
+  }
+
+  document.addEventListener("pagechange", function(e) {
+    if (e.detail.page === "portfolio") carregarPortfolio();
+  });
+
+  document.addEventListener("click", function(e) {
+    var delBtn = e.target.closest("[data-del-portfolio]");
+    if (!delBtn) return;
+    fetch(API + "/portfolio/" + delBtn.getAttribute("data-del-portfolio"), { method: "DELETE", headers: authHdr() })
+      .then(function() { showToast("Imagem removida.", "success"); carregarPortfolio(); })
+      .catch(function() { showToast("Erro ao remover imagem.", "error"); });
+  });
+
+  document.getElementById("uploadArea").addEventListener("click", function() {
+    var inp = document.createElement("input");
+    inp.type = "file"; inp.multiple = true; inp.accept = "image/jpeg,image/png,image/webp";
+    inp.addEventListener("change", function() {
+      if (!inp.files.length) return;
+      var label = document.getElementById("uploadAreaLabel");
+      var files = Array.from(inp.files);
+      var enviadas = 0;
+      if (label) label.textContent = "Enviando...";
+
+      var envios = files.map(function(file) {
+        var formData = new FormData();
+        formData.append("arquivo", file);
+        return fetch(API + "/portfolio/upload", {
+          method: "POST",
+          headers: { "Authorization": authHdr()["Authorization"] },
+          body: formData
+        }).then(function(r) { if (r.ok) enviadas++; });
+      });
+
+      Promise.all(envios).then(function() {
+        if (label) label.textContent = "Enviar imagens";
+        showToast("✅ " + enviadas + " de " + files.length + " imagem(ns) enviada(s)!", enviadas === files.length ? "success" : "error");
+        carregarPortfolio();
+      });
+    });
+    inp.click();
+  });
+
+  document.getElementById("btnLimparPortfolio").addEventListener("click", function() {
+    if (portfolioImagens.length === 0) return;
+    if (!confirm("Remover todas as " + portfolioImagens.length + " imagens do portfólio?")) return;
+    Promise.all(portfolioImagens.map(function(img) {
+      return fetch(API + "/portfolio/" + img.id, { method: "DELETE", headers: authHdr() });
+    })).then(function() {
+      showToast("Portfólio limpo.", "info");
+      carregarPortfolio();
+    });
+  });
+
+  var pagamentoToggle = document.getElementById("ensaioPago");
+  if (pagamentoToggle) {
+    pagamentoToggle.addEventListener("change", function() {
+      var status = document.getElementById("ensaioPagoStatus");
+      if (status) status.textContent = this.checked ? "Pago" : "Pendente";
+    });
+  }
+
+  // Sincroniza apiStatus nas configurações
+  var apiConf = document.getElementById("apiStatusConf");
+  var apiMain = document.getElementById("apiStatus");
+  document.addEventListener("pagechange", function(e) {
+    if (e.detail.page === "configuracoes" && apiConf && apiMain) {
+      apiConf.className = apiMain.className;
+      apiConf.textContent = apiMain.textContent;
+    }
+  });
+</script>
+</body>
+</html>

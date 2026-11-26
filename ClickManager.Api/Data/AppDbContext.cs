@@ -33,6 +33,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> opcoes)
     public DbSet<ImagemGaleria> ImagensGaleria => Set<ImagemGaleria>();
     public DbSet<Disponibilidade> Disponibilidades => Set<Disponibilidade>();
     public DbSet<ImagemPortfolio> ImagensPortfolio => Set<ImagemPortfolio>();
+    public DbSet<Lead> Leads => Set<Lead>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

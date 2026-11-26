@@ -38,7 +38,8 @@ public sealed class GaleriaService(IApiClient api) : IGaleriaService
     /// Endereço público da galeria, assinado pelo servidor. O aplicativo apenas
     /// o repassa à folha de compartilhamento do sistema operacional.
     /// </summary>
+    /// <remarks>POST devolve o link vigente ou cria um, se ainda não houver.</remarks>
     public Task<Resultado<LinkGaleriaResponse>> ObterLinkAsync(long ensaioId) =>
-        api.ObterAsync<LinkGaleriaResponse>(
-            string.Create(CultureInfo.InvariantCulture, $"api/galeria/{ensaioId}/link"));
+        api.EnviarAsync<object, LinkGaleriaResponse>(
+            string.Create(CultureInfo.InvariantCulture, $"api/galeria/{ensaioId}/link"), new { });
 }

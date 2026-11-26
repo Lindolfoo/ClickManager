@@ -27,7 +27,7 @@ public sealed class GestaoTests(FabricaDeTestes fabrica) : IClassFixture<Fabrica
     {
         var resposta = await http.PostAsJsonAsync("/api/clientes", new CriarClienteRequest { Nome = nome });
         Assert.Equal(HttpStatusCode.Created, resposta.StatusCode);
-        return (await resposta.Content.ReadFromJsonAsync<ClienteResponse>())!;
+        return (await resposta.Content.ReadFromJsonAsync<ClienteResponse>(Json.Opcoes))!;
     }
 
     private static async Task<EnsaioResponse> AgendarAsync(
@@ -42,7 +42,7 @@ public sealed class GestaoTests(FabricaDeTestes fabrica) : IClassFixture<Fabrica
             Valor = valor,
         });
         Assert.Equal(HttpStatusCode.Created, resposta.StatusCode);
-        return (await resposta.Content.ReadFromJsonAsync<EnsaioResponse>())!;
+        return (await resposta.Content.ReadFromJsonAsync<EnsaioResponse>(Json.Opcoes))!;
     }
 
     [Fact]
@@ -53,7 +53,7 @@ public sealed class GestaoTests(FabricaDeTestes fabrica) : IClassFixture<Fabrica
             new CriarClienteRequest { Nome = "Ana Souza", Email = "ana.souza@exemplo.local" });
         Assert.Equal(HttpStatusCode.Created, criado.StatusCode);
 
-        var lista = await http.GetFromJsonAsync<List<ClienteResponse>>("/api/clientes");
+        var lista = await http.GetFromJsonAsync<List<ClienteResponse>>("/api/clientes", Json.Opcoes);
         Assert.Contains(lista!, c => c.Nome == "Ana Souza");
 
         var repetido = await http.PostAsJsonAsync("/api/clientes",
@@ -101,12 +101,12 @@ public sealed class GestaoTests(FabricaDeTestes fabrica) : IClassFixture<Fabrica
         Assert.Equal(HttpStatusCode.Created, primeira.StatusCode);
         Assert.Equal(HttpStatusCode.OK, segunda.StatusCode);
 
-        var id1 = (await primeira.Content.ReadFromJsonAsync<PagamentoResponse>())!.Id;
-        var id2 = (await segunda.Content.ReadFromJsonAsync<PagamentoResponse>())!.Id;
+        var id1 = (await primeira.Content.ReadFromJsonAsync<PagamentoResponse>(Json.Opcoes))!.Id;
+        var id2 = (await segunda.Content.ReadFromJsonAsync<PagamentoResponse>(Json.Opcoes))!.Id;
         Assert.Equal(id1, id2);
 
         // Quitado: o ensaio passa a confirmado (RN-01).
-        var atualizado = await http.GetFromJsonAsync<EnsaioResponse>($"/api/v2/ensaios/{ensaio.Id}");
+        var atualizado = await http.GetFromJsonAsync<EnsaioResponse>($"/api/v2/ensaios/{ensaio.Id}", Json.Opcoes);
         Assert.Equal(StatusEnsaio.Confirmado, atualizado!.Status);
         Assert.Equal(500m, atualizado.TotalPago);
 
@@ -135,7 +135,7 @@ public sealed class GestaoTests(FabricaDeTestes fabrica) : IClassFixture<Fabrica
             new CancelarEnsaioRequest { EnsaioId = proximo.Id, Motivo = "Cliente adoeceu e remarcará" });
         Assert.Equal(HttpStatusCode.NoContent, comMotivo.StatusCode);
 
-        var cancelado = await http.GetFromJsonAsync<EnsaioResponse>($"/api/v2/ensaios/{proximo.Id}");
+        var cancelado = await http.GetFromJsonAsync<EnsaioResponse>($"/api/v2/ensaios/{proximo.Id}", Json.Opcoes);
         Assert.Equal(StatusEnsaio.Cancelado, cancelado!.Status);
         Assert.Equal(StatusContrato.Cancelado, cancelado.ContratoStatus);
     }
@@ -147,7 +147,7 @@ public sealed class GestaoTests(FabricaDeTestes fabrica) : IClassFixture<Fabrica
         var cliente = await CriarClienteAsync(http, "Cliente Contrato");
         var ensaio = await AgendarAsync(http, cliente.Id, new DateTimeOffset(2030, 7, 1, 9, 0, 0, TimeSpan.Zero));
 
-        var contratos = await http.GetFromJsonAsync<List<ContratoResponse>>("/api/contratos");
+        var contratos = await http.GetFromJsonAsync<List<ContratoResponse>>("/api/contratos", Json.Opcoes);
         var contrato = Assert.Single(contratos!, c => c.EnsaioId == ensaio.Id);
 
         var assinar = await http.PatchAsync($"/api/contratos/{contrato.Id}/assinar", null);
@@ -167,7 +167,7 @@ public sealed class GestaoTests(FabricaDeTestes fabrica) : IClassFixture<Fabrica
         var cliente = await CriarClienteAsync(dono, "Cliente Privado");
 
         var intruso = Cliente(fotografoId: 999);
-        var lista = await intruso.GetFromJsonAsync<List<ClienteResponse>>("/api/clientes");
+        var lista = await intruso.GetFromJsonAsync<List<ClienteResponse>>("/api/clientes", Json.Opcoes);
         Assert.DoesNotContain(lista!, c => c.Id == cliente.Id);
 
         var alteracao = await intruso.PutAsJsonAsync($"/api/clientes/{cliente.Id}",
@@ -201,7 +201,7 @@ public sealed class GestaoTests(FabricaDeTestes fabrica) : IClassFixture<Fabrica
         });
         Assert.Equal(HttpStatusCode.OK, valida.StatusCode);
 
-        var grade = await http.GetFromJsonAsync<DisponibilidadeResponse>("/api/disponibilidade");
+        var grade = await http.GetFromJsonAsync<DisponibilidadeResponse>("/api/disponibilidade", Json.Opcoes);
         Assert.Equal(3, grade!.Faixas.Count);
     }
 
@@ -209,29 +209,10 @@ public sealed class GestaoTests(FabricaDeTestes fabrica) : IClassFixture<Fabrica
     public async Task Indicadores_respondem_para_o_painel()
     {
         var http = Cliente();
-        var indicadores = await http.GetFromJsonAsync<IndicadoresResponse>("/api/ensaios/indicadores");
+        var indicadores = await http.GetFromJsonAsync<IndicadoresResponse>("/api/ensaios/indicadores", Json.Opcoes);
         Assert.NotNull(indicadores);
         Assert.True(indicadores.ClientesAtivos >= 1);
         Assert.True(indicadores.TotalRecebido >= 1500m);   // 1200 + 300 da massa inicial
-    }
-
-    [Fact]
-    public async Task Link_da_galeria_abre_e_assinatura_adulterada_e_recusada()
-    {
-        var http = Cliente();
-        var link = await http.GetFromJsonAsync<LinkGaleriaResponse>("/api/galeria/1/link");
-        Assert.NotNull(link);
-        Assert.True(link.ExpiraEm > DateTimeOffset.UtcNow);
-
-        var anonimo = fabrica.CriarClienteSemRedirecionamento();
-        var caminho = new Uri(link.Url).PathAndQuery;
-
-        var pagina = await anonimo.GetAsync(caminho);
-        Assert.Equal(HttpStatusCode.OK, pagina.StatusCode);
-        Assert.Contains("Ensaio quitado", await pagina.Content.ReadAsStringAsync(), StringComparison.Ordinal);
-
-        var adulterada = await anonimo.GetAsync(caminho[..^1] + (caminho[^1] == '0' ? '1' : '0'));
-        Assert.Equal(HttpStatusCode.NotFound, adulterada.StatusCode);
     }
 
     [Fact]

@@ -25,6 +25,11 @@ public sealed class Fotografo
     public string? Bio { get; private set; }
     public PlanoAssinatura PlanoAtivo { get; private set; }
     public int ExpiracaoGaleriaDias { get; private set; }
+    public string? FotoUrl { get; private set; }
+    public string BannerPreset { get; private set; } = "flores";
+    public string? BannerUrl { get; private set; }
+    public string? TokenResetHash { get; private set; }
+    public DateTimeOffset? TokenResetExpiraEm { get; private set; }
     public DateTimeOffset CriadoEm { get; private set; }
     public DateTimeOffset AtualizadoEm { get; private set; }
 
@@ -35,7 +40,7 @@ public sealed class Fotografo
 
     public Fotografo(string nome, string email, string senhaHash,
                      PlanoAssinatura plano = PlanoAssinatura.Essencial,
-                     int expiracaoGaleriaDias = 30)
+                     int expiracaoGaleriaDias = 30, string? telefone = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(nome);
         ArgumentException.ThrowIfNullOrWhiteSpace(email);
@@ -46,6 +51,7 @@ public sealed class Fotografo
         Nome = nome;
         Email = email;
         SenhaHash = senhaHash;
+        Telefone = telefone;
         PlanoAtivo = plano;
         ExpiracaoGaleriaDias = expiracaoGaleriaDias;
         CriadoEm = DateTimeOffset.UtcNow;
@@ -70,6 +76,45 @@ public sealed class Fotografo
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(novoResumo);
         SenhaHash = novoResumo;
+
+        // Senha trocada invalida qualquer pedido de redefinição em aberto.
+        TokenResetHash = null;
+        TokenResetExpiraEm = null;
+        AtualizadoEm = DateTimeOffset.UtcNow;
+    }
+
+    /// <summary>Guarda só o resumo do token enviado por e-mail, com validade.</summary>
+    public void RegistrarPedidoRedefinicao(string resumoToken, DateTimeOffset expiraEm)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(resumoToken);
+        TokenResetHash = resumoToken;
+        TokenResetExpiraEm = expiraEm;
+    }
+
+    public void DefinirFoto(string? url)
+    {
+        FotoUrl = url;
+        AtualizadoEm = DateTimeOffset.UtcNow;
+    }
+
+    public static readonly IReadOnlySet<string> PresetsBanner =
+        new HashSet<string>(StringComparer.Ordinal) { "flores", "ceu", "vintage", "estrelas" };
+
+    public void EscolherBannerPreset(string preset)
+    {
+        if (!PresetsBanner.Contains(preset))
+            throw new ArgumentException("Banner inválido.", nameof(preset));
+
+        BannerPreset = preset;
+        BannerUrl = null;
+        AtualizadoEm = DateTimeOffset.UtcNow;
+    }
+
+    public void DefinirBannerImagem(string url)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(url);
+        BannerPreset = "custom";
+        BannerUrl = url;
         AtualizadoEm = DateTimeOffset.UtcNow;
     }
 }
@@ -98,7 +143,8 @@ public sealed class Cliente
     private Cliente() { }
 
     public Cliente(long fotografoId, string nome, string? email = null,
-                   string? telefone = null, string? tipoEnsaio = null)
+                   string? telefone = null, string? tipoEnsaio = null,
+                   string? observacoes = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(nome);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(fotografoId);
@@ -112,13 +158,14 @@ public sealed class Cliente
         Email = email;
         Telefone = telefone;
         TipoEnsaio = tipoEnsaio;
+        Observacoes = observacoes;
         Status = StatusCliente.Ativo;
         CriadoEm = DateTimeOffset.UtcNow;
         AtualizadoEm = CriadoEm;
     }
 
     public void Atualizar(string nome, string? email, string? telefone,
-                          string? tipoEnsaio, StatusCliente status)
+                          string? tipoEnsaio, StatusCliente status, string? observacoes = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(nome);
 
@@ -131,6 +178,7 @@ public sealed class Cliente
         Telefone = telefone;
         TipoEnsaio = tipoEnsaio;
         Status = status;
+        Observacoes = observacoes;
         AtualizadoEm = DateTimeOffset.UtcNow;
     }
 
@@ -243,6 +291,34 @@ public sealed class ImagemGaleria
         Ordem = ordem;
         TamanhoBytes = tamanhoBytes;
         TextoAlt = textoAlt;
+        CriadoEm = DateTimeOffset.UtcNow;
+    }
+}
+
+/// <summary>Interessado registrado pelo formulário da página pública.</summary>
+public sealed class Lead
+{
+    public long Id { get; private set; }
+    public string Nome { get; private set; } = string.Empty;
+    public string Email { get; private set; } = string.Empty;
+    public string? Telefone { get; private set; }
+    public PlanoAssinatura? Plano { get; private set; }
+    public string? Mensagem { get; private set; }
+    public bool Convertido { get; private set; }
+    public DateTimeOffset CriadoEm { get; private set; }
+
+    private Lead() { }
+
+    public Lead(string nome, string email, string? telefone, PlanoAssinatura? plano, string? mensagem)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(nome);
+        ArgumentException.ThrowIfNullOrWhiteSpace(email);
+
+        Nome = nome.Trim();
+        Email = email.Trim();
+        Telefone = telefone;
+        Plano = plano;
+        Mensagem = mensagem;
         CriadoEm = DateTimeOffset.UtcNow;
     }
 }

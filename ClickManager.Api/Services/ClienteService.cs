@@ -1,6 +1,7 @@
 using ClickManager.Api.Data;
 using ClickManager.Api.Domain;
 using ClickManager.Api.Infra;
+using ClickManager.Contracts.Enums;
 using ClickManager.Contracts.Requests;
 using ClickManager.Contracts.Responses;
 using Microsoft.EntityFrameworkCore;
@@ -16,21 +17,25 @@ public interface IClienteService
 
 public sealed class ClienteService(AppDbContext contexto) : IClienteService
 {
-    public async Task<IReadOnlyList<ClienteResponse>> ListarAsync(long fotografoId, CancellationToken ct) =>
-        await contexto.Clientes.AsNoTracking()
+    public async Task<IReadOnlyList<ClienteResponse>> ListarAsync(long fotografoId, CancellationToken ct)
+    {
+        var clientes = await contexto.Clientes.AsNoTracking()
             .Where(c => c.FotografoId == fotografoId)
             .OrderBy(c => c.Nome)
-            .Select(c => new ClienteResponse
-            {
-                Id = c.Id,
-                Nome = c.Nome,
-                Email = c.Email,
-                Telefone = c.Telefone,
-                TipoEnsaio = c.TipoEnsaio,
-                Status = c.Status,
-                AtualizadoEm = c.AtualizadoEm,
-            })
             .ToListAsync(ct);
+
+        // Data do ensaio mais recente de cada cliente, agrupada em memória:
+        // a carteira de um fotógrafo é pequena e a consulta fica portátil.
+        var ensaios = await contexto.Ensaios.AsNoTracking()
+            .Where(e => e.FotografoId == fotografoId && e.Status != StatusEnsaio.Cancelado)
+            .Select(e => new { e.ClienteId, e.DataHora })
+            .ToListAsync(ct);
+
+        var ultimo = ensaios.GroupBy(e => e.ClienteId)
+                            .ToDictionary(g => g.Key, g => g.Max(e => e.DataHora));
+
+        return clientes.Select(c => ParaResposta(c, ultimo.TryGetValue(c.Id, out var d) ? d : null)).ToList();
+    }
 
     public async Task<ClienteResponse> CriarAsync(
         long fotografoId, CriarClienteRequest requisicao, CancellationToken ct)
@@ -41,11 +46,12 @@ public sealed class ClienteService(AppDbContext contexto) : IClienteService
         await GarantirEmailLivreAsync(fotografoId, email, null, ct);
 
         var cliente = new Cliente(fotografoId, requisicao.Nome.Trim(), email,
-                                  Normalizar(requisicao.Telefone), Normalizar(requisicao.TipoEnsaio));
+                                  Normalizar(requisicao.Telefone), Normalizar(requisicao.TipoEnsaio),
+                                  Normalizar(requisicao.Observacoes));
         contexto.Clientes.Add(cliente);
         await contexto.SaveChangesAsync(ct);
 
-        return ParaResposta(cliente);
+        return ParaResposta(cliente, null);
     }
 
     public async Task<ClienteResponse> AtualizarAsync(
@@ -61,10 +67,11 @@ public sealed class ClienteService(AppDbContext contexto) : IClienteService
         await GarantirEmailLivreAsync(fotografoId, email, id, ct);
 
         cliente.Atualizar(requisicao.Nome, email, Normalizar(requisicao.Telefone),
-                          Normalizar(requisicao.TipoEnsaio), requisicao.Status);
+                          Normalizar(requisicao.TipoEnsaio), requisicao.Status,
+                          Normalizar(requisicao.Observacoes));
         await contexto.SaveChangesAsync(ct);
 
-        return ParaResposta(cliente);
+        return ParaResposta(cliente, null);
     }
 
     /// <summary>E-mail único por fotógrafo (restrição uq_clientes_email_por_fotografo).</summary>
@@ -91,8 +98,10 @@ public sealed class ClienteService(AppDbContext contexto) : IClienteService
     private static string? Normalizar(string? texto) =>
         string.IsNullOrWhiteSpace(texto) ? null : texto.Trim();
 
-    private static ClienteResponse ParaResposta(Cliente c) => new()
+    private static ClienteResponse ParaResposta(Cliente c, DateTimeOffset? ultimoEnsaio) => new()
     {
+        Observacoes = c.Observacoes,
+        UltimoEnsaio = ultimoEnsaio,
         Id = c.Id,
         Nome = c.Nome,
         Email = c.Email,

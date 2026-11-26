@@ -39,6 +39,15 @@ public sealed class EnsaiosGestaoController(
         return NoContent();
     }
 
+    /// <summary>Avança o ciclo de vida: Confirmado, Realizado ou Entregue.</summary>
+    [HttpPost("{id:long}/status")]
+    public async Task<ActionResult<EnsaioResponse>> AlterarStatus(
+        long id, [FromBody] AlterarStatusEnsaioRequest requisicao, CancellationToken ct)
+    {
+        await agendamento.AlterarStatusAsync(FotografoId, id, requisicao.Status, ct);
+        return Ok(await ensaios.ObterPorIdAsync(FotografoId, id, ct));
+    }
+
     [HttpGet("indicadores")]
     public async Task<ActionResult<IndicadoresResponse>> Indicadores(CancellationToken ct) =>
         Ok(await agendamento.ObterIndicadoresAsync(FotografoId, ct));

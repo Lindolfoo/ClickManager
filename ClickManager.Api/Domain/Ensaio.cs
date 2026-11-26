@@ -20,6 +20,8 @@ public sealed class Ensaio
     public decimal Valor { get; private set; }
     public StatusEnsaio Status { get; private set; }
     public string? MotivoCancelamento { get; private set; }
+    public string? GaleriaToken { get; private set; }
+    public DateTimeOffset? GaleriaTokenExpiraEm { get; private set; }
     public DateTimeOffset AtualizadoEm { get; private set; }
 
     public IReadOnlyList<Pagamento> Pagamentos => _pagamentos.AsReadOnly();
@@ -150,6 +152,52 @@ public sealed class Ensaio
         AtualizadoEm = DateTimeOffset.UtcNow;
     }
 
+    /// <summary>
+    /// Avanço manual do ciclo de vida: Confirmado, Realizado ou Entregue,
+    /// sempre pelo grafo de transições. O cancelamento tem regra própria.
+    /// </summary>
+    public void AvancarPara(StatusEnsaio destino)
+    {
+        if (destino is StatusEnsaio.Cancelado)
+            throw new InvalidOperationException("Use o cancelamento, que exige as regras de prazo.");
+
+        if (!PodeTransitarPara(destino))
+            throw new InvalidOperationException(
+                $"Ensaio em {Status} não pode passar para {destino}.");
+
+        Status = destino;
+        AtualizadoEm = DateTimeOffset.UtcNow;
+    }
+
+    /// <summary>Novo link público da galeria; o anterior deixa de valer.</summary>
+    public void DefinirLinkGaleria(string token, DateTimeOffset expiraEm)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(token);
+        GaleriaToken = token;
+        GaleriaTokenExpiraEm = expiraEm;
+    }
+
+    public void RevogarLinkGaleria()
+    {
+        GaleriaToken = null;
+        GaleriaTokenExpiraEm = null;
+    }
+
+    /// <summary>Pagamento pendente recebido: passa a contar como pago.</summary>
+    public void ConfirmarPagamento(long pagamentoId, DateOnly data)
+    {
+        var pagamento = _pagamentos.FirstOrDefault(p => p.Id == pagamentoId)
+            ?? throw new InvalidOperationException("Pagamento não pertence a este ensaio.");
+
+        if (pagamento.Valor > SaldoDevedor)
+            throw new InvalidOperationException("O valor excede o saldo devedor do ensaio.");
+
+        pagamento.Confirmar(data);
+
+        if (SituacaoFinanceira is StatusPagamento.Pago && PodeTransitarPara(StatusEnsaio.Confirmado))
+            Confirmar();
+    }
+
     public void RegistrarPagamento(Pagamento pagamento)
     {
         ArgumentNullException.ThrowIfNull(pagamento);
@@ -181,15 +229,33 @@ public sealed class Pagamento
     private Pagamento() { }
 
     public Pagamento(long ensaioId, decimal valor, MetodoPagamento metodo,
-                     Guid chaveIdempotencia)
+                     Guid chaveIdempotencia,
+                     StatusPagamento status = StatusPagamento.Pago,
+                     DateOnly? dataPagamento = null)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(valor);
+
+        if (status is not (StatusPagamento.Pago or StatusPagamento.Pendente))
+            throw new ArgumentException("Um lançamento nasce pago ou pendente.", nameof(status));
 
         EnsaioId = ensaioId;
         Valor = valor;
         Metodo = metodo;
         ChaveIdempotencia = chaveIdempotencia;
+        Status = status;
+
+        // Mesma regra da restrição ck_pagamentos_data: pago exige data.
+        DataPagamento = status is StatusPagamento.Pago
+            ? dataPagamento ?? DateOnly.FromDateTime(DateTime.UtcNow)
+            : dataPagamento;
+    }
+
+    public void Confirmar(DateOnly data)
+    {
+        if (Status is not StatusPagamento.Pendente)
+            throw new InvalidOperationException($"Pagamento em {Status} não pode ser confirmado.");
+
         Status = StatusPagamento.Pago;
-        DataPagamento = DateOnly.FromDateTime(DateTime.UtcNow);
+        DataPagamento = data;
     }
 }

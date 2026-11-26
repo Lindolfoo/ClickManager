@@ -62,6 +62,15 @@ public static class RegistroModulos
     /// A chave vem da configuração (<c>Jwt:Chave</c>). Em produção ela deve vir
     /// de variável de ambiente ou cofre de segredos, nunca do repositório.
     /// </remarks>
+    /// <summary>Opções tipadas das seções App e Email.</summary>
+    public static IServiceCollection AdicionarOpcoes(
+        this IServiceCollection servicos, IConfiguration configuracao)
+    {
+        servicos.AddSingleton(configuracao.GetSection(OpcoesApp.Secao).Get<OpcoesApp>() ?? new OpcoesApp());
+        servicos.AddSingleton(configuracao.GetSection(OpcoesEmail.Secao).Get<OpcoesEmail>() ?? new OpcoesEmail());
+        return servicos;
+    }
+
     public static IServiceCollection AdicionarAutenticacao(
         this IServiceCollection servicos, IConfiguration configuracao)
     {
@@ -128,6 +137,10 @@ public static class RegistroModulos
         servicos.AddScoped<IDisponibilidadeService, DisponibilidadeService>();
         servicos.AddScoped<IPortfolioService, PortfolioService>();
         servicos.AddScoped<IGaleriaService, GaleriaService>();
+
+        servicos.AddScoped<IContaService, ContaService>();
+        servicos.AddScoped<IContatoService, ContatoService>();
+        servicos.AddSingleton<IEnviadorEmail, EnviadorEmail>();
 
         // Sem estado e seguro para uso concorrente: grava em disco por caminho.
         servicos.AddSingleton<IArmazenamento, Armazenamento>();

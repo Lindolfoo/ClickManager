@@ -16,6 +16,8 @@ public interface IPagamentoService
     /// <summary>Devolve o pagamento e se ele foi criado agora (false = repetição idempotente).</summary>
     Task<(PagamentoResponse Pagamento, bool Criado)> RegistrarAsync(
         long fotografoId, RegistrarPagamentoRequest requisicao, CancellationToken ct);
+
+    Task<PagamentoResponse> ConfirmarAsync(long fotografoId, long pagamentoId, CancellationToken ct);
 }
 
 public sealed class PagamentoService(AppDbContext contexto) : IPagamentoService
@@ -42,12 +44,17 @@ public sealed class PagamentoService(AppDbContext contexto) : IPagamentoService
             .FirstOrDefaultAsync(e => e.Id == requisicao.EnsaioId && e.FotografoId == fotografoId, ct)
             ?? throw RegraNegocioException.NaoEncontrado("Ensaio");
 
+        if (requisicao.Status is not (StatusPagamento.Pago or StatusPagamento.Pendente))
+            throw new RegraNegocioException("Um lançamento é registrado como pago ou pendente.",
+                                            StatusCodes.Status400BadRequest);
+
         if (requisicao.Valor > ensaio.SaldoDevedor)
             throw new RegraNegocioException(string.Create(CultureInfo.GetCultureInfo("pt-BR"),
                 $"O valor excede o saldo devedor do ensaio, de R$ {ensaio.SaldoDevedor:N2}."));
 
         ensaio.RegistrarPagamento(new Pagamento(ensaio.Id, requisicao.Valor,
-                                                requisicao.Metodo, requisicao.ChaveIdempotencia));
+                                                requisicao.Metodo, requisicao.ChaveIdempotencia,
+                                                requisicao.Status, requisicao.DataPagamento));
 
         try
         {
@@ -65,6 +72,20 @@ public sealed class PagamentoService(AppDbContext contexto) : IPagamentoService
 
         var criado = await BuscarPorChaveAsync(fotografoId, requisicao.ChaveIdempotencia, ct);
         return (criado!, true);
+    }
+
+    public async Task<PagamentoResponse> ConfirmarAsync(long fotografoId, long pagamentoId, CancellationToken ct)
+    {
+        var ensaio = await contexto.Ensaios
+            .Include(e => e.Pagamentos)
+            .FirstOrDefaultAsync(e => e.FotografoId == fotografoId
+                                   && e.Pagamentos.Any(p => p.Id == pagamentoId), ct)
+            ?? throw RegraNegocioException.NaoEncontrado("Pagamento");
+
+        ensaio.ConfirmarPagamento(pagamentoId, DateOnly.FromDateTime(DateTime.UtcNow));
+        await contexto.SaveChangesAsync(ct);
+
+        return await Consulta(fotografoId).Where(p => p.Id == pagamentoId).Select(p => p.Resposta).FirstAsync(ct);
     }
 
     private Task<PagamentoResponse?> BuscarPorChaveAsync(long fotografoId, Guid chave, CancellationToken ct) =>
