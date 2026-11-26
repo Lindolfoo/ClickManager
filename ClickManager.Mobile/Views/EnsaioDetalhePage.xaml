@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage x:Class="ClickManager.Mobile.Views.EnsaioDetalhePage"
+             xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:ClickManager.Mobile.ViewModels"
+             x:DataType="vm:EnsaioDetalheViewModel"
+             Title="Ensaio">
+
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="Editar" Command="{Binding EditarCommand}">
+            <ToolbarItem.IconImageSource>
+                <FontImageSource FontFamily="BootstrapIcons" Glyph="&#xF4CB;"
+                                 Color="{AppThemeBinding Light={StaticResource DestaqueTexto}, Dark={StaticResource DestaqueTextoEscuro}}" />
+            </ToolbarItem.IconImageSource>
+        </ToolbarItem>
+    </ContentPage.ToolbarItems>
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="14">
+
+            <VerticalStackLayout Spacing="2">
+                <Label Text="Ensaio" Style="{StaticResource Eyebrow}" />
+                <Label Text="{Binding Ensaio.Titulo}" Style="{StaticResource TituloPagina}" />
+            </VerticalStackLayout>
+
+            <ActivityIndicator IsRunning="{Binding Carregando}" IsVisible="{Binding Carregando}" />
+
+            <Border IsVisible="{Binding TemErro}" Style="{StaticResource FaixaErro}">
+                <Label Text="{Binding MensagemErro}" Style="{StaticResource TextoErro}" />
+            </Border>
+
+            <!-- Dados da sessão -->
+            <Border Style="{StaticResource Cartao}">
+                <VerticalStackLayout Spacing="10">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Label Text="Dados do ensaio" Style="{StaticResource Eyebrow}" VerticalOptions="Center" />
+                        <Border Grid.Column="1" Style="{StaticResource Selo}"
+                                BackgroundColor="{Binding Ensaio.Status, Converter={StaticResource SeloCor}, ConverterParameter=fundo}">
+                            <Label Text="{Binding Ensaio.Status}" Style="{StaticResource TextoSelo}"
+                                   TextColor="{Binding Ensaio.Status, Converter={StaticResource SeloCor}, ConverterParameter=texto}" />
+                        </Border>
+                    </Grid>
+
+                    <VerticalStackLayout Spacing="2">
+                        <Label Text="Cliente" Style="{StaticResource RotuloCartao}" />
+                        <Label Text="{Binding Ensaio.ClienteNome}" FontAttributes="Bold" />
+                    </VerticalStackLayout>
+                    <Grid ColumnDefinitions="*,*">
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="Data e horário" Style="{StaticResource RotuloCartao}" />
+                            <Label Text="{Binding Ensaio.DataHora, StringFormat='{0:dd/MM/yyyy} · {0:HH:mm}'}"
+                                   FontFamily="DMMono" />
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Grid.Column="1" Spacing="2">
+                            <Label Text="Duração" Style="{StaticResource RotuloCartao}" />
+                            <Label Text="{Binding Ensaio.DuracaoMinutos, StringFormat='{0} min'}" FontFamily="DMMono" />
+                        </VerticalStackLayout>
+                    </Grid>
+                    <VerticalStackLayout Spacing="2">
+                        <Label Text="Local" Style="{StaticResource RotuloCartao}" />
+                        <Label Text="{Binding Ensaio.Local, TargetNullValue='Não informado'}" />
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Contrato e financeiro -->
+            <Border Style="{StaticResource Cartao}">
+                <VerticalStackLayout Spacing="10">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Label Text="Financeiro" Style="{StaticResource Eyebrow}" VerticalOptions="Center" />
+                        <Border Grid.Column="1" Style="{StaticResource Selo}"
+                                BackgroundColor="{Binding Ensaio.SituacaoFinanceira, Converter={StaticResource SeloCor}, ConverterParameter=fundo}">
+                            <Label Text="{Binding Ensaio.SituacaoFinanceira}" Style="{StaticResource TextoSelo}"
+                                   TextColor="{Binding Ensaio.SituacaoFinanceira, Converter={StaticResource SeloCor}, ConverterParameter=texto}" />
+                        </Border>
+                    </Grid>
+
+                    <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="Valor" Style="{StaticResource RotuloCartao}" />
+                            <Label Text="{Binding Ensaio.Valor, StringFormat='R$ {0:N2}'}" FontFamily="DMMonoMedium" />
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Grid.Column="1" Spacing="2">
+                            <Label Text="Pago" Style="{StaticResource RotuloCartao}" />
+                            <Label Text="{Binding Ensaio.TotalPago, StringFormat='R$ {0:N2}'}" FontFamily="DMMonoMedium" />
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Grid.Column="2" Spacing="2">
+                            <Label Text="Saldo" Style="{StaticResource RotuloCartao}" />
+                            <Label Text="{Binding Ensaio.SaldoDevedor, StringFormat='R$ {0:N2}'}" FontFamily="DMMonoMedium"
+                                   TextColor="{AppThemeBinding Light={StaticResource DestaqueTexto}, Dark={StaticResource DestaqueTextoEscuro}}" />
+                        </VerticalStackLayout>
+                    </Grid>
+
+                    <BoxView HeightRequest="1"
+                             Color="{AppThemeBinding Light={StaticResource Borda}, Dark={StaticResource BordaEscuro}}" />
+
+                    <Grid ColumnDefinitions="*,Auto">
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="Contrato" Style="{StaticResource RotuloCartao}" />
+                            <Label Text="{Binding Ensaio.ContratoNumero, TargetNullValue='Ainda não gerado'}" FontFamily="DMMono" />
+                        </VerticalStackLayout>
+                        <Border Grid.Column="1" Style="{StaticResource Selo}" VerticalOptions="Center"
+                                IsVisible="{Binding SemContrato, Converter={StaticResource Inverter}}"
+                                BackgroundColor="{Binding Ensaio.ContratoStatus, Converter={StaticResource SeloCor}, ConverterParameter=fundo}">
+                            <Label Text="{Binding Ensaio.ContratoStatus}" Style="{StaticResource TextoSelo}"
+                                   TextColor="{Binding Ensaio.ContratoStatus, Converter={StaticResource SeloCor}, ConverterParameter=texto}" />
+                        </Border>
+                    </Grid>
+
+                    <Button Text="Gerar contrato" Style="{StaticResource BotaoSecundario}"
+                            IsVisible="{Binding SemContrato}" Command="{Binding GerarContratoCommand}" />
+                    <Button Text="Registrar assinatura" Style="{StaticResource BotaoSecundario}"
+                            IsVisible="{Binding ContratoPendente}" Command="{Binding RegistrarAssinaturaCommand}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Button Text="Registrar pagamento" Command="{Binding RegistrarPagamentoCommand}" />
+            <Button Text="Galeria do ensaio" Style="{StaticResource BotaoSecundario}"
+                    Command="{Binding AbrirGaleriaCommand}" />
+            <Button Text="Cancelar ensaio" Style="{StaticResource BotaoPerigo}"
+                    IsVisible="{Binding PodeAlterar}" Command="{Binding CancelarCommand}" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

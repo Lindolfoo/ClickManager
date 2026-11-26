@@ -1,0 +1,18 @@
+# Compilação
+bin/
+obj/
+*.user
+.vs/
+.vscode/
+.idea/
+
+# Configuração local com segredos (modelo em appsettings.Development.example.json)
+**/appsettings.Development.json
+.env
+
+# Imagens enviadas em tempo de execução
+**/armazenamento/
+
+# Sistema
+.DS_Store
+Thumbs.db

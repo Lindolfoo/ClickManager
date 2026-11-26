@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage x:Class="ClickManager.Mobile.Views.AgendaPage"
+             xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:ClickManager.Mobile.ViewModels"
+             xmlns:dto="clr-namespace:ClickManager.Contracts.Responses;assembly=ClickManager.Contracts"
+             x:DataType="vm:AgendaViewModel"
+             Title="Minha Agenda">
+
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="Agendar" Command="{Binding AgendarCommand}">
+            <ToolbarItem.IconImageSource>
+                <FontImageSource FontFamily="BootstrapIcons" Glyph="&#xF64D;"
+                                 Color="{AppThemeBinding Light={StaticResource DestaqueTexto}, Dark={StaticResource DestaqueTextoEscuro}}" />
+            </ToolbarItem.IconImageSource>
+        </ToolbarItem>
+    </ContentPage.ToolbarItems>
+
+    <RefreshView Command="{Binding CarregarCommand}" IsRefreshing="{Binding Carregando}">
+        <CollectionView ItemsSource="{Binding Ensaios}" SelectionMode="None">
+
+            <CollectionView.Header>
+                <VerticalStackLayout Padding="16,16,16,6" Spacing="10">
+                    <VerticalStackLayout Spacing="2">
+                        <Label Text="Planejamento" Style="{StaticResource Eyebrow}" />
+                        <Label Text="Minha Agenda" Style="{StaticResource TituloPagina}" />
+                    </VerticalStackLayout>
+
+                    <!-- Filtro em pílulas, como os recortes da lista de sessões do painel. -->
+                    <ScrollView Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
+                        <HorizontalStackLayout Spacing="8" BindableLayout.ItemsSource="{Binding Filtros}">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="vm:OpcaoFiltro">
+                                    <Border Style="{StaticResource Pilula}">
+                                        <Border.Triggers>
+                                            <DataTrigger TargetType="Border" Binding="{Binding Selecionada}" Value="True">
+                                                <Setter Property="BackgroundColor"
+                                                        Value="{AppThemeBinding Light={StaticResource DestaqueClaro}, Dark={StaticResource DestaqueClaroEscuro}}" />
+                                                <Setter Property="Stroke"
+                                                        Value="{AppThemeBinding Light={StaticResource Destaque}, Dark={StaticResource DestaqueEscuro}}" />
+                                            </DataTrigger>
+                                        </Border.Triggers>
+                                        <Border.GestureRecognizers>
+                                            <TapGestureRecognizer
+                                                Command="{Binding Source={RelativeSource AncestorType={x:Type vm:AgendaViewModel}},
+                                                                  Path=SelecionarFiltroCommand}"
+                                                CommandParameter="{Binding .}" />
+                                        </Border.GestureRecognizers>
+                                        <Label Text="{Binding Nome}" Style="{StaticResource TextoPilula}">
+                                            <Label.Triggers>
+                                                <DataTrigger TargetType="Label" Binding="{Binding Selecionada}" Value="True">
+                                                    <Setter Property="TextColor"
+                                                            Value="{AppThemeBinding Light={StaticResource DestaqueTexto}, Dark={StaticResource DestaqueTextoEscuro}}" />
+                                                </DataTrigger>
+                                            </Label.Triggers>
+                                        </Label>
+                                    </Border>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </HorizontalStackLayout>
+                    </ScrollView>
+
+                    <!-- Aviso de operação sem conexão -->
+                    <Border IsVisible="{Binding ModoOffline}" Padding="14,10"
+                            StrokeShape="RoundRectangle 8" StrokeThickness="0"
+                            BackgroundColor="{AppThemeBinding Light={StaticResource AvisoFundo}, Dark={StaticResource AvisoFundoEscuro}}">
+                        <Label Text="Sem conexão. Exibindo os dados salvos no aparelho." FontSize="13"
+                               TextColor="{AppThemeBinding Light={StaticResource Aviso}, Dark={StaticResource AvisoEscuro}}" />
+                    </Border>
+
+                    <Border IsVisible="{Binding PendentesDeEnvio}" Padding="14,10"
+                            StrokeShape="RoundRectangle 8" StrokeThickness="0"
+                            BackgroundColor="{AppThemeBinding Light={StaticResource DestaqueClaro}, Dark={StaticResource DestaqueClaroEscuro}}">
+                        <Label FontSize="13"
+                               TextColor="{AppThemeBinding Light={StaticResource DestaqueTexto}, Dark={StaticResource DestaqueTextoEscuro}}">
+                            <Label.Text>
+                                <MultiBinding StringFormat="{}{0} operação(ões) aguardando envio.">
+                                    <Binding Path="PendentesDeEnvio" />
+                                </MultiBinding>
+                            </Label.Text>
+                        </Label>
+                    </Border>
+                </VerticalStackLayout>
+            </CollectionView.Header>
+
+            <!-- Estado vazio sempre traz instrução, nunca uma tela em branco. -->
+            <CollectionView.EmptyView>
+                <VerticalStackLayout Padding="32,48" Spacing="8">
+                    <Label Text="Nenhum ensaio neste recorte" FontSize="16" FontAttributes="Bold"
+                           HorizontalOptions="Center" />
+                    <Label Text="Toque em Agendar para marcar uma sessão ou escolha outro filtro."
+                           Style="{StaticResource Secundario}" HorizontalTextAlignment="Center" />
+                </VerticalStackLayout>
+            </CollectionView.EmptyView>
+
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="dto:EnsaioResponse">
+                    <Border Style="{StaticResource ItemLista}" Margin="16,5">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer
+                                Command="{Binding Source={RelativeSource AncestorType={x:Type vm:AgendaViewModel}},
+                                                  Path=AbrirDetalheCommand}"
+                                CommandParameter="{Binding .}" />
+                        </Border.GestureRecognizers>
+
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" RowSpacing="4"
+                              RowDefinitions="Auto,Auto,Auto">
+                            <Label Text="{Binding DataHora, StringFormat='{0:dd/MM} · {0:HH:mm}'}"
+                                   Style="{StaticResource DataMono}" />
+                            <Label Grid.Row="1" Text="{Binding Titulo}" Style="{StaticResource TituloItem}" />
+                            <Label Grid.Row="2" Style="{StaticResource Secundario}">
+                                <Label.FormattedText>
+                                    <FormattedString>
+                                        <Span Text="{Binding ClienteNome}" />
+                                        <Span Text="  ·  " />
+                                        <Span Text="{Binding Local}" />
+                                    </FormattedString>
+                                </Label.FormattedText>
+                            </Label>
+
+                            <!-- Situação escrita no selo; a cor apenas reforça. -->
+                            <Label Grid.Column="1" Text="{Binding Valor, StringFormat='R$ {0:N2}'}"
+                                   FontFamily="DMMonoMedium" FontSize="14"
+                                   HorizontalTextAlignment="End" />
+                            <Border Grid.Column="1" Grid.Row="2" Style="{StaticResource Selo}"
+                                    HorizontalOptions="End"
+                                    BackgroundColor="{Binding SituacaoFinanceira, Converter={StaticResource SeloCor}, ConverterParameter=fundo}">
+                                <Label Text="{Binding SituacaoFinanceira}" Style="{StaticResource TextoSelo}"
+                                       TextColor="{Binding SituacaoFinanceira, Converter={StaticResource SeloCor}, ConverterParameter=texto}" />
+                            </Border>
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </RefreshView>
+</ContentPage>

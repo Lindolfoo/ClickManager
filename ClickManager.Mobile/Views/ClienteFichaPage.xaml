@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage x:Class="ClickManager.Mobile.Views.ClienteFichaPage"
+             xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:ClickManager.Mobile.ViewModels"
+             xmlns:dto="clr-namespace:ClickManager.Contracts.Responses;assembly=ClickManager.Contracts"
+             x:DataType="vm:ClienteFichaViewModel"
+             Title="Ficha do cliente">
+
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="Editar" Command="{Binding EditarCommand}">
+            <ToolbarItem.IconImageSource>
+                <FontImageSource FontFamily="BootstrapIcons" Glyph="&#xF4CB;"
+                                 Color="{AppThemeBinding Light={StaticResource DestaqueTexto}, Dark={StaticResource DestaqueTextoEscuro}}" />
+            </ToolbarItem.IconImageSource>
+        </ToolbarItem>
+    </ContentPage.ToolbarItems>
+
+    <CollectionView ItemsSource="{Binding Ensaios}" SelectionMode="None">
+
+        <CollectionView.Header>
+            <VerticalStackLayout Padding="16,16,16,6" Spacing="14">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+                    <Border Style="{StaticResource Avatar}" VerticalOptions="Center">
+                        <Label Text="{Binding Iniciais}" TextColor="White" FontAttributes="Bold"
+                               HorizontalOptions="Center" VerticalOptions="Center" />
+                    </Border>
+                    <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                        <Label Text="Relacionamento" Style="{StaticResource Eyebrow}" />
+                        <Label Text="{Binding Cliente.Nome}" Style="{StaticResource TituloPagina}" />
+                    </VerticalStackLayout>
+                </Grid>
+
+                <!-- Contato direto a partir da ficha: o que o celular faz melhor que o painel. -->
+                <Grid ColumnDefinitions="*,*,*" ColumnSpacing="10">
+                    <Button Text="Ligar" Style="{StaticResource BotaoSecundario}"
+                            Command="{Binding LigarCommand}" IsEnabled="{Binding TemTelefone}">
+                        <Button.ImageSource>
+                            <FontImageSource FontFamily="BootstrapIcons" Glyph="&#xF5C1;" Size="16"
+                                             Color="{AppThemeBinding Light={StaticResource DestaqueTexto}, Dark={StaticResource DestaqueTextoEscuro}}" />
+                        </Button.ImageSource>
+                    </Button>
+                    <Button Grid.Column="1" Text="WhatsApp" Style="{StaticResource BotaoSecundario}"
+                            Command="{Binding AbrirWhatsAppCommand}" IsEnabled="{Binding TemTelefone}">
+                        <Button.ImageSource>
+                            <FontImageSource FontFamily="BootstrapIcons" Glyph="&#xF618;" Size="16"
+                                             Color="{AppThemeBinding Light={StaticResource DestaqueTexto}, Dark={StaticResource DestaqueTextoEscuro}}" />
+                        </Button.ImageSource>
+                    </Button>
+                    <Button Grid.Column="2" Text="E-mail" Style="{StaticResource BotaoSecundario}"
+                            Command="{Binding EnviarEmailCommand}" IsEnabled="{Binding TemEmail}">
+                        <Button.ImageSource>
+                            <FontImageSource FontFamily="BootstrapIcons" Glyph="&#xF32F;" Size="16"
+                                             Color="{AppThemeBinding Light={StaticResource DestaqueTexto}, Dark={StaticResource DestaqueTextoEscuro}}" />
+                        </Button.ImageSource>
+                    </Button>
+                </Grid>
+
+                <Border Style="{StaticResource Cartao}">
+                    <VerticalStackLayout Spacing="10">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <Label Text="Contato" Style="{StaticResource Eyebrow}" VerticalOptions="Center" />
+                            <Border Grid.Column="1" Style="{StaticResource Selo}"
+                                    BackgroundColor="{Binding Cliente.Status, Converter={StaticResource SeloCor}, ConverterParameter=fundo}">
+                                <Label Text="{Binding Cliente.Status}" Style="{StaticResource TextoSelo}"
+                                       TextColor="{Binding Cliente.Status, Converter={StaticResource SeloCor}, ConverterParameter=texto}" />
+                            </Border>
+                        </Grid>
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="Telefone" Style="{StaticResource RotuloCartao}" />
+                            <Label Text="{Binding Cliente.Telefone, TargetNullValue='Não informado'}" FontFamily="DMMono" />
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="E-mail" Style="{StaticResource RotuloCartao}" />
+                            <Label Text="{Binding Cliente.Email, TargetNullValue='Não informado'}" />
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="Tipo de ensaio" Style="{StaticResource RotuloCartao}" />
+                            <Label Text="{Binding Cliente.TipoEnsaio, TargetNullValue='Não informado'}" />
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+                </Border>
+
+                <Button Text="Agendar ensaio para este cliente" Command="{Binding AgendarEnsaioCommand}" />
+
+                <Label Text="Histórico de ensaios" Style="{StaticResource Eyebrow}" Margin="0,6,0,0" />
+            </VerticalStackLayout>
+        </CollectionView.Header>
+
+        <CollectionView.EmptyView>
+            <VerticalStackLayout Padding="32,24" Spacing="6">
+                <Label Text="Nenhum ensaio registrado" FontSize="15" FontAttributes="Bold"
+                       HorizontalOptions="Center" />
+                <Label Text="Os ensaios deste cliente aparecem aqui assim que forem agendados."
+                       Style="{StaticResource Secundario}" HorizontalTextAlignment="Center" />
+            </VerticalStackLayout>
+        </CollectionView.EmptyView>
+
+        <CollectionView.ItemTemplate>
+            <DataTemplate x:DataType="dto:EnsaioResponse">
+                <Border Style="{StaticResource ItemLista}" Margin="16,5">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer
+                            Command="{Binding Source={RelativeSource AncestorType={x:Type vm:ClienteFichaViewModel}},
+                                              Path=AbrirEnsaioCommand}"
+                            CommandParameter="{Binding .}" />
+                    </Border.GestureRecognizers>
+                    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" RowSpacing="4">
+                        <Label Text="{Binding DataHora, StringFormat='{0:dd/MM/yyyy}'}" Style="{StaticResource DataMono}" />
+                        <Label Grid.Row="1" Text="{Binding Titulo}" Style="{StaticResource TituloItem}" />
+                        <Border Grid.Column="1" Grid.RowSpan="2" Style="{StaticResource Selo}"
+                                VerticalOptions="Center" HorizontalOptions="End"
+                                BackgroundColor="{Binding Status, Converter={StaticResource SeloCor}, ConverterParameter=fundo}">
+                            <Label Text="{Binding Status}" Style="{StaticResource TextoSelo}"
+                                   TextColor="{Binding Status, Converter={StaticResource SeloCor}, ConverterParameter=texto}" />
+                        </Border>
+                    </Grid>
+                </Border>
+            </DataTemplate>
+        </CollectionView.ItemTemplate>
+    </CollectionView>
+</ContentPage>

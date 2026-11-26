@@ -1,0 +1,54 @@
+using System.ComponentModel.DataAnnotations;
+using ClickManager.Contracts.Enums;
+using ClickManager.Contracts.Responses;
+
+namespace ClickManager.Contracts.Requests;
+
+public sealed record AtualizarClienteRequest
+{
+    [Required(ErrorMessage = "Informe o campo {0}."), MinLength(2, ErrorMessage = "{0} deve ter ao menos {1} caracteres."), MaxLength(150, ErrorMessage = "{0} deve ter no máximo {1} caracteres.")]
+    public required string Nome { get; init; }
+
+    [EmailAddress(ErrorMessage = "E-mail em formato inválido.")]
+    public string? Email { get; init; }
+
+    [MaxLength(20, ErrorMessage = "{0} deve ter no máximo {1} caracteres.")]
+    public string? Telefone { get; init; }
+
+    [MaxLength(40, ErrorMessage = "{0} deve ter no máximo {1} caracteres.")]
+    public string? TipoEnsaio { get; init; }
+
+    public StatusCliente Status { get; init; } = StatusCliente.Ativo;
+}
+
+/// <summary>Geração do contrato de um ensaio já agendado.</summary>
+public sealed record GerarContratoRequest
+{
+    [Required(ErrorMessage = "Informe o campo {0}.")] public required long EnsaioId { get; init; }
+}
+
+public sealed record AtualizarPerfilRequest
+{
+    [Required(ErrorMessage = "Informe o campo {0}."), MinLength(2, ErrorMessage = "{0} deve ter ao menos {1} caracteres."), MaxLength(150, ErrorMessage = "{0} deve ter no máximo {1} caracteres.")]
+    public required string Nome { get; init; }
+
+    [MaxLength(60, ErrorMessage = "{0} deve ter no máximo {1} caracteres.")]
+    public string? Instagram { get; init; }
+
+    [MaxLength(500, ErrorMessage = "{0} deve ter no máximo {1} caracteres.")]
+    public string? Bio { get; init; }
+}
+
+public sealed record AlterarSenhaRequest
+{
+    [Required(ErrorMessage = "Informe o campo {0}.")] public required string SenhaAtual { get; init; }
+
+    [Required(ErrorMessage = "Informe o campo {0}."), MinLength(8, ErrorMessage = "A nova senha deve ter ao menos 8 caracteres.")]
+    public required string NovaSenha { get; init; }
+}
+
+public sealed record AtualizarDisponibilidadeRequest
+{
+    [Required(ErrorMessage = "Informe o campo {0}.")]
+    public required IReadOnlyList<FaixaDisponibilidade> Faixas { get; init; }
+}

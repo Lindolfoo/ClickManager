@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage x:Class="ClickManager.Mobile.Views.ContratosPage"
+             xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:ClickManager.Mobile.ViewModels"
+             xmlns:dto="clr-namespace:ClickManager.Contracts.Responses;assembly=ClickManager.Contracts"
+             x:DataType="vm:ContratosViewModel"
+             Title="Contratos">
+
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="Novo contrato" Command="{Binding NovoCommand}">
+            <ToolbarItem.IconImageSource>
+                <FontImageSource FontFamily="BootstrapIcons" Glyph="&#xF64D;"
+                                 Color="{AppThemeBinding Light={StaticResource DestaqueTexto}, Dark={StaticResource DestaqueTextoEscuro}}" />
+            </ToolbarItem.IconImageSource>
+        </ToolbarItem>
+    </ContentPage.ToolbarItems>
+
+    <RefreshView Command="{Binding CarregarCommand}" IsRefreshing="{Binding Carregando}">
+        <CollectionView ItemsSource="{Binding Contratos}" SelectionMode="None">
+
+            <CollectionView.Header>
+                <VerticalStackLayout Padding="16,16,16,6" Spacing="14">
+                    <VerticalStackLayout Spacing="2">
+                        <Label Text="Documentos" Style="{StaticResource Eyebrow}" />
+                        <Label Text="Contratos" Style="{StaticResource TituloPagina}" />
+                    </VerticalStackLayout>
+
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                        <Border Style="{StaticResource CartaoIndicador}">
+                            <VerticalStackLayout Spacing="4">
+                                <Label Text="Contratos ativos" Style="{StaticResource RotuloCartao}" />
+                                <Label Text="{Binding Ativos}" Style="{StaticResource ValorIndicador}" />
+                            </VerticalStackLayout>
+                        </Border>
+                        <Border Grid.Column="1" Style="{StaticResource CartaoIndicador}">
+                            <VerticalStackLayout Spacing="4">
+                                <Label Text="Aguardando assinatura" Style="{StaticResource RotuloCartao}" />
+                                <Label Text="{Binding Aguardando}" Style="{StaticResource ValorIndicador}"
+                                       TextColor="{AppThemeBinding Light={StaticResource Aviso}, Dark={StaticResource AvisoEscuro}}" />
+                            </VerticalStackLayout>
+                        </Border>
+                    </Grid>
+
+                    <ScrollView Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
+                        <HorizontalStackLayout Spacing="8" BindableLayout.ItemsSource="{Binding Filtros}">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="vm:OpcaoFiltro">
+                                    <Border Style="{StaticResource Pilula}">
+                                        <Border.Triggers>
+                                            <DataTrigger TargetType="Border" Binding="{Binding Selecionada}" Value="True">
+                                                <Setter Property="BackgroundColor"
+                                                        Value="{AppThemeBinding Light={StaticResource DestaqueClaro}, Dark={StaticResource DestaqueClaroEscuro}}" />
+                                                <Setter Property="Stroke"
+                                                        Value="{AppThemeBinding Light={StaticResource Destaque}, Dark={StaticResource DestaqueEscuro}}" />
+                                            </DataTrigger>
+                                        </Border.Triggers>
+                                        <Border.GestureRecognizers>
+                                            <TapGestureRecognizer
+                                                Command="{Binding Source={RelativeSource AncestorType={x:Type vm:ContratosViewModel}},
+                                                                  Path=SelecionarFiltroCommand}"
+                                                CommandParameter="{Binding .}" />
+                                        </Border.GestureRecognizers>
+                                        <Label Text="{Binding Nome}" Style="{StaticResource TextoPilula}">
+                                            <Label.Triggers>
+                                                <DataTrigger TargetType="Label" Binding="{Binding Selecionada}" Value="True">
+                                                    <Setter Property="TextColor"
+                                                            Value="{AppThemeBinding Light={StaticResource DestaqueTexto}, Dark={StaticResource DestaqueTextoEscuro}}" />
+                                                </DataTrigger>
+                                            </Label.Triggers>
+                                        </Label>
+                                    </Border>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </HorizontalStackLayout>
+                    </ScrollView>
+
+                    <Border IsVisible="{Binding TemErro}" Style="{StaticResource FaixaAviso}">
+                        <Label Text="{Binding MensagemErro}" Style="{StaticResource TextoAviso}" />
+                    </Border>
+                </VerticalStackLayout>
+            </CollectionView.Header>
+
+            <CollectionView.EmptyView>
+                <VerticalStackLayout Padding="32,24" Spacing="6">
+                    <Label Text="Nenhum contrato neste recorte" FontSize="15" FontAttributes="Bold"
+                           HorizontalOptions="Center" />
+                    <Label Text="Gere o contrato de um ensaio pelo botão Novo contrato ou pela tela do ensaio."
+                           Style="{StaticResource Secundario}" HorizontalTextAlignment="Center" />
+                </VerticalStackLayout>
+            </CollectionView.EmptyView>
+
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="dto:ContratoResponse">
+                    <Border Style="{StaticResource ItemLista}" Margin="16,5">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer
+                                Command="{Binding Source={RelativeSource AncestorType={x:Type vm:ContratosViewModel}},
+                                                  Path=AbrirEnsaioCommand}"
+                                CommandParameter="{Binding .}" />
+                        </Border.GestureRecognizers>
+                        <VerticalStackLayout Spacing="8">
+                            <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto"
+                                  ColumnSpacing="12" RowSpacing="4">
+                                <Label Text="{Binding Numero}" Style="{StaticResource DataMono}" />
+                                <Label Grid.Row="1" Text="{Binding ClienteNome}" Style="{StaticResource TituloItem}" />
+                                <Label Grid.Row="2" Text="{Binding EnsaioTitulo}" Style="{StaticResource Secundario}" />
+
+                                <Label Grid.Column="1" Text="{Binding Valor, StringFormat='R$ {0:N2}'}"
+                                       FontFamily="DMMonoMedium" FontSize="14" HorizontalTextAlignment="End" />
+                                <Border Grid.Column="1" Grid.Row="2" Style="{StaticResource Selo}" HorizontalOptions="End"
+                                        BackgroundColor="{Binding Status, Converter={StaticResource SeloCor}, ConverterParameter=fundo}">
+                                    <Label Text="{Binding Status}" Style="{StaticResource TextoSelo}"
+                                           TextColor="{Binding Status, Converter={StaticResource SeloCor}, ConverterParameter=texto}" />
+                                </Border>
+                            </Grid>
+
+                            <Button Text="Registrar assinatura" Style="{StaticResource BotaoSecundario}"
+                                    IsVisible="{Binding PodeAssinar}"
+                                    Command="{Binding Source={RelativeSource AncestorType={x:Type vm:ContratosViewModel}},
+                                                      Path=AssinarCommand}"
+                                    CommandParameter="{Binding .}" />
+                        </VerticalStackLayout>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </RefreshView>
+</ContentPage>

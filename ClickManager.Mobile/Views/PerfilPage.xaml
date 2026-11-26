@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage x:Class="ClickManager.Mobile.Views.PerfilPage"
+             xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:ClickManager.Mobile.ViewModels"
+             x:DataType="vm:PerfilViewModel"
+             Title="Meu perfil">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="14">
+
+            <VerticalStackLayout Spacing="2">
+                <Label Text="Sistema" Style="{StaticResource Eyebrow}" />
+                <Label Text="Meu perfil" Style="{StaticResource TituloPagina}" />
+            </VerticalStackLayout>
+
+            <Border IsVisible="{Binding TemErro}" Style="{StaticResource FaixaErro}">
+                <Label Text="{Binding MensagemErro}" Style="{StaticResource TextoErro}" />
+            </Border>
+            <Label Text="{Binding MensagemSucesso}" Style="{StaticResource TextoSucesso}" />
+
+            <!-- Dados do fotógrafo, que também aparecem no portfólio público. -->
+            <Border Style="{StaticResource Cartao}">
+                <VerticalStackLayout Spacing="14">
+                    <Label Text="Dados do fotógrafo" Style="{StaticResource Eyebrow}" />
+
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="Nome" Style="{StaticResource RotuloCampo}" />
+                        <Border Style="{StaticResource Campo}">
+                            <Entry Text="{Binding Nome}" MaxLength="150" />
+                        </Border>
+                    </VerticalStackLayout>
+
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="E-mail de acesso" Style="{StaticResource RotuloCampo}" />
+                        <Label Text="{Binding Email}" Style="{StaticResource Secundario}" />
+                    </VerticalStackLayout>
+
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="Instagram" Style="{StaticResource RotuloCampo}" />
+                        <Border Style="{StaticResource Campo}">
+                            <Entry Text="{Binding Instagram}" Placeholder="@seuperfil" MaxLength="60" />
+                        </Border>
+                    </VerticalStackLayout>
+
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="Bio" Style="{StaticResource RotuloCampo}" />
+                        <Border Style="{StaticResource Campo}" Padding="10,4">
+                            <Editor Text="{Binding Bio}" Placeholder="Conte em poucas linhas o seu estilo de trabalho"
+                                    AutoSize="TextChanges" MaxLength="500" MinimumHeightRequest="88" />
+                        </Border>
+                    </VerticalStackLayout>
+
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Label Text="Plano" Style="{StaticResource RotuloCartao}" VerticalOptions="Center" />
+                        <Border Grid.Column="1" Style="{StaticResource Selo}"
+                                BackgroundColor="{AppThemeBinding Light={StaticResource DestaqueClaro}, Dark={StaticResource DestaqueClaroEscuro}}">
+                            <Label Text="{Binding Plano}" Style="{StaticResource TextoSelo}"
+                                   TextColor="{AppThemeBinding Light={StaticResource DestaqueTexto}, Dark={StaticResource DestaqueTextoEscuro}}" />
+                        </Border>
+                    </Grid>
+
+                    <Button Text="Salvar perfil" Command="{Binding SalvarPerfilCommand}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Style="{StaticResource Cartao}">
+                <VerticalStackLayout Spacing="14">
+                    <Label Text="Senha" Style="{StaticResource Eyebrow}" />
+
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="Senha atual" Style="{StaticResource RotuloCampo}" />
+                        <Border Style="{StaticResource Campo}">
+                            <Entry Text="{Binding SenhaAtual}" IsPassword="True" />
+                        </Border>
+                    </VerticalStackLayout>
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="Nova senha" Style="{StaticResource RotuloCampo}" />
+                        <Border Style="{StaticResource Campo}">
+                            <Entry Text="{Binding NovaSenha}" IsPassword="True" Placeholder="Mínimo de 8 caracteres" />
+                        </Border>
+                    </VerticalStackLayout>
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="Confirmar nova senha" Style="{StaticResource RotuloCampo}" />
+                        <Border Style="{StaticResource Campo}">
+                            <Entry Text="{Binding Confirmacao}" IsPassword="True" />
+                        </Border>
+                    </VerticalStackLayout>
+
+                    <Button Text="Salvar nova senha" Style="{StaticResource BotaoSecundario}"
+                            Command="{Binding AlterarSenhaCommand}" />
+                </VerticalStackLayout>
+            </Border>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage x:Class="ClickManager.Mobile.Views.InicioPage"
+             xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:ClickManager.Mobile.ViewModels"
+             xmlns:dto="clr-namespace:ClickManager.Contracts.Responses;assembly=ClickManager.Contracts"
+             x:DataType="vm:InicioViewModel"
+             Title="Início">
+
+    <RefreshView Command="{Binding CarregarCommand}" IsRefreshing="{Binding Carregando}">
+        <CollectionView ItemsSource="{Binding ProximaSemana}" SelectionMode="None">
+
+            <CollectionView.Header>
+                <VerticalStackLayout Padding="16,16,16,6" Spacing="14">
+                    <VerticalStackLayout Spacing="2">
+                        <Label Text="Painel do fotógrafo" Style="{StaticResource Eyebrow}" />
+                        <Label Text="{Binding Saudacao}" Style="{StaticResource TituloPagina}" />
+                    </VerticalStackLayout>
+
+                    <Border IsVisible="{Binding ModoOffline}" Style="{StaticResource FaixaAviso}">
+                        <Label Text="Sem conexão. Indicadores calculados com os dados do aparelho."
+                               Style="{StaticResource TextoAviso}" />
+                    </Border>
+
+                    <!-- Os quatro indicadores do dashboard do painel web. -->
+                    <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto"
+                          ColumnSpacing="10" RowSpacing="10">
+                        <Border Style="{StaticResource CartaoIndicador}">
+                            <VerticalStackLayout Spacing="4">
+                                <Label Text="Próximos ensaios" Style="{StaticResource RotuloCartao}" />
+                                <Label Text="{Binding ProximosEnsaios}" Style="{StaticResource ValorIndicador}" />
+                            </VerticalStackLayout>
+                        </Border>
+                        <Border Grid.Column="1" Style="{StaticResource CartaoIndicador}">
+                            <VerticalStackLayout Spacing="4">
+                                <Label Text="Clientes ativos" Style="{StaticResource RotuloCartao}" />
+                                <Label Text="{Binding ClientesAtivos}" Style="{StaticResource ValorIndicador}" />
+                            </VerticalStackLayout>
+                        </Border>
+                        <Border Grid.Row="1" Style="{StaticResource CartaoIndicador}">
+                            <VerticalStackLayout Spacing="4">
+                                <Label Text="Total recebido" Style="{StaticResource RotuloCartao}" />
+                                <Label Text="{Binding TotalRecebido, StringFormat='R$ {0:N0}'}"
+                                       Style="{StaticResource ValorIndicador}" FontSize="18" />
+                            </VerticalStackLayout>
+                        </Border>
+                        <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource CartaoIndicador}">
+                            <VerticalStackLayout Spacing="4">
+                                <Label Text="A receber" Style="{StaticResource RotuloCartao}" />
+                                <Label Text="{Binding TotalPendente, StringFormat='R$ {0:N0}'}"
+                                       Style="{StaticResource ValorIndicador}" FontSize="18"
+                                       TextColor="{AppThemeBinding Light={StaticResource Aviso}, Dark={StaticResource AvisoEscuro}}" />
+                            </VerticalStackLayout>
+                        </Border>
+                    </Grid>
+
+                    <!-- Contratos à espera de assinatura: atalho direto para a lista. -->
+                    <Border Style="{StaticResource ItemLista}" IsVisible="{Binding ContratosPendentes}">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding VerContratosCommand}" />
+                        </Border.GestureRecognizers>
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                            <Label Text="&#xF38B;" Style="{StaticResource Icone}" />
+                            <Label Grid.Column="1" VerticalOptions="Center">
+                                <Label.Text>
+                                    <MultiBinding StringFormat="{}{0} contrato(s) aguardando assinatura">
+                                        <Binding Path="ContratosPendentes" />
+                                    </MultiBinding>
+                                </Label.Text>
+                            </Label>
+                            <Label Grid.Column="2" Text="&#xF285;" Style="{StaticResource Icone}" FontSize="14" />
+                        </Grid>
+                    </Border>
+
+                    <!-- Ações rápidas: as três operações mais frequentes em campo. -->
+                    <Grid ColumnDefinitions="*,*,*" ColumnSpacing="10">
+                        <Border Style="{StaticResource CartaoIndicador}" Padding="8,12">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding AgendarEnsaioCommand}" />
+                            </Border.GestureRecognizers>
+                            <VerticalStackLayout Spacing="6" HorizontalOptions="Center">
+                                <Label Text="&#xF1EF;" Style="{StaticResource Icone}" HorizontalOptions="Center" FontSize="22" />
+                                <Label Text="Agendar" FontSize="12" FontAttributes="Bold" HorizontalOptions="Center" />
+                            </VerticalStackLayout>
+                        </Border>
+                        <Border Grid.Column="1" Style="{StaticResource CartaoIndicador}" Padding="8,12">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding NovoClienteCommand}" />
+                            </Border.GestureRecognizers>
+                            <VerticalStackLayout Spacing="6" HorizontalOptions="Center">
+                                <Label Text="&#xF4DD;" Style="{StaticResource Icone}" HorizontalOptions="Center" FontSize="22" />
+                                <Label Text="Cliente" FontSize="12" FontAttributes="Bold" HorizontalOptions="Center" />
+                            </VerticalStackLayout>
+                        </Border>
+                        <Border Grid.Column="2" Style="{StaticResource CartaoIndicador}" Padding="8,12">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding RegistrarPagamentoCommand}" />
+                            </Border.GestureRecognizers>
+                            <VerticalStackLayout Spacing="6" HorizontalOptions="Center">
+                                <Label Text="&#xF632;" Style="{StaticResource Icone}" HorizontalOptions="Center" FontSize="22" />
+                                <Label Text="Pagamento" FontSize="12" FontAttributes="Bold" HorizontalOptions="Center" />
+                            </VerticalStackLayout>
+                        </Border>
+                    </Grid>
+
+                    <Grid ColumnDefinitions="*,Auto" Margin="0,6,0,0">
+                        <Label Text="Agenda da semana" Style="{StaticResource Eyebrow}" VerticalOptions="Center" />
+                        <Label Grid.Column="1" Text="Ver agenda" Style="{StaticResource Link}">
+                            <Label.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding VerAgendaCommand}" />
+                            </Label.GestureRecognizers>
+                        </Label>
+                    </Grid>
+                </VerticalStackLayout>
+            </CollectionView.Header>
+
+            <CollectionView.EmptyView>
+                <VerticalStackLayout Padding="32,24" Spacing="6">
+                    <Label Text="Semana livre" FontSize="15" FontAttributes="Bold" HorizontalOptions="Center" />
+                    <Label Text="Nenhum ensaio nos próximos sete dias. Use Agendar para marcar uma sessão."
+                           Style="{StaticResource Secundario}" HorizontalTextAlignment="Center" />
+                </VerticalStackLayout>
+            </CollectionView.EmptyView>
+
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="dto:EnsaioResponse">
+                    <Border Style="{StaticResource ItemLista}" Margin="16,5">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer
+                                Command="{Binding Source={RelativeSource AncestorType={x:Type vm:InicioViewModel}},
+                                                  Path=AbrirDetalheCommand}"
+                                CommandParameter="{Binding .}" />
+                        </Border.GestureRecognizers>
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+                            <!-- Bloco de data, como o calendário da agenda semanal do painel. -->
+                            <Border BackgroundColor="{AppThemeBinding Light={StaticResource DestaqueClaro}, Dark={StaticResource DestaqueClaroEscuro}}"
+                                    StrokeThickness="0" StrokeShape="RoundRectangle 8"
+                                    WidthRequest="52" Padding="0,8">
+                                <VerticalStackLayout HorizontalOptions="Center">
+                                    <Label Text="{Binding DataHora, StringFormat='{0:ddd}'}" FontSize="11"
+                                           TextTransform="Uppercase" HorizontalOptions="Center"
+                                           Style="{StaticResource DataMono}" />
+                                    <Label Text="{Binding DataHora, StringFormat='{0:dd}'}" FontSize="20"
+                                           FontFamily="DMMonoMedium" HorizontalOptions="Center"
+                                           TextColor="{AppThemeBinding Light={StaticResource DestaqueTexto}, Dark={StaticResource DestaqueTextoEscuro}}" />
+                                </VerticalStackLayout>
+                            </Border>
+                            <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                                <Label Text="{Binding Titulo}" Style="{StaticResource TituloItem}" />
+                                <Label Style="{StaticResource Secundario}">
+                                    <Label.FormattedText>
+                                        <FormattedString>
+                                            <Span Text="{Binding DataHora, StringFormat='{0:HH:mm}'}" FontFamily="DMMono" />
+                                            <Span Text="  ·  " />
+                                            <Span Text="{Binding ClienteNome}" />
+                                        </FormattedString>
+                                    </Label.FormattedText>
+                                </Label>
+                                <Label Text="{Binding Local}" Style="{StaticResource Secundario}" />
+                            </VerticalStackLayout>
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </RefreshView>
+</ContentPage>

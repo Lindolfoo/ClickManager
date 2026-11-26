@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage x:Class="ClickManager.Mobile.Views.DisponibilidadePage"
+             xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:ClickManager.Mobile.ViewModels"
+             x:DataType="vm:DisponibilidadeViewModel"
+             Title="Disponibilidade">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="14">
+
+            <VerticalStackLayout Spacing="2">
+                <Label Text="Planejamento" Style="{StaticResource Eyebrow}" />
+                <Label Text="Dias e horários" Style="{StaticResource TituloPagina}" />
+            </VerticalStackLayout>
+
+            <Label Text="O cliente só vê como livres os horários dentro dos dias ativos. Ensaios já agendados continuam bloqueando o horário."
+                   Style="{StaticResource Secundario}" />
+
+            <Border IsVisible="{Binding TemErro}" Style="{StaticResource FaixaErro}">
+                <Label Text="{Binding MensagemErro}" Style="{StaticResource TextoErro}" />
+            </Border>
+
+            <Border Style="{StaticResource Cartao}" Padding="0">
+                <VerticalStackLayout BindableLayout.ItemsSource="{Binding Dias}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="vm:DiaEditavel">
+                            <VerticalStackLayout Padding="16,12" Spacing="10">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <Label Text="{Binding Nome}" Style="{StaticResource TituloItem}"
+                                           VerticalOptions="Center" />
+                                    <Switch Grid.Column="1" IsToggled="{Binding Ativo}"
+                                            SemanticProperties.Description="Atende neste dia" />
+                                </Grid>
+                                <Grid ColumnDefinitions="Auto,*,Auto,*" ColumnSpacing="8"
+                                      IsVisible="{Binding Ativo}">
+                                    <Label Text="Das" Style="{StaticResource Secundario}" VerticalOptions="Center" />
+                                    <Border Grid.Column="1" Style="{StaticResource Campo}">
+                                        <TimePicker Time="{Binding Inicio}" Format="HH:mm" />
+                                    </Border>
+                                    <Label Grid.Column="2" Text="às" Style="{StaticResource Secundario}"
+                                           VerticalOptions="Center" />
+                                    <Border Grid.Column="3" Style="{StaticResource Campo}">
+                                        <TimePicker Time="{Binding Fim}" Format="HH:mm" />
+                                    </Border>
+                                </Grid>
+                                <Label Text="Fora da agenda" Style="{StaticResource Secundario}"
+                                       IsVisible="{Binding Ativo, Converter={StaticResource Inverter}}" />
+                                <BoxView Style="{StaticResource Divisor}" Margin="0,4,0,0" />
+                            </VerticalStackLayout>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+            </Border>
+
+            <Button Text="Salvar configurações" Command="{Binding SalvarCommand}"
+                    IsEnabled="{Binding NaoEstaCarregando}" />
+            <ActivityIndicator IsRunning="{Binding Carregando}" IsVisible="{Binding Carregando}" />
+            <Label Text="{Binding MensagemSucesso}" Style="{StaticResource TextoSucesso}"
+                   HorizontalTextAlignment="Center" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

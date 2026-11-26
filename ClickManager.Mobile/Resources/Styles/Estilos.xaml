@@ -1,0 +1,344 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ResourceDictionary xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+
+    <!-- ─── Estilos implícitos ─────────────────────────────────────────── -->
+
+    <Style TargetType="ContentPage" ApplyToDerivedTypes="True">
+        <Setter Property="BackgroundColor"
+                Value="{AppThemeBinding Light={StaticResource Fundo}, Dark={StaticResource FundoEscuro}}" />
+    </Style>
+
+    <Style TargetType="Label">
+        <Setter Property="FontFamily" Value="Sora" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="TextColor"
+                Value="{AppThemeBinding Light={StaticResource Texto}, Dark={StaticResource TextoEscuro}}" />
+    </Style>
+
+    <!-- Botão primário do painel: roxo, cantos de 8, texto em negrito. -->
+    <Style TargetType="Button">
+        <Setter Property="FontFamily" Value="Sora" />
+        <Setter Property="FontAttributes" Value="Bold" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="Padding" Value="18,12" />
+        <!-- Alvo de toque mínimo de 44 pontos, conforme diretriz de acessibilidade. -->
+        <Setter Property="MinimumHeightRequest" Value="44" />
+        <Setter Property="MinimumWidthRequest" Value="44" />
+        <Setter Property="TextColor" Value="White" />
+        <Setter Property="BackgroundColor"
+                Value="{AppThemeBinding Light={StaticResource Destaque}, Dark={StaticResource DestaqueEscuro}}" />
+    </Style>
+
+    <Style TargetType="Entry">
+        <Setter Property="FontFamily" Value="Sora" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="MinimumHeightRequest" Value="44" />
+        <Setter Property="TextColor"
+                Value="{AppThemeBinding Light={StaticResource Texto}, Dark={StaticResource TextoEscuro}}" />
+        <Setter Property="PlaceholderColor"
+                Value="{AppThemeBinding Light={StaticResource Texto2}, Dark={StaticResource Texto2Escuro}}" />
+    </Style>
+
+    <Style TargetType="SearchBar">
+        <Setter Property="FontFamily" Value="Sora" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="TextColor"
+                Value="{AppThemeBinding Light={StaticResource Texto}, Dark={StaticResource TextoEscuro}}" />
+        <Setter Property="PlaceholderColor"
+                Value="{AppThemeBinding Light={StaticResource Texto2}, Dark={StaticResource Texto2Escuro}}" />
+        <Setter Property="BackgroundColor"
+                Value="{AppThemeBinding Light={StaticResource Superficie}, Dark={StaticResource SuperficieEscuro}}" />
+    </Style>
+
+    <Style TargetType="Picker">
+        <Setter Property="FontFamily" Value="Sora" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="MinimumHeightRequest" Value="44" />
+        <Setter Property="TextColor"
+                Value="{AppThemeBinding Light={StaticResource Texto}, Dark={StaticResource TextoEscuro}}" />
+    </Style>
+
+    <Style TargetType="Editor">
+        <Setter Property="FontFamily" Value="Sora" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="TextColor"
+                Value="{AppThemeBinding Light={StaticResource Texto}, Dark={StaticResource TextoEscuro}}" />
+        <Setter Property="PlaceholderColor"
+                Value="{AppThemeBinding Light={StaticResource Texto2}, Dark={StaticResource Texto2Escuro}}" />
+    </Style>
+
+    <Style TargetType="DatePicker">
+        <Setter Property="FontFamily" Value="DMMono" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="MinimumHeightRequest" Value="44" />
+        <Setter Property="TextColor"
+                Value="{AppThemeBinding Light={StaticResource Texto}, Dark={StaticResource TextoEscuro}}" />
+    </Style>
+
+    <Style TargetType="TimePicker">
+        <Setter Property="FontFamily" Value="DMMono" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="MinimumHeightRequest" Value="44" />
+        <Setter Property="TextColor"
+                Value="{AppThemeBinding Light={StaticResource Texto}, Dark={StaticResource TextoEscuro}}" />
+    </Style>
+
+    <Style TargetType="Switch">
+        <Setter Property="OnColor"
+                Value="{AppThemeBinding Light={StaticResource Destaque}, Dark={StaticResource DestaqueEscuro}}" />
+    </Style>
+
+    <Style TargetType="ActivityIndicator">
+        <Setter Property="Color"
+                Value="{AppThemeBinding Light={StaticResource Destaque}, Dark={StaticResource DestaqueEscuro}}" />
+    </Style>
+
+    <!-- Barra superior branca e abas inferiores, como o painel em tela estreita. -->
+    <Style TargetType="Shell" ApplyToDerivedTypes="True">
+        <Setter Property="Shell.BackgroundColor"
+                Value="{AppThemeBinding Light={StaticResource Superficie}, Dark={StaticResource SuperficieEscuro}}" />
+        <Setter Property="Shell.ForegroundColor"
+                Value="{AppThemeBinding Light={StaticResource Texto}, Dark={StaticResource TextoEscuro}}" />
+        <Setter Property="Shell.TitleColor"
+                Value="{AppThemeBinding Light={StaticResource Texto}, Dark={StaticResource TextoEscuro}}" />
+        <Setter Property="Shell.TabBarBackgroundColor"
+                Value="{AppThemeBinding Light={StaticResource Superficie}, Dark={StaticResource SuperficieEscuro}}" />
+        <Setter Property="Shell.TabBarForegroundColor"
+                Value="{AppThemeBinding Light={StaticResource Destaque}, Dark={StaticResource DestaqueEscuro}}" />
+        <Setter Property="Shell.TabBarTitleColor"
+                Value="{AppThemeBinding Light={StaticResource Destaque}, Dark={StaticResource DestaqueEscuro}}" />
+        <Setter Property="Shell.TabBarUnselectedColor"
+                Value="{AppThemeBinding Light={StaticResource Texto2}, Dark={StaticResource Texto2Escuro}}" />
+    </Style>
+
+    <!-- ─── Estilos nomeados (classes do painel web) ───────────────────── -->
+
+    <!-- .page-eyebrow / .eyebrow -->
+    <Style x:Key="Eyebrow" TargetType="Label">
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="FontAttributes" Value="Bold" />
+        <Setter Property="CharacterSpacing" Value="1.4" />
+        <Setter Property="TextTransform" Value="Uppercase" />
+        <Setter Property="TextColor"
+                Value="{AppThemeBinding Light={StaticResource DestaqueTexto}, Dark={StaticResource DestaqueTextoEscuro}}" />
+    </Style>
+
+    <!-- .page-title -->
+    <Style x:Key="TituloPagina" TargetType="Label">
+        <Setter Property="FontSize" Value="24" />
+        <Setter Property="FontAttributes" Value="Bold" />
+    </Style>
+
+    <!-- .card -->
+    <Style x:Key="Cartao" TargetType="Border">
+        <Setter Property="Padding" Value="18" />
+        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 14" />
+        <Setter Property="Stroke"
+                Value="{AppThemeBinding Light={StaticResource Borda}, Dark={StaticResource BordaEscuro}}" />
+        <Setter Property="BackgroundColor"
+                Value="{AppThemeBinding Light={StaticResource Superficie}, Dark={StaticResource SuperficieEscuro}}" />
+    </Style>
+
+    <!-- .list-item -->
+    <Style x:Key="ItemLista" TargetType="Border">
+        <Setter Property="Padding" Value="16,14" />
+        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 8" />
+        <Setter Property="Stroke"
+                Value="{AppThemeBinding Light={StaticResource Borda}, Dark={StaticResource BordaEscuro}}" />
+        <Setter Property="BackgroundColor"
+                Value="{AppThemeBinding Light={StaticResource Superficie}, Dark={StaticResource SuperficieEscuro}}" />
+    </Style>
+
+    <!-- .card-label / .stat-label -->
+    <Style x:Key="RotuloCartao" TargetType="Label">
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="TextColor"
+                Value="{AppThemeBinding Light={StaticResource Texto2}, Dark={StaticResource Texto2Escuro}}" />
+    </Style>
+
+    <!-- .list-item-title -->
+    <Style x:Key="TituloItem" TargetType="Label">
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="FontAttributes" Value="Bold" />
+    </Style>
+
+    <!-- .list-item-sub / .stat-sub -->
+    <Style x:Key="Secundario" TargetType="Label">
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="TextColor"
+                Value="{AppThemeBinding Light={StaticResource Texto2}, Dark={StaticResource Texto2Escuro}}" />
+    </Style>
+
+    <!-- Valores monetários e datas em DM Mono, como no painel. -->
+    <Style x:Key="ValorMono" TargetType="Label">
+        <Setter Property="FontFamily" Value="DMMonoMedium" />
+        <Setter Property="FontSize" Value="20" />
+    </Style>
+
+    <Style x:Key="DataMono" TargetType="Label">
+        <Setter Property="FontFamily" Value="DMMono" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="TextColor"
+                Value="{AppThemeBinding Light={StaticResource DestaqueTexto}, Dark={StaticResource DestaqueTextoEscuro}}" />
+    </Style>
+
+    <!-- .badge: pílula com texto em caixa alta. -->
+    <Style x:Key="Selo" TargetType="Border">
+        <Setter Property="Padding" Value="10,3" />
+        <Setter Property="StrokeThickness" Value="0" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 99" />
+        <Setter Property="HorizontalOptions" Value="Start" />
+    </Style>
+
+    <Style x:Key="TextoSelo" TargetType="Label">
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="FontAttributes" Value="Bold" />
+        <Setter Property="CharacterSpacing" Value="0.6" />
+        <Setter Property="TextTransform" Value="Uppercase" />
+    </Style>
+
+    <!-- .btn-ghost -->
+    <Style x:Key="BotaoSecundario" TargetType="Button">
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="BorderWidth" Value="1" />
+        <Setter Property="BorderColor"
+                Value="{AppThemeBinding Light={StaticResource Borda}, Dark={StaticResource BordaEscuro}}" />
+        <Setter Property="TextColor"
+                Value="{AppThemeBinding Light={StaticResource Texto}, Dark={StaticResource TextoEscuro}}" />
+    </Style>
+
+    <Style x:Key="BotaoPerigo" TargetType="Button">
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="BorderWidth" Value="1" />
+        <Setter Property="BorderColor"
+                Value="{AppThemeBinding Light={StaticResource Perigo}, Dark={StaticResource PerigoEscuro}}" />
+        <Setter Property="TextColor"
+                Value="{AppThemeBinding Light={StaticResource Perigo}, Dark={StaticResource PerigoEscuro}}" />
+    </Style>
+
+    <Style x:Key="Link" TargetType="Label">
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="FontAttributes" Value="Bold" />
+        <Setter Property="TextColor"
+                Value="{AppThemeBinding Light={StaticResource DestaqueTexto}, Dark={StaticResource DestaqueTextoEscuro}}" />
+    </Style>
+
+    <!-- ─── Componentes acrescentados com as telas de gestão ──────────── -->
+
+    <!-- Ícones da mesma família usada no menu lateral do painel. -->
+    <Style x:Key="Icone" TargetType="Label">
+        <Setter Property="FontFamily" Value="BootstrapIcons" />
+        <Setter Property="FontSize" Value="18" />
+        <Setter Property="VerticalOptions" Value="Center" />
+        <Setter Property="TextColor"
+                Value="{AppThemeBinding Light={StaticResource DestaqueTexto}, Dark={StaticResource DestaqueTextoEscuro}}" />
+    </Style>
+
+    <!-- Rótulo de campo de formulário (.form-label). -->
+    <Style x:Key="RotuloCampo" TargetType="Label">
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="FontAttributes" Value="Bold" />
+        <Setter Property="CharacterSpacing" Value="0.6" />
+        <Setter Property="TextTransform" Value="Uppercase" />
+        <Setter Property="TextColor"
+                Value="{AppThemeBinding Light={StaticResource Texto2}, Dark={StaticResource Texto2Escuro}}" />
+    </Style>
+
+    <!-- Moldura dos campos (.form-control): fundo claro e borda fina. -->
+    <Style x:Key="Campo" TargetType="Border">
+        <Setter Property="Padding" Value="10,0" />
+        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 8" />
+        <Setter Property="Stroke"
+                Value="{AppThemeBinding Light={StaticResource Borda}, Dark={StaticResource BordaEscuro}}" />
+        <Setter Property="BackgroundColor"
+                Value="{AppThemeBinding Light={StaticResource Fundo}, Dark={StaticResource FundoEscuro}}" />
+    </Style>
+
+    <!-- Cartão de indicador (.stat-card). -->
+    <Style x:Key="CartaoIndicador" TargetType="Border" BasedOn="{StaticResource Cartao}">
+        <Setter Property="Padding" Value="14" />
+    </Style>
+
+    <Style x:Key="ValorIndicador" TargetType="Label">
+        <Setter Property="FontFamily" Value="DMMonoMedium" />
+        <Setter Property="FontSize" Value="22" />
+    </Style>
+
+    <!-- Pílula de filtro: inativa em superfície, ativa em roxo claro. -->
+    <Style x:Key="Pilula" TargetType="Border">
+        <Setter Property="Padding" Value="14,7" />
+        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 99" />
+        <Setter Property="Stroke"
+                Value="{AppThemeBinding Light={StaticResource Borda}, Dark={StaticResource BordaEscuro}}" />
+        <Setter Property="BackgroundColor"
+                Value="{AppThemeBinding Light={StaticResource Superficie}, Dark={StaticResource SuperficieEscuro}}" />
+    </Style>
+
+    <Style x:Key="TextoPilula" TargetType="Label">
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="FontAttributes" Value="Bold" />
+        <Setter Property="TextColor"
+                Value="{AppThemeBinding Light={StaticResource Texto2}, Dark={StaticResource Texto2Escuro}}" />
+    </Style>
+
+    <!-- Linha de menu da aba Mais (.nav-item). -->
+    <Style x:Key="LinhaMenu" TargetType="Border">
+        <Setter Property="Padding" Value="16,14" />
+        <Setter Property="StrokeThickness" Value="0" />
+        <Setter Property="BackgroundColor" Value="Transparent" />
+    </Style>
+
+    <!-- Avatar com iniciais (.avatar). -->
+    <Style x:Key="Avatar" TargetType="Border">
+        <Setter Property="WidthRequest" Value="48" />
+        <Setter Property="HeightRequest" Value="48" />
+        <Setter Property="StrokeThickness" Value="0" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 24" />
+        <Setter Property="BackgroundColor"
+                Value="{AppThemeBinding Light={StaticResource Destaque}, Dark={StaticResource DestaqueEscuro}}" />
+    </Style>
+
+    <!-- Faixa de aviso e de erro, reaproveitada em todas as telas. -->
+    <Style x:Key="FaixaAviso" TargetType="Border">
+        <Setter Property="Padding" Value="14,10" />
+        <Setter Property="StrokeThickness" Value="0" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 8" />
+        <Setter Property="BackgroundColor"
+                Value="{AppThemeBinding Light={StaticResource AvisoFundo}, Dark={StaticResource AvisoFundoEscuro}}" />
+    </Style>
+
+    <Style x:Key="FaixaErro" TargetType="Border" BasedOn="{StaticResource FaixaAviso}">
+        <Setter Property="BackgroundColor"
+                Value="{AppThemeBinding Light={StaticResource PerigoFundo}, Dark={StaticResource PerigoFundoEscuro}}" />
+    </Style>
+
+    <Style x:Key="TextoAviso" TargetType="Label">
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="TextColor"
+                Value="{AppThemeBinding Light={StaticResource Aviso}, Dark={StaticResource AvisoEscuro}}" />
+    </Style>
+
+    <Style x:Key="TextoErro" TargetType="Label">
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="TextColor"
+                Value="{AppThemeBinding Light={StaticResource Perigo}, Dark={StaticResource PerigoEscuro}}" />
+    </Style>
+
+    <Style x:Key="TextoSucesso" TargetType="Label">
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="TextColor"
+                Value="{AppThemeBinding Light={StaticResource Sucesso}, Dark={StaticResource SucessoEscuro}}" />
+    </Style>
+
+    <Style x:Key="Divisor" TargetType="BoxView">
+        <Setter Property="HeightRequest" Value="1" />
+        <Setter Property="Color"
+                Value="{AppThemeBinding Light={StaticResource Borda}, Dark={StaticResource BordaEscuro}}" />
+    </Style>
+</ResourceDictionary>

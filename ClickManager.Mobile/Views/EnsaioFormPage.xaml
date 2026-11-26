@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage x:Class="ClickManager.Mobile.Views.EnsaioFormPage"
+             xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:ClickManager.Mobile.ViewModels"
+             x:DataType="vm:EnsaioFormViewModel"
+             Title="{Binding Titulo}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="14">
+
+            <VerticalStackLayout Spacing="2">
+                <Label Text="Planejamento" Style="{StaticResource Eyebrow}" />
+                <Label Text="{Binding Titulo}" Style="{StaticResource TituloPagina}" />
+            </VerticalStackLayout>
+
+            <Border Style="{StaticResource Cartao}">
+                <VerticalStackLayout Spacing="14">
+
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="Cliente" Style="{StaticResource RotuloCampo}" />
+                        <Border Style="{StaticResource Campo}">
+                            <Picker ItemsSource="{Binding NomesClientes}" SelectedIndex="{Binding IndiceCliente}"
+                                    Title="Selecione o cliente" />
+                        </Border>
+                    </VerticalStackLayout>
+
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="Título" Style="{StaticResource RotuloCampo}" />
+                        <Border Style="{StaticResource Campo}">
+                            <Entry Text="{Binding TituloEnsaio}" Placeholder="Ex.: Ensaio de gestante"
+                                   MaxLength="150" />
+                        </Border>
+                    </VerticalStackLayout>
+
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                        <VerticalStackLayout Spacing="6">
+                            <Label Text="Data" Style="{StaticResource RotuloCampo}" />
+                            <Border Style="{StaticResource Campo}">
+                                <DatePicker Date="{Binding Data}" MinimumDate="{Binding DataMinima}"
+                                            Format="dd/MM/yyyy" />
+                            </Border>
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Grid.Column="1" Spacing="6">
+                            <Label Text="Horário" Style="{StaticResource RotuloCampo}" />
+                            <Border Style="{StaticResource Campo}">
+                                <TimePicker Time="{Binding Hora}" Format="HH:mm" />
+                            </Border>
+                        </VerticalStackLayout>
+                    </Grid>
+
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                        <VerticalStackLayout Spacing="6">
+                            <Label Text="Duração" Style="{StaticResource RotuloCampo}" />
+                            <Border Style="{StaticResource Campo}">
+                                <Picker ItemsSource="{Binding OpcoesDuracao}" SelectedIndex="{Binding IndiceDuracao}" />
+                            </Border>
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Grid.Column="1" Spacing="6">
+                            <Label Text="Valor (R$)" Style="{StaticResource RotuloCampo}" />
+                            <Border Style="{StaticResource Campo}">
+                                <Entry Text="{Binding ValorTexto}" Keyboard="Numeric" Placeholder="0,00"
+                                       FontFamily="DMMono"
+                                       SemanticProperties.Description="Valor do ensaio em reais" />
+                            </Border>
+                        </VerticalStackLayout>
+                    </Grid>
+
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="Local" Style="{StaticResource RotuloCampo}" />
+                        <Border Style="{StaticResource Campo}">
+                            <Entry Text="{Binding Local}" Placeholder="Endereço ou estúdio" MaxLength="200" />
+                        </Border>
+                    </VerticalStackLayout>
+
+                    <Border IsVisible="{Binding TemErro}" Style="{StaticResource FaixaErro}">
+                        <Label Text="{Binding MensagemErro}" Style="{StaticResource TextoErro}" />
+                    </Border>
+
+                    <Button Text="Salvar ensaio" Command="{Binding SalvarCommand}"
+                            IsEnabled="{Binding NaoEstaCarregando}" />
+                    <ActivityIndicator IsRunning="{Binding Carregando}" IsVisible="{Binding Carregando}" />
+
+                    <Label Text="O agendamento exige conexão: o servidor confere conflitos de horário antes de confirmar."
+                           Style="{StaticResource Secundario}" HorizontalTextAlignment="Center" />
+                </VerticalStackLayout>
+            </Border>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

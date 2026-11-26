@@ -1,0 +1,203 @@
+# Click Manager
+
+Plataforma de gestão para fotógrafos autônomos e estúdios de pequeno porte,
+fornecida em regime de assinatura. Reúne em um único ambiente a agenda, a
+carteira de clientes, os contratos, o controle financeiro e a entrega das
+imagens, com aplicativo móvel para uso durante o trabalho em campo.
+
+Este repositório contém o código desenvolvido para o **Projeto Integrado
+Multidisciplinar IV** do curso de Análise e Desenvolvimento de Sistemas da
+Universidade Paulista — Sorocaba, 2026.
+
+---
+
+## Base tecnológica
+
+| Camada | Tecnologia |
+|---|---|
+| Linguagem | C# 14 |
+| Plataforma | .NET 10 LTS |
+| Serviço de aplicação | ASP.NET Core 10 |
+| Persistência | PostgreSQL 16 com EF Core 10 |
+| Aplicativo móvel | .NET MAUI (Android e iOS) |
+| Tempo real | SignalR |
+| Testes | xUnit, WebApplicationFactory, SQLite em memória |
+
+## Estrutura da solução
+
+```
+ClickManager.sln
+├── ClickManager.Api/           serviço de aplicação consumido por todos os clientes
+│   ├── Controllers/V1/         contrato estável, consumido pelo painel web
+│   ├── Controllers/V2/         contrato novo, consumido pelo aplicativo móvel
+│   ├── Services/               regras de negócio e consultas de leitura
+│   ├── Data/                   contexto e correspondência com o esquema
+│   ├── Domain/                 entidades e invariantes
+│   ├── Processing/             fila limitada de processamento de imagens
+│   ├── Hubs/                   canal de notificação em tempo real
+│   └── Composition/            raiz de composição, um módulo por extensão
+├── ClickManager.Contracts/     objetos de transferência compartilhados
+├── ClickManager.Mobile/        aplicativo .NET MAUI
+├── ClickManager.Tests/         testes de integração e de arquitetura
+└── database_clickmanager_schema.sql   script completo do banco de dados
+```
+
+A biblioteca `ClickManager.Contracts` é referenciada tanto pela API quanto pelo
+aplicativo móvel. Qualquer alteração no contrato do servidor produz erro de
+compilação no aplicativo, em vez de falha silenciosa em tempo de execução.
+
+---
+
+## Como executar
+
+### Banco de dados
+
+```bash
+createdb clickmanager
+psql -d clickmanager -f database_clickmanager_schema.sql
+```
+
+O script cria 10 tabelas, 8 chaves estrangeiras, 17 restrições de verificação,
+6 tipos enumerados, 26 índices, 9 funções, 5 procedimentos armazenados,
+10 gatilhos e 2 visões, além de carga inicial de demonstração.
+
+### Serviço de aplicação
+
+```bash
+dotnet restore
+dotnet run --project ClickManager.Api
+```
+
+A cadeia de conexão fica em `appsettings.json`, sob `ConnectionStrings:Principal`.
+
+A chave de assinatura do token fica em `Jwt:Chave` (mínimo de 32 caracteres).
+Em produção, informe-a pela variável de ambiente `Jwt__Chave`, e não pelo arquivo.
+
+Autenticação: `POST /api/auth/login` devolve o token; `GET /api/auth/me`
+devolve o fotógrafo da sessão. Contas da carga de demonstração:
+
+| E-mail | Senha |
+|---|---|
+| henrique@clickmanager.com.br | clickmanager2026 |
+| mariana@clickmanager.com.br | clickmanager2026 |
+
+### Aplicativo móvel
+
+```bash
+dotnet workload install maui
+dotnet build ClickManager.Mobile -t:Run -f net10.0-android
+```
+
+No emulador Android, o endereço da API é `http://10.0.2.2:5000/`.
+
+### Testes
+
+```bash
+dotnet test
+```
+
+---
+
+## Decisões de projeto registradas
+
+**Identificador do assinante lido do token.** Nenhuma rota recebe o
+identificador do fotógrafo como parâmetro: ele é extraído da declaração contida
+no token de acesso. A decisão corrige, na origem, a classe de falha de controle
+de acesso conhecida como referência direta insegura a objeto.
+
+**Regras críticas também no banco.** Conflito de agenda, prazo de cancelamento,
+idempotência de pagamento e imutabilidade de contrato assinado são aplicados por
+procedimentos e gatilhos no PostgreSQL. Como mais de um cliente consome os
+mesmos dados, uma regra implementada apenas na aplicação poderia ser contornada
+por qualquer caminho alternativo de escrita.
+
+**Operação sem conexão no aplicativo.** A leitura responde primeiro a partir do
+banco local e atualiza em segundo plano; a escrita vai para uma fila com chave
+de idempotência gerada no instante da ação do usuário, não no envio. O
+reprocessamento após queda de conexão não duplica lançamentos financeiros.
+
+**Versionamento sem quebrar o consumidor anterior.** A v1 permanece congelada
+para o painel web em produção; a v2 introduz envelope de paginação para o
+aplicativo. As duas compartilham o mesmo serviço de domínio — o que difere é
+apenas a forma da resposta. Há testes que falham caso uma mudança destinada à
+v2 alcance a v1.
+
+**Tempos de vida explícitos no contêiner.** O contexto de dados é `Scoped` e os
+serviços que dependem dele também, para evitar dependência cativa. O consumidor
+em segundo plano cria um escopo próprio por item processado.
+
+**Fila limitada em vez de ilimitada.** Sob carga sustentada, uma fila sem limite
+apenas adia a falha até o processo ser encerrado por consumo de memória. Com
+limite, a recusa é imediata, explícita e visível nas métricas.
+
+---
+
+## Estado da verificação
+
+O esquema do banco foi executado e conferido contra uma instância real do
+PostgreSQL 16, conforme a seção seguinte.
+
+O código em C# compila sem avisos (o projeto trata aviso como erro) e a suíte
+de testes passa por completo: 20 testes, entre arquitetura, compatibilidade de
+versões e os recursos de gestão (agenda, clientes, pagamentos, contratos,
+disponibilidade, perfil e galeria). Todas as rotas também foram exercitadas
+contra o PostgreSQL real, e o aplicativo foi executado em emulador Android.
+
+A suíte de integração usa SQLite em memória e, por isso, não exercita
+procedimentos armazenados nem gatilhos. As regras críticas são aplicadas
+tanto pela API quanto pelo banco; a verificação da camada do banco é a
+descrita adiante.
+
+---
+
+## Verificação do banco de dados
+
+O script foi executado contra uma instância real do PostgreSQL 16 e cada regra
+foi submetida a uma tentativa deliberada de violação:
+
+| Caso verificado | Resultado |
+|---|---|
+| Agendar ensaio em horário já ocupado | recusado |
+| Registrar o mesmo pagamento duas vezes com a mesma chave | um único lançamento |
+| Cancelar ensaio com menos de 24 h sem justificativa | recusado |
+| Registrar pagamento em ensaio de outro assinante | recusado |
+| Alterar o conteúdo de contrato já assinado | recusado |
+| Cadastrar faixa de disponibilidade sobreposta | recusado |
+| Quitar integralmente um ensaio agendado | promovido a confirmado |
+
+---
+
+## Estado atual
+
+O banco de dados está construído e verificado. O serviço de aplicação atende
+todos os recursos consumidos pelo aplicativo móvel:
+
+| Área | Recursos |
+|---|---|
+| Autenticação | `POST /api/auth/login`, `GET /api/auth/me`, `PUT /api/auth/profile`, `PUT /api/auth/senha` |
+| Ensaios | `GET /api/v1/ensaios/agenda`, `GET /api/v2/ensaios/agenda`, `GET /api/v2/ensaios/{id}`, `POST /api/ensaios`, `PUT /api/ensaios/{id}`, `POST /api/ensaios/cancelar`, `GET /api/ensaios/indicadores` |
+| Clientes | `GET`, `POST /api/clientes`, `PUT /api/clientes/{id}` |
+| Pagamentos | `GET`, `POST /api/pagamentos` (idempotente pela chave enviada) |
+| Contratos | `GET`, `POST /api/contratos`, `PATCH /api/contratos/{id}/assinar` |
+| Disponibilidade | `GET`, `PUT /api/disponibilidade` |
+| Portfólio | `GET /api/portfolio`, `POST /api/portfolio/upload`, `DELETE /api/portfolio/{id}` |
+| Galeria | `POST /api/v2/ensaios/{id}/imagens`, `GET /api/galeria/{ensaioId}`, `DELETE /api/galeria/imagens/{id}`, `GET /api/galeria/{ensaioId}/link` |
+| Galeria pública | `GET /galeria/publica/{ensaioId}` — página aberta pelo cliente final, autorizada pela assinatura do link, que expira no prazo definido no perfil |
+
+As imagens enviadas ficam na pasta `armazenamento/` (em produção, um volume) e
+são servidas em `/galerias/...` e `/portfolio/...`. A publicação nas lojas e a
+verificação em aparelhos de diferentes fabricantes não integram o escopo desta
+etapa.
+
+## Documentação
+
+O relatório completo do projeto acompanha este código em arquivo separado.
+
+## Equipe
+
+Eduardo Matheus do Amaral Alves · Henrique Rodrigues Lindolfo ·
+Matheus Fernandes Pereira · Matheus Sousa Ribeiro ·
+Nicollas Abreu Svidevska de Camargo · Vitor Roma Cunha Santos
+
+Orientador: Prof. Esp. Reverdan Sparinger
+Universidade Paulista — Sorocaba, 2026

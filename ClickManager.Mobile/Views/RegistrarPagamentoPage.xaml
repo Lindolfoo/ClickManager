@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage x:Class="ClickManager.Mobile.Views.RegistrarPagamentoPage"
+             xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:ClickManager.Mobile.ViewModels"
+             x:DataType="vm:RegistrarPagamentoViewModel"
+             Title="Registrar pagamento">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="14">
+
+            <VerticalStackLayout Spacing="2">
+                <Label Text="Financeiro" Style="{StaticResource Eyebrow}" />
+                <Label Text="Registrar pagamento" Style="{StaticResource TituloPagina}" />
+            </VerticalStackLayout>
+
+            <Border Style="{StaticResource Cartao}">
+                <VerticalStackLayout Spacing="14">
+
+                    <!-- Aberta sem ensaio: escolha entre os que têm saldo em aberto. -->
+                    <VerticalStackLayout Spacing="6" IsVisible="{Binding SemEnsaio}">
+                        <Label Text="Ensaio" Style="{StaticResource RotuloCampo}" />
+                        <Border Style="{StaticResource Campo}">
+                            <Picker ItemsSource="{Binding EnsaiosEmAberto}" SelectedIndex="{Binding IndiceEnsaio}"
+                                    Title="Selecione o ensaio" />
+                        </Border>
+                    </VerticalStackLayout>
+
+                    <Label Text="{Binding ResumoEnsaio}" Style="{StaticResource Secundario}"
+                           IsVisible="{Binding ComEnsaio}" />
+
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="Valor recebido (R$)" Style="{StaticResource RotuloCampo}" />
+                        <Border Style="{StaticResource Campo}">
+                            <Entry Text="{Binding ValorTexto}" Keyboard="Numeric" Placeholder="0,00"
+                                   FontFamily="DMMono"
+                                   SemanticProperties.Description="Valor recebido em reais" />
+                        </Border>
+                    </VerticalStackLayout>
+
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="Forma de pagamento" Style="{StaticResource RotuloCampo}" />
+                        <Border Style="{StaticResource Campo}">
+                            <Picker ItemsSource="{Binding Metodos}" SelectedIndex="{Binding IndiceMetodo}"
+                                    Title="Selecione" />
+                        </Border>
+                    </VerticalStackLayout>
+
+                    <Button Text="Registrar pagamento" Command="{Binding RegistrarCommand}"
+                            IsEnabled="{Binding NaoEstaCarregando}" />
+                    <ActivityIndicator IsRunning="{Binding Carregando}" IsVisible="{Binding Carregando}" />
+
+                    <!-- Enfileirado sem conexão também é sucesso: o dado não se perde. -->
+                    <Label Text="{Binding MensagemSucesso}" Style="{StaticResource TextoSucesso}" />
+                    <Label Text="{Binding MensagemErro}" Style="{StaticResource TextoErro}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Label Text="Sem conexão, o lançamento fica guardado no aparelho e é enviado automaticamente depois, sem risco de duplicidade."
+                   Style="{StaticResource Secundario}" HorizontalTextAlignment="Center" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

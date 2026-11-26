@@ -1,0 +1,20 @@
+<!--
+  Propriedades comuns a todos os projetos da solução.
+  Centralizar aqui evita divergência de versão de linguagem e de regras de
+  qualidade entre os projetos, problema recorrente quando cada arquivo de
+  projeto define as suas próprias.
+-->
+<Project>
+  <PropertyGroup>
+    <!-- Base tecnológica da disciplina: .NET 10 LTS e C# 14. -->
+    <LangVersion>14.0</LangVersion>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+
+    <!-- Primeiro portão de qualidade da esteira: aviso reprova a construção. -->
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <EnableNETAnalyzers>true</EnableNETAnalyzers>
+  </PropertyGroup>
+</Project>

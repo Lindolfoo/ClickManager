@@ -1,0 +1,46 @@
+# Regras de estilo e qualidade aplicadas na construção.
+# Elevadas a erro apenas as que a equipe aceitou; o restante permanece como
+# sugestão, para que o portão de qualidade não vire ruído ignorado.
+root = true
+
+[*.cs]
+indent_style = space
+indent_size = 4
+end_of_line = lf
+charset = utf-8
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+# ── Severidades ───────────────────────────────────────────────────────────
+# Padrão dos analisadores: sugestão. Um portão que reprova por preferência
+# acumula exceções até ser desativado.
+dotnet_analyzer_diagnostic.severity = suggestion  # padrão dos analisadores
+
+# Regras que apontam defeito real ficam como aviso — e todo aviso interrompe
+# a construção, por força de TreatWarningsAsErrors em Directory.Build.props.
+dotnet_diagnostic.CS4014.severity  = warning     # chamada sem espera
+dotnet_diagnostic.CA2000.severity  = warning     # descartável não liberado
+dotnet_diagnostic.CA2100.severity  = warning     # concatenação em comando SQL
+dotnet_diagnostic.CA1310.severity  = warning     # comparação sensível à cultura
+dotnet_diagnostic.CA1822.severity  = suggestion  # método sem estado de instância
+dotnet_diagnostic.CA1848.severity  = suggestion  # LoggerMessage (otimização de desempenho)
+dotnet_diagnostic.CA1873.severity  = suggestion  # argumento de log avaliado sem necessidade
+
+# ── Convenções de nomenclatura ────────────────────────────────────────────
+dotnet_naming_rule.interfaces_com_i.severity = error
+dotnet_naming_rule.interfaces_com_i.symbols = interface
+dotnet_naming_rule.interfaces_com_i.style = prefixo_i
+
+dotnet_naming_symbols.interface.applicable_kinds = interface
+dotnet_naming_style.prefixo_i.required_prefix = I
+dotnet_naming_style.prefixo_i.capitalization = pascal_case
+
+# ── Preferências de linguagem ─────────────────────────────────────────────
+csharp_style_var_when_type_is_apparent = true:suggestion
+csharp_style_expression_bodied_methods = when_on_single_line:suggestion
+csharp_prefer_braces = true:suggestion
+dotnet_style_require_accessibility_modifiers = always:error
+
+# Testes: nomes descritivos com sublinhado são a convenção da suíte.
+[ClickManager.Tests/**.cs]
+dotnet_diagnostic.CA1707.severity = none

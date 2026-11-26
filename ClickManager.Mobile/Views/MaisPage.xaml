@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage x:Class="ClickManager.Mobile.Views.MaisPage"
+             xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:ClickManager.Mobile.ViewModels"
+             x:DataType="vm:MaisViewModel"
+             Title="Mais">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="14">
+
+            <!-- Cabeçalho da conta, como o avatar do topo do painel. -->
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+                <Border Style="{StaticResource Avatar}">
+                    <Label Text="{Binding Iniciais}" TextColor="White" FontAttributes="Bold"
+                           HorizontalOptions="Center" VerticalOptions="Center" />
+                </Border>
+                <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                    <Label Text="{Binding Nome}" Style="{StaticResource TituloItem}" FontSize="17" />
+                    <Label Text="{Binding Email}" Style="{StaticResource Secundario}" />
+                </VerticalStackLayout>
+            </Grid>
+
+            <!-- As seções do menu lateral do painel que não cabem na barra inferior. -->
+            <Label Text="Gestão" Style="{StaticResource Eyebrow}" Margin="0,6,0,0" />
+            <Border Style="{StaticResource Cartao}" Padding="0">
+                <VerticalStackLayout>
+                    <Border Style="{StaticResource LinhaMenu}">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding AbrirCommand}" CommandParameter="contratos" />
+                        </Border.GestureRecognizers>
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+                            <Label Text="&#xF38B;" Style="{StaticResource Icone}" />
+                            <Label Grid.Column="1" Text="Contratos" VerticalOptions="Center" />
+                            <Label Grid.Column="2" Text="&#xF285;" Style="{StaticResource Icone}" FontSize="14" />
+                        </Grid>
+                    </Border>
+                    <BoxView Style="{StaticResource Divisor}" />
+                    <Border Style="{StaticResource LinhaMenu}">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding AbrirCommand}" CommandParameter="ensaio/galeria" />
+                        </Border.GestureRecognizers>
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+                            <Label Text="&#xF42B;" Style="{StaticResource Icone}" />
+                            <Label Grid.Column="1" Text="Galeria do ensaio" VerticalOptions="Center" />
+                            <Label Grid.Column="2" Text="&#xF285;" Style="{StaticResource Icone}" FontSize="14" />
+                        </Grid>
+                    </Border>
+                    <BoxView Style="{StaticResource Divisor}" />
+                    <Border Style="{StaticResource LinhaMenu}">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding AbrirCommand}" CommandParameter="disponibilidade" />
+                        </Border.GestureRecognizers>
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+                            <Label Text="&#xF293;" Style="{StaticResource Icone}" />
+                            <Label Grid.Column="1" Text="Dias e horários de trabalho" VerticalOptions="Center" />
+                            <Label Grid.Column="2" Text="&#xF285;" Style="{StaticResource Icone}" FontSize="14" />
+                        </Grid>
+                    </Border>
+                </VerticalStackLayout>
+            </Border>
+
+            <Label Text="Público" Style="{StaticResource Eyebrow}" Margin="0,6,0,0" />
+            <Border Style="{StaticResource Cartao}" Padding="0">
+                <Border Style="{StaticResource LinhaMenu}">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding AbrirCommand}" CommandParameter="portfolio" />
+                    </Border.GestureRecognizers>
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+                        <Label Text="&#xF4D3;" Style="{StaticResource Icone}" />
+                        <Label Grid.Column="1" Text="Portfólio" VerticalOptions="Center" />
+                        <Label Grid.Column="2" Text="&#xF285;" Style="{StaticResource Icone}" FontSize="14" />
+                    </Grid>
+                </Border>
+            </Border>
+
+            <Label Text="Sistema" Style="{StaticResource Eyebrow}" Margin="0,6,0,0" />
+            <Border Style="{StaticResource Cartao}" Padding="0">
+                <VerticalStackLayout>
+                    <Border Style="{StaticResource LinhaMenu}">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding AbrirCommand}" CommandParameter="perfil" />
+                        </Border.GestureRecognizers>
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+                            <Label Text="&#xF4D7;" Style="{StaticResource Icone}" />
+                            <Label Grid.Column="1" Text="Meu perfil e senha" VerticalOptions="Center" />
+                            <Label Grid.Column="2" Text="&#xF285;" Style="{StaticResource Icone}" FontSize="14" />
+                        </Grid>
+                    </Border>
+                    <BoxView Style="{StaticResource Divisor}" />
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14" Padding="16,6">
+                        <Label Text="&#xF288;" Style="{StaticResource Icone}" />
+                        <Picker Grid.Column="1" Title="Tema" ItemsSource="{Binding OpcoesTema}"
+                                SelectedIndex="{Binding IndiceTema}"
+                                SemanticProperties.Description="Tema do aplicativo" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <Button Text="Sair da conta" Style="{StaticResource BotaoPerigo}" Margin="0,8,0,0"
+                    Command="{Binding SairCommand}" />
+
+            <Label Text="Click Manager · versão 1.0" Style="{StaticResource Secundario}"
+                   HorizontalOptions="Center" Margin="0,4,0,12" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
