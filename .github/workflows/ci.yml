@@ -2,9 +2,9 @@ name: CI
 
 on:
   push:
-    branches: [ main, unificacao ]
+    branches: [ main, melhorias ]
   pull_request:
-    branches: [ main, unificacao ]
+    branches: [ main, melhorias ]
 
 jobs:
   secret-scan:

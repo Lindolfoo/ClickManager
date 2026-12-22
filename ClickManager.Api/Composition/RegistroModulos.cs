@@ -100,6 +100,7 @@ public static class RegistroModulos
                     // chega pela cadeia de consulta, aceita só no hub.
                     jwt.Events = new JwtBearerEvents
                     {
+                        OnTokenValidated = CarimboSessao.ValidarAsync,
                         OnMessageReceived = contexto =>
                         {
                             var token = contexto.Request.Query["access_token"];

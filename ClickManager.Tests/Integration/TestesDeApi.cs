@@ -37,7 +37,7 @@ public abstract class TestesDeApi(FabricaDeTestes fabrica) : IClassFixture<Fabri
         var fotografo = await LerAsync<FotografoResponse>(resposta, HttpStatusCode.Created);
 
         http.DefaultRequestHeaders.Authorization =
-            new AuthenticationHeaderValue("Bearer", FabricaToken.Emitir(fotografo.Id));
+            new AuthenticationHeaderValue("Bearer", Fabrica.TokenDe(fotografo.Id));
         return new Conta(http, fotografo.Id, email);
     }
 

@@ -33,7 +33,7 @@ public sealed class ContaERobustezTests(FabricaDeTestes fabrica) : TestesDeApi(f
         var conta = await NovaContaAsync();
         await ExigirAsync(HttpStatusCode.BadRequest, conta.Http.PutAsJsonAsync("/api/auth/senha",
             new AlterarSenhaRequest { SenhaAtual = Senha, NovaSenha = "curta" }));
-        await ExigirAsync(HttpStatusCode.NoContent, conta.Http.PutAsJsonAsync("/api/auth/senha",
+        await ExigirAsync(HttpStatusCode.OK, conta.Http.PutAsJsonAsync("/api/auth/senha",
             new AlterarSenhaRequest { SenhaAtual = Senha, NovaSenha = "outrasenha123" }));
 
         await ExigirAsync(HttpStatusCode.Unauthorized, EntrarAsync(conta.Email, Senha));

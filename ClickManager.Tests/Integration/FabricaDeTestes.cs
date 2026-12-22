@@ -153,6 +153,14 @@ public sealed class FabricaDeTestes : WebApplicationFactory<Program>, IAsyncDisp
         comando.ExecuteNonQuery();
     }
 
+    /// <summary>Token de uma conta existente, sem o custo de um login por teste.</summary>
+    public string TokenDe(long fotografoId)
+    {
+        using var escopo = Services.CreateScope();
+        return FabricaToken.Emitir(escopo.ServiceProvider.GetRequiredService<AppDbContext>()
+            .Fotografos.AsNoTracking().Single(f => f.Id == fotografoId));
+    }
+
     public HttpClient CriarClienteSemRedirecionamento() =>
         CreateClient(new WebApplicationFactoryClientOptions
         {

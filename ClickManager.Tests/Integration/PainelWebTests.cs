@@ -129,7 +129,7 @@ public sealed partial class PainelWebTests(FabricaDeTestes fabrica) : IClassFixt
     [Fact]
     public async Task Link_da_galeria_e_gerado_aberto_e_revogado()
     {
-        var http = Autenticado(FabricaToken.Emitir(1));
+        var http = Autenticado(fabrica.TokenDe(1));
 
         var semLink = await http.GetFromJsonAsync<LinkGaleriaResponse>("/api/galeria/1/link", Json.Opcoes);
         Assert.False(semLink!.Ativo);
@@ -159,7 +159,7 @@ public sealed partial class PainelWebTests(FabricaDeTestes fabrica) : IClassFixt
     [Fact]
     public async Task Pagamento_pendente_so_conta_depois_de_confirmado()
     {
-        var http = Autenticado(FabricaToken.Emitir(1));
+        var http = Autenticado(fabrica.TokenDe(1));
         var cliente = (await (await http.PostAsJsonAsync("/api/clientes", new CriarClienteRequest { Nome = "Cliente Pendente" }, Json.Opcoes))
             .Content.ReadFromJsonAsync<ClienteResponse>(Json.Opcoes))!;
         var ensaio = (await (await http.PostAsJsonAsync("/api/ensaios", new AgendarEnsaioRequest
@@ -199,7 +199,7 @@ public sealed partial class PainelWebTests(FabricaDeTestes fabrica) : IClassFixt
     [Fact]
     public async Task Enumeracoes_saem_como_texto()
     {
-        var http = Autenticado(FabricaToken.Emitir(1));
+        var http = Autenticado(fabrica.TokenDe(1));
         var json = await http.GetStringAsync("/api/v2/ensaios/1");
         Assert.Contains("\"status\":\"", json, StringComparison.Ordinal);
         Assert.Contains("\"situacaoFinanceira\":\"Pago\"", json, StringComparison.Ordinal);

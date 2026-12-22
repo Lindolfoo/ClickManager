@@ -1,3 +1,4 @@
+using ClickManager.Api.Domain;
 using System.Globalization;
 using System.Security.Claims;
 using System.Text;
@@ -29,7 +30,7 @@ public sealed class OpcoesJwt
 
 public interface IEmissorToken
 {
-    (string Token, DateTimeOffset ExpiraEm) Emitir(long fotografoId, string email, string nome);
+    (string Token, DateTimeOffset ExpiraEm) Emitir(Fotografo fotografo);
 }
 
 /// <summary>
@@ -41,8 +42,10 @@ public sealed class EmissorToken(OpcoesJwt opcoes, TimeProvider relogio) : IEmis
 {
     private readonly JsonWebTokenHandler _manipulador = new();
 
-    public (string Token, DateTimeOffset ExpiraEm) Emitir(long fotografoId, string email, string nome)
+    public (string Token, DateTimeOffset ExpiraEm) Emitir(Fotografo fotografo)
     {
+        ArgumentNullException.ThrowIfNull(fotografo);
+
         var agora = relogio.GetUtcNow();
         var expiraEm = agora.AddMinutes(opcoes.ValidadeMinutos);
 
@@ -56,10 +59,11 @@ public sealed class EmissorToken(OpcoesJwt opcoes, TimeProvider relogio) : IEmis
             SigningCredentials = new SigningCredentials(opcoes.ObterChave(), SecurityAlgorithms.HmacSha256),
             Subject = new ClaimsIdentity(
             [
-                new Claim(JwtRegisteredClaimNames.Sub, fotografoId.ToString(CultureInfo.InvariantCulture)),
-                new Claim(JwtRegisteredClaimNames.Email, email),
-                new Claim(JwtRegisteredClaimNames.Name, nome),
+                new Claim(JwtRegisteredClaimNames.Sub, fotografo.Id.ToString(CultureInfo.InvariantCulture)),
+                new Claim(JwtRegisteredClaimNames.Email, fotografo.Email),
+                new Claim(JwtRegisteredClaimNames.Name, fotografo.Nome),
                 new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString("N")),
+                new Claim(CarimboSessao.Declaracao, CarimboSessao.Calcular(fotografo.SenhaHash)),
             ]),
         };
 

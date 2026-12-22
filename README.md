@@ -162,6 +162,10 @@ identificador do fotógrafo como parâmetro: ele é extraído da declaração co
 no token de acesso. A decisão corrige, na origem, a classe de falha de controle
 de acesso conhecida como referência direta insegura a objeto.
 
+**Sessão amarrada à senha.** O token leva um resumo do hash da senha, conferido a
+cada requisição. Trocar ou redefinir a senha, ou excluir a conta, encerra na hora
+as sessões abertas, sem manter uma lista de tokens revogados.
+
 **Regras críticas também no banco.** Conflito de agenda, prazo de cancelamento,
 idempotência de pagamento e imutabilidade de contrato assinado são aplicados por
 procedimentos e gatilhos no PostgreSQL. Como mais de um cliente consome os
@@ -195,7 +199,7 @@ O esquema do banco foi executado e conferido contra uma instância real do
 PostgreSQL 16, conforme a seção seguinte.
 
 O código em C# compila sem avisos (o projeto trata aviso como erro) e a suíte
-de testes passa por completo: 122 testes, entre arquitetura, compatibilidade de
+de testes passa por completo: 124 testes, entre arquitetura, compatibilidade de
 versões, os recursos de gestão (agenda, clientes, pagamentos, contratos,
 disponibilidade, perfil e galeria) e os do painel web (cadastro, recuperação
 de senha, exclusão de conta, contato e link revogável). As rotas também foram

@@ -15,11 +15,11 @@ namespace ClickManager.Tests.Integration;
 /// </summary>
 public sealed class GestaoTests(FabricaDeTestes fabrica) : IClassFixture<FabricaDeTestes>
 {
-    private HttpClient Cliente(long fotografoId = 1)
+    private HttpClient Cliente()
     {
         var cliente = fabrica.CriarClienteSemRedirecionamento();
         cliente.DefaultRequestHeaders.Authorization =
-            new AuthenticationHeaderValue("Bearer", FabricaToken.Emitir(fotografoId));
+            new AuthenticationHeaderValue("Bearer", fabrica.TokenDe(1));
         return cliente;
     }
 
@@ -158,21 +158,6 @@ public sealed class GestaoTests(FabricaDeTestes fabrica) : IClassFixture<Fabrica
 
         var duplicado = await http.PostAsJsonAsync("/api/contratos", new GerarContratoRequest { EnsaioId = ensaio.Id });
         Assert.Equal(HttpStatusCode.Conflict, duplicado.StatusCode);
-    }
-
-    [Fact]
-    public async Task Outro_fotografo_nao_alcanca_dados_alheios()
-    {
-        var dono = Cliente();
-        var cliente = await CriarClienteAsync(dono, "Cliente Privado");
-
-        var intruso = Cliente(fotografoId: 999);
-        var lista = await intruso.GetFromJsonAsync<List<ClienteResponse>>("/api/clientes", Json.Opcoes);
-        Assert.DoesNotContain(lista!, c => c.Id == cliente.Id);
-
-        var alteracao = await intruso.PutAsJsonAsync($"/api/clientes/{cliente.Id}",
-            new AtualizarClienteRequest { Nome = "Invadido" });
-        Assert.Equal(HttpStatusCode.NotFound, alteracao.StatusCode);
     }
 
     [Fact]

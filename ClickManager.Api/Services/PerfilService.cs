@@ -10,7 +10,7 @@ namespace ClickManager.Api.Services;
 public interface IPerfilService
 {
     Task<Fotografo> AtualizarAsync(long fotografoId, AtualizarPerfilRequest requisicao, CancellationToken ct);
-    Task AlterarSenhaAsync(long fotografoId, AlterarSenhaRequest requisicao, CancellationToken ct);
+    Task<Fotografo> AlterarSenhaAsync(long fotografoId, AlterarSenhaRequest requisicao, CancellationToken ct);
 }
 
 public sealed class PerfilService(AppDbContext contexto) : IPerfilService
@@ -28,7 +28,7 @@ public sealed class PerfilService(AppDbContext contexto) : IPerfilService
         return fotografo;
     }
 
-    public async Task AlterarSenhaAsync(long fotografoId, AlterarSenhaRequest requisicao, CancellationToken ct)
+    public async Task<Fotografo> AlterarSenhaAsync(long fotografoId, AlterarSenhaRequest requisicao, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(requisicao);
 
@@ -43,5 +43,6 @@ public sealed class PerfilService(AppDbContext contexto) : IPerfilService
 
         fotografo.TrocarSenha(BCrypt.Net.BCrypt.HashPassword(requisicao.NovaSenha, workFactor: 11));
         await contexto.SaveChangesAsync(ct);
+        return fotografo;
     }
 }

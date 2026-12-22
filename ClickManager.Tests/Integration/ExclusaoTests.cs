@@ -90,7 +90,9 @@ public sealed class ExclusaoTests(FabricaDeTestes fabrica) : TestesDeApi(fabrica
         await ExcluirContaAsync(conta);
         await ExigirAsync(HttpStatusCode.Unauthorized, Anonimo().PostAsJsonAsync("/api/auth/login",
             new LoginRequest { Email = conta.Email, Senha = Senha }));
-        Assert.Empty(await ObterAsync<List<ClienteResponse>>(conta.Http, "/api/clientes"));
+
+        // O token ainda não venceu, mas a conta não existe mais.
+        await ExigirAsync(HttpStatusCode.Unauthorized, conta.Http.GetAsync("/api/clientes"));
     }
 
     [Fact]

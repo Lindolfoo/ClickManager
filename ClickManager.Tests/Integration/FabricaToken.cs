@@ -1,4 +1,5 @@
 using ClickManager.Api.Auth;
+using ClickManager.Api.Domain;
 
 namespace ClickManager.Tests.Integration;
 
@@ -19,6 +20,5 @@ internal static class FabricaToken
 
     private static readonly EmissorToken Emissor = new(Opcoes, TimeProvider.System);
 
-    public static string Emitir(long fotografoId) =>
-        Emissor.Emitir(fotografoId, "teste@clickmanager.local", "Fotógrafo de Teste").Token;
+    public static string Emitir(Fotografo fotografo) => Emissor.Emitir(fotografo).Token;
 }

@@ -24,7 +24,7 @@ public sealed class CompatibilidadeVersaoTests(FabricaDeTestes fabrica)
         var cliente = fabrica.CriarClienteSemRedirecionamento();
 
         cliente.DefaultRequestHeaders.Authorization =
-            new AuthenticationHeaderValue("Bearer", TokenDeTeste.Para(fotografoId: 1));
+            new AuthenticationHeaderValue("Bearer", fabrica.TokenDe(1));
 
         return cliente;
     }
@@ -118,13 +118,4 @@ public sealed class CompatibilidadeVersaoTests(FabricaDeTestes fabrica)
         Assert.Equal(HttpStatusCode.NotModified, segunda.StatusCode);
         Assert.Equal(0, (await segunda.Content.ReadAsByteArrayAsync()).Length);
     }
-}
-
-/// <summary>Emissor de token para os testes, com a mesma chave do ambiente de teste.</summary>
-internal static class TokenDeTeste
-{
-    public static string Para(long fotografoId) =>
-        // A construção concreta acompanha o emissor configurado no ambiente
-        // de teste; o identificador vai na declaração de nome.
-        FabricaToken.Emitir(fotografoId);
 }

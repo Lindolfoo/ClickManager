@@ -1,6 +1,7 @@
 using Asp.Versioning;
 using ClickManager.Api.Auth;
 using ClickManager.Api.Data;
+using ClickManager.Api.Domain;
 using ClickManager.Api.Infra;
 using ClickManager.Api.Services;
 using ClickManager.Contracts.Requests;
@@ -54,14 +55,7 @@ public sealed class AuthController(
                            title: "E-mail ou senha inválidos.",
                            detail: "E-mail ou senha inválidos.");
 
-        var (token, expiraEm) = emissor.Emitir(fotografo.Id, fotografo.Email, fotografo.Nome);
-
-        return Ok(new LoginResponse
-        {
-            Token = token,
-            ExpiraEm = expiraEm,
-            Fotografo = ParaResposta(fotografo),
-        });
+        return Ok(NovaSessao(fotografo));
     }
 
     [HttpPost("register")]
@@ -108,10 +102,12 @@ public sealed class AuthController(
         Ok(ParaResposta(await perfil.AtualizarAsync(FotografoId, requisicao, ct)));
 
     [HttpPut("senha")]
-    public async Task<IActionResult> AlterarSenha([FromBody] AlterarSenhaRequest requisicao, CancellationToken ct)
+    public async Task<ActionResult<LoginResponse>> AlterarSenha(
+        [FromBody] AlterarSenhaRequest requisicao, CancellationToken ct)
     {
-        await perfil.AlterarSenhaAsync(FotografoId, requisicao, ct);
-        return NoContent();
+        // A troca encerra todas as sessões, inclusive esta: o token novo
+        // mantém conectado só o aparelho que fez a troca.
+        return Ok(NovaSessao(await perfil.AlterarSenhaAsync(FotografoId, requisicao, ct)));
     }
 
     /// <summary>Exclusão definitiva da conta e de todos os dados (LGPD).</summary>
@@ -147,6 +143,12 @@ public sealed class AuthController(
         var extensao = ValidarImagem(arquivo);
         await using var conteudo = arquivo.OpenReadStream();
         return Ok(ParaResposta(await conta.DefinirBannerImagemAsync(FotografoId, conteudo, extensao, ct)));
+    }
+
+    private LoginResponse NovaSessao(Fotografo fotografo)
+    {
+        var (token, expiraEm) = emissor.Emitir(fotografo);
+        return new LoginResponse { Token = token, ExpiraEm = expiraEm, Fotografo = ParaResposta(fotografo) };
     }
 
     private static string ValidarImagem(IFormFile? arquivo)
