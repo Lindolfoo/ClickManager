@@ -56,7 +56,7 @@ public sealed class FilaSincronizacao : IFilaSincronizacao, IDisposable
 
             foreach (var op in pendentes)
             {
-                var corpo = JsonDocument.Parse(op.CorpoJson).RootElement;
+                var corpo = JsonElement.Parse(op.CorpoJson);
 
                 var resultado = await _api.EnviarAsync<JsonElement, object>(op.Recurso, corpo);
 
