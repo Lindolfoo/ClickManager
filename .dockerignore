@@ -9,6 +9,10 @@
 docker-compose.yml
 README.md
 LICENSE
-clickmanager-v2/
+ClickManager.Web/
+ClickManager.Mobile/
+ClickManager.Tests/
+database/
+**/armazenamento/
 **/appsettings.Development.json
 **/*.user

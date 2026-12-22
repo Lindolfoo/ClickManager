@@ -11,10 +11,14 @@ services:
       - "5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
+      # Executados só na primeira subida, com o volume vazio, em ordem alfabética.
+      # O primeiro inclui contas de demonstração: não use em produção.
+      - ./database_clickmanager_schema.sql:/docker-entrypoint-initdb.d/000_schema.sql:ro
+      - ./database/001_painel_web.sql:/docker-entrypoint-initdb.d/001_painel_web.sql:ro
     healthcheck:
-      # A API só sobe depois que o banco aceita conexões, evitando
-      # falha da migration automática na primeira execução.
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d clickmanager"]
+      # A API só sobe depois que o banco aceita conexões, já com
+      # o esquema criado.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U ${POSTGRES_USER:-postgres} -d clickmanager"]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -30,23 +34,29 @@ services:
         condition: service_healthy
     environment:
       ASPNETCORE_ENVIRONMENT: Production
-      ConnectionStrings__DefaultConnection: "Host=db;Port=5432;Database=clickmanager;Username=${POSTGRES_USER:-postgres};Password=${POSTGRES_PASSWORD}"
-      Jwt__Key:      ${JWT_KEY:?defina JWT_KEY no arquivo .env (mínimo 32 caracteres)}
-      Jwt__Issuer:   ClickManagerApi
-      Jwt__Audience: ClickManagerFrontend
-      App__FrontendBaseUrl:  ${FRONTEND_BASE_URL:-http://localhost:5500}
-      Cors__AllowedOrigins__0: ${FRONTEND_BASE_URL:-http://localhost:5500}
-      EmailSettings__SmtpHost:       ${SMTP_HOST:-smtp.gmail.com}
-      EmailSettings__SmtpPort:       ${SMTP_PORT:-587}
-      EmailSettings__SenderName:     Click Manager
-      EmailSettings__SenderEmail:    ${SMTP_EMAIL:-}
-      EmailSettings__SenderPassword: ${SMTP_PASSWORD:-}
-      EmailSettings__AdminEmail:     ${ADMIN_EMAIL:-}
+      ConnectionStrings__Principal: "Host=db;Port=5432;Database=clickmanager;Username=${POSTGRES_USER:-postgres};Password=${POSTGRES_PASSWORD}"
+      Jwt__Chave: ${JWT_KEY:?defina JWT_KEY no arquivo .env (mínimo 32 caracteres)}
+      App__UrlPainel: ${FRONTEND_BASE_URL:-http://localhost:5500}
+      Cors__OrigensPermitidas__0: ${FRONTEND_BASE_URL:-http://localhost:5500}
+      Email__Servidor: ${SMTP_HOST:-}
+      Email__Porta: ${SMTP_PORT:-587}
+      Email__Usuario: ${SMTP_EMAIL:-}
+      Email__Senha: ${SMTP_PASSWORD:-}
+      Email__Remetente: ${SMTP_EMAIL:-nao-responda@clickmanager.com.br}
+      Email__EmailAdministrador: ${ADMIN_EMAIL:-}
     ports:
       - "5000:8080"
     volumes:
-      - uploads:/app/wwwroot/uploads
+      - armazenamento:/app/armazenamento
+
+  web:
+    build:
+      context: ./ClickManager.Web
+    container_name: clickmanager-web
+    restart: unless-stopped
+    ports:
+      - "5500:8080"
 
 volumes:
   pgdata:
-  uploads:
+  armazenamento:

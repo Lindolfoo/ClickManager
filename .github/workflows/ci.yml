@@ -2,9 +2,9 @@ name: CI
 
 on:
   push:
-    branches: [ main, master ]
+    branches: [ main, unificacao ]
   pull_request:
-    branches: [ main, master ]
+    branches: [ main, unificacao ]
 
 jobs:
   secret-scan:
@@ -29,19 +29,19 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Configura .NET 8
+      - name: Configura .NET 10
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '8.0.x'
+          dotnet-version: '10.0.x'
 
       - name: Restore
-        run: dotnet restore
+        run: dotnet restore ClickManager.Tests
 
       - name: Build
-        run: dotnet build --no-restore --configuration Release
+        run: dotnet build ClickManager.Tests --no-restore --configuration Release
 
       - name: Testes
-        run: dotnet test --no-build --configuration Release --verbosity normal --logger "trx;LogFileName=test-results.trx"
+        run: dotnet test ClickManager.Tests --no-build --configuration Release --verbosity normal --logger "trx;LogFileName=test-results.trx"
 
       - name: Publica resultado dos testes
         if: always()
@@ -50,6 +50,25 @@ jobs:
           name: test-results
           path: '**/test-results.trx'
           if-no-files-found: ignore
+
+  mobile:
+    name: Build do app Android
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configura .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Instala o MAUI para Android
+        run: dotnet workload install maui-android
+
+      - name: Build
+        run: dotnet build ClickManager.Mobile -f net10.0-android
 
   docker:
     name: Build da imagem Docker

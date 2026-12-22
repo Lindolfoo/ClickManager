@@ -7,7 +7,9 @@ imagens, com aplicativo móvel para uso durante o trabalho em campo.
 
 Este repositório contém o código desenvolvido para o **Projeto Integrado
 Multidisciplinar IV** do curso de Análise e Desenvolvimento de Sistemas da
-Universidade Paulista — Sorocaba, 2026.
+Universidade Paulista — Sorocaba, 2026. Ele reúne a versão ampliada do projeto
+e a esteira de integração contínua da versão original, cujo código permanece no
+histórico do Git.
 
 ---
 
@@ -51,6 +53,17 @@ compilação no aplicativo, em vez de falha silenciosa em tempo de execução.
 ---
 
 ## Como executar
+
+### Tudo com Docker
+
+```bash
+cp .env.example .env    # preencha POSTGRES_PASSWORD e JWT_KEY
+docker compose up --build
+```
+
+Painel em `http://localhost:5500` e API em `http://localhost:5000`. O banco é
+criado na primeira subida, já com os dados de demonstração. Essas contas têm
+senha pública: **não use essa carga em produção**.
 
 ### Banco de dados
 
@@ -165,7 +178,7 @@ O esquema do banco foi executado e conferido contra uma instância real do
 PostgreSQL 16, conforme a seção seguinte.
 
 O código em C# compila sem avisos (o projeto trata aviso como erro) e a suíte
-de testes passa por completo: 26 testes, entre arquitetura, compatibilidade de
+de testes passa por completo: 29 testes, entre arquitetura, compatibilidade de
 versões, os recursos de gestão (agenda, clientes, pagamentos, contratos,
 disponibilidade, perfil e galeria) e os do painel web (cadastro, recuperação
 de senha, exclusão de conta, contato e link revogável). As rotas também foram
@@ -236,3 +249,9 @@ Nicollas Abreu Svidevska de Camargo · Vitor Roma Cunha Santos
 
 Orientador: Prof. Esp. Reverdan Sparinger
 Universidade Paulista — Sorocaba, 2026
+
+## Licença
+
+Todos os direitos reservados aos autores listados acima. O código está público
+apenas para consulta; veja [LICENSE](LICENSE). As fontes do aplicativo seguem as
+próprias licenças, em `ClickManager.Mobile/Resources/Licencas/`.

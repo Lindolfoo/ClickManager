@@ -1,5 +1,7 @@
 using System.Text.Json.Serialization;
 using ClickManager.Api.Infra;
+using ClickManager.Api.Data;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.StaticFiles;
 using Microsoft.Extensions.FileProviders;
@@ -70,9 +72,41 @@ builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<TratadorExcecoes>();
 builder.Services.AddAuthorization();
 
+// Atrás de proxy (nginx ou PaaS) a conexão chega do proxy: sem isto o limite
+// de tentativas por endereço seria um só, compartilhado por todos os usuários.
+builder.Services.Configure<ForwardedHeadersOptions>(opcoes =>
+{
+    opcoes.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+
+    // Em PaaS o endereço do proxy varia, então o cabeçalho é aceito de qualquer
+    // origem. A API não deve ficar exposta diretamente à internet; com proxy de
+    // endereço fixo, restrinja por KnownProxies.
+    opcoes.KnownIPNetworks.Clear();
+    opcoes.KnownProxies.Clear();
+});
+
 var app = builder.Build();
 
+// Primeiro do pipeline: o restante precisa enxergar o endereço real do cliente.
+app.UseForwardedHeaders();
 app.UseExceptionHandler();
+
+app.Use((contexto, proximo) =>
+{
+    // OnStarting, e não atribuição direta: o tratador de exceções limpa os
+    // cabeçalhos, e a resposta de erro também precisa sair protegida.
+    contexto.Response.OnStarting(() =>
+    {
+        var cabecalhos = contexto.Response.Headers;
+        cabecalhos.XContentTypeOptions = "nosniff";
+        cabecalhos.XFrameOptions = "DENY";
+        cabecalhos["Referrer-Policy"] = "no-referrer";
+        cabecalhos.ContentSecurityPolicy = "default-src 'none'; frame-ancestors 'none'";
+        cabecalhos["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()";
+        return Task.CompletedTask;
+    });
+    return proximo(contexto);
+});
 
 // Versão inexistente no caminho (/api/v9/...) é erro do cliente: responde 400
 // com a lista de versões aceitas, em vez do 404 padrão do roteamento.
@@ -109,7 +143,12 @@ app.UseOutputCache();
 
 app.MapControllers();
 app.MapHub<EnsaiosHub>("/hubs/ensaios");
-app.MapGet("/health", () => Results.Ok(new { status = "saudavel" }));
+
+// Consulta o banco: processo no ar sem banco não atende ninguém.
+app.MapGet("/health", async (AppDbContext contexto, CancellationToken ct) =>
+    await contexto.Database.CanConnectAsync(ct)
+        ? Results.Ok(new { status = "saudavel" })
+        : Results.Json(new { status = "indisponivel" }, statusCode: StatusCodes.Status503ServiceUnavailable));
 
 app.Run();
 
