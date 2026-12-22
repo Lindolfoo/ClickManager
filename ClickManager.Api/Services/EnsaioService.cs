@@ -63,6 +63,15 @@ public sealed class EnsaioService(AppDbContext contexto) : IEnsaioService
     /// materializadas; e o filtro por assinante é a primeira condição, servida
     /// pelo índice parcial descrito no capítulo do banco de dados.
     /// </summary>
+    private static readonly TimeZoneInfo Brasilia = TimeZoneInfo.FindSystemTimeZoneById("America/Sao_Paulo");
+
+    /// <summary>
+    /// Meia-noite de Brasília, em UTC: o filtro é um dia do calendário do
+    /// fotógrafo, e o PostgreSQL só aceita instante em UTC para timestamptz.
+    /// </summary>
+    private static DateTimeOffset InicioDoDia(DateOnly dia) =>
+        new(TimeZoneInfo.ConvertTimeToUtc(dia.ToDateTime(TimeOnly.MinValue), Brasilia));
+
     public async Task<IReadOnlyList<EnsaioResponse>> ObterAgendaAsync(
         long fotografoId, DateOnly? de, DateOnly? ate, CancellationToken ct)
     {
@@ -84,14 +93,14 @@ public sealed class EnsaioService(AppDbContext contexto) : IEnsaioService
 
         if (de is not null)
         {
-            var inicio = de.Value.ToDateTime(TimeOnly.MinValue);
+            var inicio = InicioDoDia(de.Value);
             consulta = consulta.Where(e => e.DataHora >= inicio);
         }
 
         if (ate is not null)
         {
-            var fim = ate.Value.ToDateTime(TimeOnly.MaxValue);
-            consulta = consulta.Where(e => e.DataHora <= fim);
+            var fim = InicioDoDia(ate.Value.AddDays(1));
+            consulta = consulta.Where(e => e.DataHora < fim);
         }
 
         return await consulta
@@ -108,14 +117,14 @@ public sealed class EnsaioService(AppDbContext contexto) : IEnsaioService
 
         if (de is not null)
         {
-            var inicio = de.Value.ToDateTime(TimeOnly.MinValue);
+            var inicio = InicioDoDia(de.Value);
             consulta = consulta.Where(e => e.DataHora >= inicio);
         }
 
         if (ate is not null)
         {
-            var fim = ate.Value.ToDateTime(TimeOnly.MaxValue);
-            consulta = consulta.Where(e => e.DataHora <= fim);
+            var fim = InicioDoDia(ate.Value.AddDays(1));
+            consulta = consulta.Where(e => e.DataHora < fim);
         }
 
         // A contagem é uma consulta à parte; evita materializar a coleção

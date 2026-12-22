@@ -11,7 +11,7 @@ public sealed record RegistrarFotografoRequest
     public required string Nome { get; init; }
 
     [Required(ErrorMessage = "Informe o e-mail.")]
-    [EmailAddress(ErrorMessage = "E-mail em formato inválido.")]
+    [EmailAddress(ErrorMessage = "E-mail em formato inválido."), MaxLength(254, ErrorMessage = "O e-mail deve ter no máximo 254 caracteres.")]
     public required string Email { get; init; }
 
     [Required(ErrorMessage = "Informe a senha.")]
@@ -27,7 +27,7 @@ public sealed record RegistrarFotografoRequest
 public sealed record EsqueciSenhaRequest
 {
     [Required(ErrorMessage = "Informe o e-mail.")]
-    [EmailAddress(ErrorMessage = "E-mail em formato inválido.")]
+    [EmailAddress(ErrorMessage = "E-mail em formato inválido."), MaxLength(254, ErrorMessage = "O e-mail deve ter no máximo 254 caracteres.")]
     public required string Email { get; init; }
 }
 
@@ -62,7 +62,7 @@ public sealed record ContatoRequest
     public required string Nome { get; init; }
 
     [Required(ErrorMessage = "Informe o e-mail.")]
-    [EmailAddress(ErrorMessage = "E-mail em formato inválido.")]
+    [EmailAddress(ErrorMessage = "E-mail em formato inválido."), MaxLength(254, ErrorMessage = "O e-mail deve ter no máximo 254 caracteres.")]
     public required string Email { get; init; }
 
     [MaxLength(20, ErrorMessage = "O telefone deve ter no máximo 20 caracteres.")]

@@ -6,7 +6,7 @@ namespace ClickManager.Contracts.Requests;
 public sealed record LoginRequest
 {
     [Required(ErrorMessage = "Informe o e-mail.")]
-    [EmailAddress(ErrorMessage = "E-mail em formato inválido.")]
+    [EmailAddress(ErrorMessage = "E-mail em formato inválido."), MaxLength(254, ErrorMessage = "O e-mail deve ter no máximo 254 caracteres.")]
     public required string Email { get; init; }
 
     [Required(ErrorMessage = "Informe a senha.")]
@@ -19,7 +19,7 @@ public sealed record CriarClienteRequest
     [Required(ErrorMessage = "Informe o campo {0}."), MinLength(2, ErrorMessage = "{0} deve ter ao menos {1} caracteres."), MaxLength(150, ErrorMessage = "{0} deve ter no máximo {1} caracteres.")]
     public required string Nome { get; init; }
 
-    [EmailAddress(ErrorMessage = "E-mail em formato inválido.")]
+    [EmailAddress(ErrorMessage = "E-mail em formato inválido."), MaxLength(254, ErrorMessage = "O e-mail deve ter no máximo 254 caracteres.")]
     public string? Email { get; init; }
 
     [MaxLength(20, ErrorMessage = "{0} deve ter no máximo {1} caracteres.")]

@@ -9,7 +9,7 @@ public sealed record AtualizarClienteRequest
     [Required(ErrorMessage = "Informe o campo {0}."), MinLength(2, ErrorMessage = "{0} deve ter ao menos {1} caracteres."), MaxLength(150, ErrorMessage = "{0} deve ter no máximo {1} caracteres.")]
     public required string Nome { get; init; }
 
-    [EmailAddress(ErrorMessage = "E-mail em formato inválido.")]
+    [EmailAddress(ErrorMessage = "E-mail em formato inválido."), MaxLength(254, ErrorMessage = "O e-mail deve ter no máximo 254 caracteres.")]
     public string? Email { get; init; }
 
     [MaxLength(20, ErrorMessage = "{0} deve ter no máximo {1} caracteres.")]
@@ -64,4 +64,11 @@ public sealed record AlterarStatusEnsaioRequest
     /// <summary>Confirmado, Realizado ou Entregue. O cancelamento tem rota própria.</summary>
     [Required(ErrorMessage = "Informe o campo {0}.")]
     public required StatusEnsaio Status { get; init; }
+}
+
+/// <summary>Identificadores de todas as imagens do portfólio, na ordem desejada.</summary>
+public sealed record ReordenarPortfolioRequest
+{
+    [Required(ErrorMessage = "Informe o campo {0}.")]
+    public required IReadOnlyList<long> Ids { get; init; }
 }

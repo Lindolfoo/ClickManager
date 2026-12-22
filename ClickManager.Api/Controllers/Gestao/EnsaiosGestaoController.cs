@@ -48,6 +48,13 @@ public sealed class EnsaiosGestaoController(
         return Ok(await ensaios.ObterPorIdAsync(FotografoId, id, ct));
     }
 
+    [HttpDelete("{id:long}")]
+    public async Task<IActionResult> Excluir(long id, CancellationToken ct)
+    {
+        await agendamento.ExcluirAsync(FotografoId, id, ct);
+        return NoContent();
+    }
+
     [HttpGet("indicadores")]
     public async Task<ActionResult<IndicadoresResponse>> Indicadores(CancellationToken ct) =>
         Ok(await agendamento.ObterIndicadoresAsync(FotografoId, ct));

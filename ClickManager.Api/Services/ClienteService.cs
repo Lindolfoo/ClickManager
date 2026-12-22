@@ -13,6 +13,7 @@ public interface IClienteService
     Task<IReadOnlyList<ClienteResponse>> ListarAsync(long fotografoId, CancellationToken ct);
     Task<ClienteResponse> CriarAsync(long fotografoId, CriarClienteRequest requisicao, CancellationToken ct);
     Task<ClienteResponse> AtualizarAsync(long fotografoId, long id, AtualizarClienteRequest requisicao, CancellationToken ct);
+    Task ExcluirAsync(long fotografoId, long id, CancellationToken ct);
 }
 
 public sealed class ClienteService(AppDbContext contexto) : IClienteService
@@ -72,6 +73,24 @@ public sealed class ClienteService(AppDbContext contexto) : IClienteService
         await contexto.SaveChangesAsync(ct);
 
         return ParaResposta(cliente, null);
+    }
+
+    /// <summary>
+    /// Só exclui cliente sem ensaios: apagar em cascata levaria junto contratos
+    /// e pagamentos. Quem tem histórico deve ser marcado como inativo.
+    /// </summary>
+    public async Task ExcluirAsync(long fotografoId, long id, CancellationToken ct)
+    {
+        var cliente = await contexto.Clientes
+            .FirstOrDefaultAsync(c => c.Id == id && c.FotografoId == fotografoId, ct)
+            ?? throw RegraNegocioException.NaoEncontrado("Cliente");
+
+        if (await contexto.Ensaios.AnyAsync(e => e.ClienteId == id, ct))
+            throw RegraNegocioException.Conflito(
+                "Este cliente tem ensaios registrados e não pode ser excluído. Exclua os ensaios antes.");
+
+        contexto.Clientes.Remove(cliente);
+        await contexto.SaveChangesAsync(ct);
     }
 
     /// <summary>E-mail único por fotógrafo (restrição uq_clientes_email_por_fotografo).</summary>

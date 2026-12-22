@@ -2,6 +2,7 @@ using Asp.Versioning;
 using ClickManager.Api.Domain;
 using ClickManager.Api.Infra;
 using ClickManager.Api.Services;
+using ClickManager.Contracts.Requests;
 using ClickManager.Contracts.Responses;
 using Microsoft.AspNetCore.Mvc;
 
@@ -35,6 +36,14 @@ public sealed class PortfolioController(IPortfolioService portfolio) : Controlad
         await using var conteudo = arquivo.OpenReadStream();
         var imagem = await portfolio.AdicionarAsync(FotografoId, conteudo, extensao, ct);
         return Created(UrlAbsoluta(imagem.Url), ParaResposta(imagem));
+    }
+
+    [HttpPut("ordem")]
+    public async Task<IActionResult> Reordenar(
+        [FromBody] ReordenarPortfolioRequest requisicao, CancellationToken ct)
+    {
+        await portfolio.ReordenarAsync(FotografoId, requisicao.Ids, ct);
+        return NoContent();
     }
 
     [HttpDelete("{id:long}")]

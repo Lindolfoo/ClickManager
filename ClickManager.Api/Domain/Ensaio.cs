@@ -169,6 +169,18 @@ public sealed class Ensaio
         AtualizadoEm = DateTimeOffset.UtcNow;
     }
 
+    /// <summary>Contrato assinado e dinheiro recebido são histórico: cancela-se, não se apaga.</summary>
+    public void GarantirQuePodeSerExcluido()
+    {
+        if (Contrato?.Status is StatusContrato.Assinado)
+            throw new InvalidOperationException(
+                "Ensaio com contrato assinado não pode ser excluído. Use o cancelamento.");
+
+        if (_pagamentos.Any(p => p.Status is not StatusPagamento.Pendente))
+            throw new InvalidOperationException(
+                "Ensaio com pagamento registrado não pode ser excluído. Use o cancelamento.");
+    }
+
     /// <summary>Novo link público da galeria; o anterior deixa de valer.</summary>
     public void DefinirLinkGaleria(string token, DateTimeOffset expiraEm)
     {

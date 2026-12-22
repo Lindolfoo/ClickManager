@@ -26,4 +26,11 @@ public sealed class ClientesController(IClienteService clientes) : ControladorAu
     public async Task<ActionResult<ClienteResponse>> Atualizar(
         long id, [FromBody] AtualizarClienteRequest requisicao, CancellationToken ct) =>
         Ok(await clientes.AtualizarAsync(FotografoId, id, requisicao, ct));
+
+    [HttpDelete("{id:long}")]
+    public async Task<IActionResult> Excluir(long id, CancellationToken ct)
+    {
+        await clientes.ExcluirAsync(FotografoId, id, ct);
+        return NoContent();
+    }
 }

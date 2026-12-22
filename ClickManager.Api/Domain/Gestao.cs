@@ -57,4 +57,10 @@ public sealed class ImagemPortfolio
         TamanhoBytes = tamanhoBytes is > 0 ? tamanhoBytes : null;
         CriadoEm = DateTimeOffset.UtcNow;
     }
+
+    public void DefinirOrdem(int ordem)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(ordem);
+        Ordem = ordem;
+    }
 }

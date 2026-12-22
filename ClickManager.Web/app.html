@@ -1926,7 +1926,7 @@ body {
           <span style="font-size:.8rem;color:var(--text2)" id="portfolioCount">0 imagens</span>
         </div>
         <p style="font-size:.82rem;color:var(--text2);margin-bottom:16px">
-          Faça upload das suas imagens em alta qualidade e arraste os cards para definir a ordem de exibição.
+          Faça upload das suas imagens em alta qualidade e use as setas para definir a ordem de exibição.
         </p>
         <div style="display:flex;gap:12px;flex-wrap:wrap">
           <div style="flex:1;padding:16px;border:1.5px dashed var(--border);border-radius:var(--radius-sm);cursor:pointer" id="uploadArea">
@@ -2878,13 +2878,13 @@ var API = (["localhost","127.0.0.1",""].indexOf(location.hostname) >= 0)
               var card = document.createElement("div");
               card.style.cssText = "padding:14px 16px;background:var(--surface2);border-radius:var(--radius-sm);border-left:3px solid var(--accent)";
               card.innerHTML =
-                '<div style="font-weight:700;font-size:.95rem;margin-bottom:6px">' + (e.titulo||"Ensaio") + '</div>' +
+                '<div style="font-weight:700;font-size:.95rem;margin-bottom:6px">' + esc(e.titulo||"Ensaio") + '</div>' +
                 '<div style="font-size:.82rem;color:var(--text2);display:flex;flex-wrap:wrap;gap:10px">' +
-                  '<span><i class="bi bi-person"></i> ' + (e.cliente||"–") + '</span>' +
+                  '<span><i class="bi bi-person"></i> ' + esc(e.cliente||"–") + '</span>' +
                   '<span><i class="bi bi-clock"></i> ' + hora + '</span>' +
-                  '<span><i class="bi bi-geo-alt"></i> ' + (e.local||"–") + '</span>' +
+                  '<span><i class="bi bi-geo-alt"></i> ' + esc(e.local||"–") + '</span>' +
                   '<span><i class="bi bi-currency-dollar"></i> ' + fmtBRL(e.valor) + '</span>' +
-                  '<span class="badge ' + (e.statusPgto==="Pago"?"badge-success":"badge-warning") + '">' + (e.statusPgto||"–") + '</span>' +
+                  '<span class="badge ' + (e.statusPgto==="Pago"?"badge-success":"badge-warning") + '">' + esc(e.statusPgto||"–") + '</span>' +
                 '</div>';
               body.appendChild(card);
             });
@@ -2927,11 +2927,11 @@ var API = (["localhost","127.0.0.1",""].indexOf(location.hostname) >= 0)
       el.className = "list-item";
       el.style.cursor = "default";
       el.innerHTML =
-        '<div class="list-item-title">' + (e.titulo||"Ensaio") + '</div>' +
+        '<div class="list-item-title">' + esc(e.titulo||"Ensaio") + '</div>' +
         '<div class="list-item-sub">' +
           '<span><i class="bi bi-calendar3"></i>' + dataPart + ' · ' + horaPart + '</span>' +
-          '<span><i class="bi bi-person"></i>' + (e.cliente||"–") + '</span>' +
-          (e.local ? '<span><i class="bi bi-geo-alt"></i>' + e.local + '</span>' : '') +
+          '<span><i class="bi bi-person"></i>' + esc(e.cliente||"–") + '</span>' +
+          (e.local ? '<span><i class="bi bi-geo-alt"></i>' + esc(e.local) + '</span>' : '') +
         '</div>';
       container.appendChild(el);
     });
@@ -3080,6 +3080,20 @@ function authHdr() {
   var t = localStorage.getItem("cm-token");
   return t ? { "Authorization": "Bearer " + t, "Content-Type": "application/json" }
            : { "Content-Type": "application/json" };
+}
+/** Todo texto vindo da API passa por aqui antes de entrar em innerHTML. */
+function esc(v) {
+  return String(v == null ? "" : v).replace(/[&<>"']/g, function (x) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[x];
+  });
+}
+/** Confirma, exclui e recarrega a lista; a recusa da API aparece ao usuário. */
+function excluirRecurso(caminho, pergunta, sucesso, recarregar) {
+  if (!confirm(pergunta)) return;
+  fetch(API + caminho, { method: "DELETE", headers: authHdr() })
+    .then(function (r) { if (!r.ok) return falhaApi("Não foi possível excluir.")(r); })
+    .then(function () { showToast(sucesso, "success"); recarregar(); })
+    .catch(function (err) { showToast(err.message || "Não foi possível excluir.", "error"); });
 }
 function fmtBRL(v) {
   var n = parseFloat((v||"0").toString().replace(/[^0-9,.]/g,"").replace(",",".")) || 0;
@@ -3264,20 +3278,26 @@ function novaChave() {
       var el = document.createElement("div");
       el.className = "list-item";
       el.innerHTML =
-        '<div class="list-item-title">' + (e.titulo||"") + '</div>' +
+        '<div class="list-item-title">' + esc(e.titulo||"") + '</div>' +
         '<div class="list-item-sub">' +
-          '<span><i class="bi bi-person"></i>' + (e.cliente||"") + '</span>' +
+          '<span><i class="bi bi-person"></i>' + esc(e.cliente||"") + '</span>' +
           '<span><i class="bi bi-calendar3"></i>' + dataPart + ' · ' + horaPart + '</span>' +
-          '<span><i class="bi bi-geo-alt"></i>' + (e.local||"–") + '</span>' +
-          (e.contrato ? '<span><i class="bi bi-file-text"></i>' + e.contrato + '</span>' : '') +
+          '<span><i class="bi bi-geo-alt"></i>' + esc(e.local||"–") + '</span>' +
+          (e.contrato ? '<span><i class="bi bi-file-text"></i>' + esc(e.contrato) + '</span>' : '') +
           '<span><i class="bi bi-currency-dollar"></i>' + fmtBRL(e.valor) + '</span>' +
           '<span class="badge ' + (statusPgto==="Pago"?"badge-success":"badge-warning") + '">' + statusPgto + '</span>' +
-          '<span class="badge">' + (e.status||"Agendado") + '</span>' +
+          '<span class="badge">' + esc(e.status||"Agendado") + '</span>' +
         '</div>' +
-        '<button class="btn btn-ghost btn-sm btn-editar-ensaio" data-id="' + e.id + '" style="margin-top:8px">Editar</button>';
+        '<button class="btn btn-ghost btn-sm btn-editar-ensaio" data-id="' + e.id + '" style="margin-top:8px">Editar</button> ' +
+        '<button class="btn btn-ghost btn-sm btn-excluir-ensaio" data-id="' + e.id + '" style="margin-top:8px;color:var(--danger)" aria-label="Excluir ensaio"><i class="bi bi-trash"></i></button>';
       container.appendChild(el);
     });
   }
+
+  document.addEventListener("click", function (e) {
+    var btn = e.target.closest(".btn-excluir-ensaio");
+    if (btn) excluirRecurso("/ensaios/" + btn.dataset.id, "Excluir este ensaio, com o contrato e as fotos da galeria? Não é possível desfazer.", "Ensaio excluído.", loadEnsaios);
+  });
 
   // ── Editar ensaio ────────────────────────────────────────
   document.addEventListener("click", function (e) {
@@ -3294,9 +3314,9 @@ function novaChave() {
       '<div class="modal">' +
         '<div class="modal-header"><div class="modal-title">Editar ensaio</div>' +
         '<button class="btn-icon" id="btnFecharEditEnsaio"><i class="bi bi-x-lg"></i></button></div>' +
-        '<div class="form-group"><label class="form-label">Título *</label><input class="form-control" id="editEnsaioTitulo" value="' + (en.titulo||"").replace(/"/g,"&quot;") + '" /></div>' +
+        '<div class="form-group"><label class="form-label">Título *</label><input class="form-control" id="editEnsaioTitulo" value="' + esc(en.titulo||"") + '" /></div>' +
         '<div class="form-group"><label class="form-label">Data e hora *</label><input type="datetime-local" class="form-control" id="editEnsaioData" value="' + dataVal + '" /></div>' +
-        '<div class="form-group"><label class="form-label">Local</label><input class="form-control" id="editEnsaioLocal" value="' + (en.local||"").replace(/"/g,"&quot;") + '" /></div>' +
+        '<div class="form-group"><label class="form-label">Local</label><input class="form-control" id="editEnsaioLocal" value="' + esc(en.local||"") + '" /></div>' +
         '<div class="form-group"><label class="form-label">Valor</label><input class="form-control" id="editEnsaioValor" value="' + (en.valor||0) + '" /></div>' +
         '<div class="form-group"><label class="form-label">Status</label>' +
         '<select class="form-select" id="editEnsaioStatus">' +
@@ -3387,6 +3407,11 @@ function novaChave() {
     if (e.detail.page === "clientes") loadClientes();
   });
 
+  document.addEventListener("click", function(e) {
+    var btn = e.target.closest(".btn-excluir-cliente");
+    if (btn) excluirRecurso("/clientes/" + btn.dataset.id, "Excluir este cliente? Não é possível desfazer.", "Cliente excluído.", loadClientes);
+  });
+
   // ── Editar cliente ────────────────────────────────────────
   document.addEventListener("click", function(e) {
     var btn = e.target.closest(".btn-editar-cliente");
@@ -3400,16 +3425,16 @@ function novaChave() {
       '<div class="modal">' +
         '<div class="modal-header"><div class="modal-title">Editar cliente</div>' +
         '<button class="btn-icon" id="btnFecharEditCliente"><i class="bi bi-x-lg"></i></button></div>' +
-        '<div class="form-group"><label class="form-label">Nome *</label><input class="form-control" id="editClienteNome" value="' + (c.nome||"") + '" /></div>' +
-        '<div class="form-group"><label class="form-label">E-mail</label><input class="form-control" id="editClienteEmail" value="' + (c.email||"") + '" /></div>' +
-        '<div class="form-group"><label class="form-label">Telefone</label><input class="form-control" id="editClienteTelefone" value="' + (c.telefone||"") + '" /></div>' +
+        '<div class="form-group"><label class="form-label">Nome *</label><input class="form-control" id="editClienteNome" value="' + esc(c.nome||"") + '" /></div>' +
+        '<div class="form-group"><label class="form-label">E-mail</label><input class="form-control" id="editClienteEmail" value="' + esc(c.email||"") + '" /></div>' +
+        '<div class="form-group"><label class="form-label">Telefone</label><input class="form-control" id="editClienteTelefone" value="' + esc(c.telefone||"") + '" /></div>' +
         '<div class="form-group"><label class="form-label">Tipo de ensaio</label>' +
         '<select class="form-select" id="editClienteTipo">' +
           ['Casamento','Newborn','Infantil','Festa','Corporativo'].map(function(t){
             return '<option value="'+t+'"'+(c.tipoEnsaio===t?' selected':'')+'>'+t+'</option>';
           }).join("") +
         '</select></div>' +
-        '<div class="form-group"><label class="form-label">Observações</label><textarea class="form-control" id="editClienteObs" rows="2">' + (c.observacoes||"") + '</textarea></div>' +
+        '<div class="form-group"><label class="form-label">Observações</label><textarea class="form-control" id="editClienteObs" rows="2">' + esc(c.observacoes||"") + '</textarea></div>' +
         '<div style="display:flex;gap:10px;justify-content:flex-end">' +
           '<button class="btn btn-ghost" id="btnCancelarEditCliente">Cancelar</button>' +
           '<button class="btn btn-primary" id="btnSalvarEditCliente" data-id="' + c.id + '">Salvar</button>' +
@@ -3478,12 +3503,13 @@ function novaChave() {
       var ue = c.ultimoEnsaio ? fmtDate(c.ultimoEnsaio) : "–";
       var tr = document.createElement("tr");
       tr.innerHTML =
-        '<td><strong>' + (c.nome||"") + '</strong></td>' +
-        '<td>' + (c.email||"") + '</td>' +
-        '<td>' + (c.tipoEnsaio||c.tipo||"–") + '</td>' +
-        '<td><span class="badge ' + (c.status==="Ativo"?"badge-success":"badge-warning") + '">' + (c.status||"–") + '</span></td>' +
+        '<td><strong>' + esc(c.nome||"") + '</strong></td>' +
+        '<td>' + esc(c.email||"") + '</td>' +
+        '<td>' + esc(c.tipoEnsaio||c.tipo||"–") + '</td>' +
+        '<td><span class="badge ' + (c.status==="Ativo"?"badge-success":"badge-warning") + '">' + esc(c.status||"–") + '</span></td>' +
         '<td>' + ue + '</td>' +
-        '<td><button class="btn btn-ghost btn-sm btn-editar-cliente" data-id="' + c.id + '">Editar</button></td>';
+        '<td><button class="btn btn-ghost btn-sm btn-editar-cliente" data-id="' + c.id + '">Editar</button> ' +
+        '<button class="btn btn-ghost btn-sm btn-excluir-cliente" data-id="' + c.id + '" style="color:var(--danger)" aria-label="Excluir cliente"><i class="bi bi-trash"></i></button></td>';
       tbody.appendChild(tr);
     });
   }
@@ -3518,10 +3544,10 @@ function novaChave() {
         if (isAssinado) ativos++; else aguardando++;
         var tr = document.createElement("tr");
         tr.innerHTML =
-          '<td><strong>' + (c.numero||c.id) + '</strong></td>' +
-          '<td>' + (c.cliente||"–") + '</td>' +
+          '<td><strong>' + esc(c.numero||c.id) + '</strong></td>' +
+          '<td>' + esc(c.cliente||"–") + '</td>' +
           '<td style="font-family:var(--font-mono)">' + fmtBRL(c.valor) + '</td>' +
-          '<td><span class="badge ' + (isAssinado?"badge-success":"badge-warning") + '">' + (c.status||"–") + '</span></td>' +
+          '<td><span class="badge ' + (isAssinado?"badge-success":"badge-warning") + '">' + esc(c.status||"–") + '</span></td>' +
           '<td><button class="btn btn-ghost btn-sm btn-ver-contrato" data-id="' + c.id + '">Ver</button></td>';
         tbody.appendChild(tr);
       });
@@ -3540,7 +3566,7 @@ function novaChave() {
         // Todo agendamento já nasce com contrato; sobram os ensaios sem um.
         var semContrato = list.filter(function(e){ return !e.contratoNumero && e.status !== "Cancelado"; });
         sel.innerHTML = semContrato.length
-          ? semContrato.map(function(e){ return '<option value="'+e.id+'">'+( e.titulo||"Ensaio #"+e.id )+' — '+(e.cliente||"")+'</option>'; }).join("")
+          ? semContrato.map(function(e){ return '<option value="'+e.id+'">'+ esc(e.titulo||"Ensaio #"+e.id)+' — '+ esc(e.cliente||"")+'</option>'; }).join("")
           : '<option value="">Todos os ensaios já têm contrato</option>';
       });
     document.getElementById("contratoConteudo").value = "";
@@ -3589,14 +3615,14 @@ function novaChave() {
     modal.innerHTML =
       '<div style="background:var(--surface);border-radius:14px;padding:32px;width:100%;max-width:480px;box-shadow:0 20px 60px rgba(0,0,0,.15)">' +
         '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">' +
-          '<h3 style="font-family:var(--font-serif);font-size:1.3rem;margin:0">' + (c.numero||"Contrato") + '</h3>' +
+          '<h3 style="font-family:var(--font-serif);font-size:1.3rem;margin:0">' + esc(c.numero||"Contrato") + '</h3>' +
           '<button id="btnFecharDetalheContrato" style="background:none;border:none;font-size:1.3rem;cursor:pointer;color:var(--text2);line-height:1">&times;</button>' +
         '</div>' +
         '<div style="display:grid;gap:14px">' +
           '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">' +
             '<div style="background:var(--bg2);border-radius:10px;padding:14px">' +
               '<div style="font-size:.7rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--text3);margin-bottom:4px">Cliente</div>' +
-              '<div style="font-weight:600">' + (c.cliente||"—") + '</div>' +
+              '<div style="font-weight:600">' + esc(c.cliente||"—") + '</div>' +
             '</div>' +
             '<div style="background:var(--bg2);border-radius:10px;padding:14px">' +
               '<div style="font-size:.7rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--text3);margin-bottom:4px">Valor</div>' +
@@ -3606,7 +3632,7 @@ function novaChave() {
           '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px">' +
             '<div style="background:var(--bg2);border-radius:10px;padding:14px">' +
               '<div style="font-size:.7rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--text3);margin-bottom:4px">Status</div>' +
-              '<span class="badge ' + badgeCls + '">' + (c.status||"—") + '</span>' +
+              '<span class="badge ' + badgeCls + '">' + esc(c.status||"—") + '</span>' +
             '</div>' +
             '<div style="background:var(--bg2);border-radius:10px;padding:14px">' +
               '<div style="font-size:.7rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--text3);margin-bottom:4px">Criado em</div>' +
@@ -3619,7 +3645,7 @@ function novaChave() {
           '</div>' +
           '<div style="background:var(--bg2);border-radius:10px;padding:14px">' +
             '<div style="font-size:.7rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--text3);margin-bottom:4px">Ensaio vinculado</div>' +
-            '<div style="font-weight:500">' + (c.ensaio||"—") + '</div>' +
+            '<div style="font-weight:500">' + esc(c.ensaio||"—") + '</div>' +
           '</div>' +
         '</div>' +
         (!isAssinado ?
@@ -3676,7 +3702,7 @@ function novaChave() {
         // Só ensaios ativos com saldo a receber.
         var abertos = list.filter(function(e){ return e.status !== "Cancelado" && e.saldoDevedor > 0; });
         sel.innerHTML = '<option value="">Selecione o ensaio</option>' +
-          abertos.map(function(e){ return '<option value="'+e.id+'">'+( e.titulo||"Ensaio #"+e.id )+' — '+(e.cliente||"")+' (falta '+fmtBRL(e.saldoDevedor)+')</option>'; }).join("");
+          abertos.map(function(e){ return '<option value="'+e.id+'">'+ esc(e.titulo||"Ensaio #"+e.id)+' — '+ esc(e.cliente||"")+' (falta '+fmtBRL(e.saldoDevedor)+')</option>'; }).join("");
       });
     var dp = document.getElementById("pagamentoData");
     if (dp) dp.value = new Date().toISOString().slice(0,10);
@@ -3744,11 +3770,11 @@ function novaChave() {
         }
         var tr = document.createElement("tr");
         tr.innerHTML =
-          '<td>' + (p.ensaio||"–") + '</td>' +
-          '<td>' + (p.cliente||"–") + '</td>' +
+          '<td>' + esc(p.ensaio||"–") + '</td>' +
+          '<td>' + esc(p.cliente||"–") + '</td>' +
           '<td style="font-family:var(--font-mono)">' + fmtBRL(p.valor) + '</td>' +
           '<td>' + fmtDate(p.dataPagamento) + '</td>' +
-          '<td><span class="badge ' + ((p.status||"")==="Pago"?"badge-success":"badge-warning") + '">' + (p.status||"–") + '</span>' +
+          '<td><span class="badge ' + ((p.status||"")==="Pago"?"badge-success":"badge-warning") + '">' + esc(p.status||"–") + '</span>' +
           ((p.status||"") === "Pendente"
             ? ' <button class="btn btn-ghost btn-sm btn-confirmar-pagamento" data-id="' + p.id + '">Confirmar</button>'
             : '') + '</td>';
@@ -3783,7 +3809,7 @@ function novaChave() {
         if (sel) {
           var valorAtual = sel.value;
           sel.innerHTML = '<option value="">Selecione o ensaio</option>' +
-            list.map(function(e){ return '<option value="'+e.id+'">'+( e.titulo||"Ensaio #"+e.id )+' — '+(e.cliente||"")+'</option>'; }).join("");
+            list.map(function(e){ return '<option value="'+e.id+'">'+ esc(e.titulo||"Ensaio #"+e.id)+' — '+ esc(e.cliente||"")+'</option>'; }).join("");
           if (valorAtual) sel.value = valorAtual;
         }
         return list;
@@ -4534,15 +4560,41 @@ function novaChave() {
     }
     grid.innerHTML = '<div class="portfolio-grid" id="portfolioGridInner"></div>';
     var inner = document.getElementById("portfolioGridInner");
-    portfolioImagens.forEach(function(img) {
+    portfolioImagens.forEach(function(img, i) {
       var div = document.createElement("div");
       div.className = "portfolio-thumb";
       div.innerHTML =
-        '<img src="' + img.url + '" alt="" style="width:100%;height:100%;object-fit:cover;display:block"/>' +
-        '<button class="btn-icon" data-del-portfolio="' + img.id + '" style="position:absolute;top:6px;right:6px;background:rgba(0,0,0,.5);color:#fff;border:none"><i class="bi bi-trash"></i></button>';
+        '<img src="' + esc(img.url) + '" alt="" style="width:100%;height:100%;object-fit:cover;display:block"/>' +
+        '<button class="btn-icon" data-del-portfolio="' + img.id + '" style="position:absolute;top:6px;right:6px;background:rgba(0,0,0,.5);color:#fff;border:none"><i class="bi bi-trash"></i></button>' +
+        (i > 0 ? botaoMover(img.id, -1, "left", "Mover para antes") : "") +
+        (i < portfolioImagens.length - 1 ? botaoMover(img.id, 1, "right", "Mover para depois") : "");
       inner.appendChild(div);
     });
   }
+
+  function botaoMover(id, passo, lado, rotulo) {
+    return '<button class="btn-icon" data-mover-portfolio="' + id + '" data-passo="' + passo + '" aria-label="' + rotulo + '" title="' + rotulo +
+      '" style="position:absolute;bottom:6px;' + lado + ':6px;background:rgba(0,0,0,.5);color:#fff;border:none"><i class="bi bi-arrow-' + lado + '"></i></button>';
+  }
+
+  var salvandoOrdem = false;
+  document.addEventListener("click", function(e) {
+    var btn = e.target.closest("[data-mover-portfolio]");
+    if (!btn || salvandoOrdem) return;
+    var de = portfolioImagens.findIndex(function(x) { return String(x.id) === btn.dataset.moverPortfolio; });
+    var para = de + Number(btn.dataset.passo);
+    if (de < 0 || para < 0 || para >= portfolioImagens.length) return;
+    portfolioImagens.splice(para, 0, portfolioImagens.splice(de, 1)[0]);
+    renderPortfolioGrid();
+    salvandoOrdem = true;
+    fetch(API + "/portfolio/ordem", {
+      method: "PUT", headers: authHdr(),
+      body: JSON.stringify({ ids: portfolioImagens.map(function(x) { return x.id; }) })
+    })
+      .then(function(r) { if (!r.ok) return falhaApi("Não foi possível salvar a ordem.")(r); })
+      .catch(function(err) { showToast(err.message || "Não foi possível salvar a ordem.", "error"); carregarPortfolio(); })
+      .then(function() { salvandoOrdem = false; });
+  });
 
   function carregarPortfolio() {
     fetch(API + "/portfolio", { headers: authHdr() })

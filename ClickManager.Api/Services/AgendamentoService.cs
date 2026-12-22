@@ -16,9 +16,11 @@ public interface IAgendamentoService
     Task CancelarAsync(long fotografoId, CancelarEnsaioRequest requisicao, CancellationToken ct);
     Task<IndicadoresResponse> ObterIndicadoresAsync(long fotografoId, CancellationToken ct);
     Task AlterarStatusAsync(long fotografoId, long ensaioId, StatusEnsaio destino, CancellationToken ct);
+    Task ExcluirAsync(long fotografoId, long ensaioId, CancellationToken ct);
 }
 
-public sealed class AgendamentoService(AppDbContext contexto, IContratoService contratos)
+public sealed class AgendamentoService(
+    AppDbContext contexto, IContratoService contratos, IArmazenamento armazenamento)
     : IAgendamentoService
 {
     /// <summary>
@@ -99,6 +101,24 @@ public sealed class AgendamentoService(AppDbContext contexto, IContratoService c
 
         ensaio.AvancarPara(destino);
         await contexto.SaveChangesAsync(ct);
+    }
+
+    /// <summary>Exclusão definitiva, para agendamento criado por engano.</summary>
+    public async Task ExcluirAsync(long fotografoId, long ensaioId, CancellationToken ct)
+    {
+        var ensaio = await contexto.Ensaios
+            .Include(e => e.Contrato)
+            .Include(e => e.Pagamentos)
+            .FirstOrDefaultAsync(e => e.Id == ensaioId && e.FotografoId == fotografoId, ct)
+            ?? throw RegraNegocioException.NaoEncontrado("Ensaio");
+
+        ensaio.GarantirQuePodeSerExcluido();
+
+        // Contrato, pagamentos pendentes e imagens saem em cascata.
+        contexto.Ensaios.Remove(ensaio);
+        await contexto.SaveChangesAsync(ct);
+
+        armazenamento.RemoverPasta(Armazenamento.Galerias, ensaioId);
     }
 
     /// <summary>Mesmos números da visão vw_painel_indicadores do banco.</summary>

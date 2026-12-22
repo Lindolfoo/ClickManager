@@ -147,7 +147,8 @@ function renderizar(dados) {
   if (dados.local) {
     var localEl = document.getElementById("metaLocal");
     localEl.style.display = "flex";
-    localEl.innerHTML = '<i class="bi bi-geo-alt"></i> ' + dados.local;
+    localEl.innerHTML = '<i class="bi bi-geo-alt"></i> ';
+    localEl.appendChild(document.createTextNode(dados.local));
   }
 
   imagens = dados.imagens || [];
