@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage x:Class="ClickManager.Mobile.Views.LoginPage"
+             xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:ClickManager.Mobile.ViewModels"
+             x:DataType="vm:LoginViewModel"
+             Shell.NavBarIsVisible="False">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="24,56" Spacing="18" MaximumWidthRequest="420">
+
+            <HorizontalStackLayout Spacing="12">
+                <Image Source="logo.png" HeightRequest="44" WidthRequest="44"
+                       SemanticProperties.Description="Logotipo Click Manager" />
+                <VerticalStackLayout VerticalOptions="Center">
+                    <Label Text="Click Manager" FontSize="16" FontAttributes="Bold" />
+                    <Label Text="Área do fotógrafo" Style="{StaticResource RotuloCartao}" />
+                </VerticalStackLayout>
+            </HorizontalStackLayout>
+
+            <VerticalStackLayout Spacing="6" Margin="0,24,0,8">
+                <Label Text="Bem-vindo de volta, fotógrafo." Style="{StaticResource Eyebrow}" />
+                <Label Text="Entrar" Style="{StaticResource TituloPagina}" />
+            </VerticalStackLayout>
+
+            <Border Style="{StaticResource Cartao}">
+                <VerticalStackLayout Spacing="16">
+
+                    <!-- Rótulo permanente: não desaparece ao digitar, requisito de acessibilidade. -->
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="E-mail" FontSize="13" FontAttributes="Bold" />
+                        <Entry Text="{Binding Email}" Keyboard="Email" Placeholder="seu@email.com"
+                               SemanticProperties.Hint="Informe o e-mail cadastrado na plataforma" />
+                    </VerticalStackLayout>
+
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="Senha" FontSize="13" FontAttributes="Bold" />
+                        <Grid ColumnDefinitions="*,Auto">
+                            <Entry Text="{Binding Senha}"
+                                   IsPassword="{Binding SenhaVisivel, Converter={StaticResource Inverter}}"
+                                   SemanticProperties.Hint="Informe sua senha" />
+                            <Button Grid.Column="1" Text="Mostrar"
+                                    Style="{StaticResource BotaoSecundario}"
+                                    BorderWidth="0" FontSize="13"
+                                    Command="{Binding AlternarVisibilidadeSenhaCommand}"
+                                    SemanticProperties.Description="Mostrar ou ocultar a senha" />
+                        </Grid>
+                    </VerticalStackLayout>
+
+                    <!-- Região dinâmica: o leitor de tela anuncia o erro ao surgir. -->
+                    <Border IsVisible="{Binding TemErro}" Style="{StaticResource Selo}"
+                            HorizontalOptions="Fill" Padding="12,8"
+                            StrokeShape="RoundRectangle 8"
+                            BackgroundColor="{AppThemeBinding Light={StaticResource PerigoFundo}, Dark={StaticResource PerigoFundoEscuro}}">
+                        <Label Text="{Binding MensagemErro}" FontSize="13"
+                               TextColor="{AppThemeBinding Light={StaticResource Perigo}, Dark={StaticResource PerigoEscuro}}" />
+                    </Border>
+
+                    <Button Text="Entrar" Command="{Binding EntrarCommand}"
+                            IsEnabled="{Binding NaoEstaCarregando}" />
+
+                    <ActivityIndicator IsRunning="{Binding Carregando}" IsVisible="{Binding Carregando}" />
+
+                    <Label Text="Esqueci minha senha" Style="{StaticResource Link}"
+                           HorizontalOptions="Center" />
+                </VerticalStackLayout>
+            </Border>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage x:Class="ClickManager.Mobile.Views.ClientesPage"
+             xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:ClickManager.Mobile.ViewModels"
+             xmlns:dto="clr-namespace:ClickManager.Contracts.Responses;assembly=ClickManager.Contracts"
+             x:DataType="vm:ClientesViewModel"
+             Title="Clientes">
+
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="Novo cliente" Command="{Binding NovoCommand}">
+            <ToolbarItem.IconImageSource>
+                <FontImageSource FontFamily="BootstrapIcons" Glyph="&#xF4DD;"
+                                 Color="{AppThemeBinding Light={StaticResource DestaqueTexto}, Dark={StaticResource DestaqueTextoEscuro}}" />
+            </ToolbarItem.IconImageSource>
+        </ToolbarItem>
+    </ContentPage.ToolbarItems>
+
+    <RefreshView Command="{Binding CarregarCommand}" IsRefreshing="{Binding Carregando}">
+        <CollectionView ItemsSource="{Binding Clientes}" SelectionMode="None">
+
+            <CollectionView.Header>
+                <VerticalStackLayout Padding="16,16,16,6" Spacing="10">
+                    <VerticalStackLayout Spacing="2">
+                        <Label Text="Relacionamento" Style="{StaticResource Eyebrow}" />
+                        <Label Text="Clientes" Style="{StaticResource TituloPagina}" />
+                    </VerticalStackLayout>
+
+                    <!-- Busca por nome: filtra a base já carregada, sem nova consulta. -->
+                    <SearchBar Text="{Binding Busca}" Placeholder="Buscar cliente pelo nome"
+                               SemanticProperties.Description="Buscar cliente pelo nome" />
+                </VerticalStackLayout>
+            </CollectionView.Header>
+
+            <CollectionView.EmptyView>
+                <VerticalStackLayout Padding="32,48" Spacing="8">
+                    <Label Text="Nenhum cliente encontrado" FontSize="16" FontAttributes="Bold"
+                           HorizontalOptions="Center" />
+                    <Label Text="Revise a busca ou toque em Novo cliente para cadastrar."
+                           Style="{StaticResource Secundario}" HorizontalTextAlignment="Center" />
+                </VerticalStackLayout>
+            </CollectionView.EmptyView>
+
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="dto:ClienteResponse">
+                    <Border Style="{StaticResource ItemLista}" Margin="16,5">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer
+                                Command="{Binding Source={RelativeSource AncestorType={x:Type vm:ClientesViewModel}},
+                                                  Path=AbrirFichaCommand}"
+                                CommandParameter="{Binding .}" />
+                        </Border.GestureRecognizers>
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" RowSpacing="4"
+                              RowDefinitions="Auto,Auto,Auto">
+                            <Label Text="{Binding Nome}" Style="{StaticResource TituloItem}" />
+                            <Label Grid.Row="1" Text="{Binding TipoEnsaio}" Style="{StaticResource Secundario}" />
+                            <Label Grid.Row="2" Style="{StaticResource Secundario}">
+                                <Label.FormattedText>
+                                    <FormattedString>
+                                        <Span Text="{Binding Telefone}" />
+                                        <Span Text="  ·  " />
+                                        <Span Text="{Binding Email}" />
+                                    </FormattedString>
+                                </Label.FormattedText>
+                            </Label>
+                            <Border Grid.Column="1" Style="{StaticResource Selo}" HorizontalOptions="End"
+                                    BackgroundColor="{Binding Status, Converter={StaticResource SeloCor}, ConverterParameter=fundo}">
+                                <Label Text="{Binding Status}" Style="{StaticResource TextoSelo}"
+                                       TextColor="{Binding Status, Converter={StaticResource SeloCor}, ConverterParameter=texto}" />
+                            </Border>
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </RefreshView>
+</ContentPage>

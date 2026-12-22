@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage x:Class="ClickManager.Mobile.Views.ClienteFormPage"
+             xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:ClickManager.Mobile.ViewModels"
+             x:DataType="vm:ClienteFormViewModel"
+             Title="{Binding Titulo}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="14">
+
+            <VerticalStackLayout Spacing="2">
+                <Label Text="Relacionamento" Style="{StaticResource Eyebrow}" />
+                <Label Text="{Binding Titulo}" Style="{StaticResource TituloPagina}" />
+            </VerticalStackLayout>
+
+            <Border Style="{StaticResource Cartao}">
+                <VerticalStackLayout Spacing="14">
+
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="Nome" Style="{StaticResource RotuloCampo}" />
+                        <Border Style="{StaticResource Campo}">
+                            <Entry Text="{Binding Nome}" Placeholder="Nome completo" MaxLength="150"
+                                   Keyboard="Text" />
+                        </Border>
+                    </VerticalStackLayout>
+
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="Telefone" Style="{StaticResource RotuloCampo}" />
+                        <Border Style="{StaticResource Campo}">
+                            <Entry Text="{Binding Telefone}" Placeholder="(15) 99999-0000" Keyboard="Telephone"
+                                   FontFamily="DMMono" MaxLength="20" />
+                        </Border>
+                    </VerticalStackLayout>
+
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="E-mail" Style="{StaticResource RotuloCampo}" />
+                        <Border Style="{StaticResource Campo}">
+                            <Entry Text="{Binding Email}" Placeholder="cliente@email.com" Keyboard="Email" />
+                        </Border>
+                    </VerticalStackLayout>
+
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="Tipo de ensaio" Style="{StaticResource RotuloCampo}" />
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                            <Border Style="{StaticResource Campo}">
+                                <Entry Text="{Binding TipoEnsaio}" Placeholder="Ex.: Gestante" MaxLength="40" />
+                            </Border>
+                            <Button Grid.Column="1" Text="Sugestões" Style="{StaticResource BotaoSecundario}"
+                                    Command="{Binding EscolherTipoCommand}" />
+                        </Grid>
+                    </VerticalStackLayout>
+
+                    <!-- A situação só existe para cliente já cadastrado. -->
+                    <VerticalStackLayout Spacing="6" IsVisible="{Binding Editando}">
+                        <Label Text="Situação" Style="{StaticResource RotuloCampo}" />
+                        <Border Style="{StaticResource Campo}">
+                            <Picker ItemsSource="{Binding OpcoesStatus}" SelectedIndex="{Binding IndiceStatus}" />
+                        </Border>
+                    </VerticalStackLayout>
+
+                    <Border IsVisible="{Binding TemErro}" Style="{StaticResource FaixaErro}">
+                        <Label Text="{Binding MensagemErro}" Style="{StaticResource TextoErro}" />
+                    </Border>
+
+                    <Button Text="Salvar cliente" Command="{Binding SalvarCommand}"
+                            IsEnabled="{Binding NaoEstaCarregando}" />
+                    <ActivityIndicator IsRunning="{Binding Carregando}" IsVisible="{Binding Carregando}" />
+                </VerticalStackLayout>
+            </Border>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

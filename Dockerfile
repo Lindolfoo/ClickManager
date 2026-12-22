@@ -1,45 +1,36 @@
-# ── Build ────────────────────────────────────────────────────
-FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
+# Estágio 1 — compilação
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 
-# Copia só os .csproj primeiro: o restore fica em cache enquanto as
-# dependências não mudarem, mesmo que o código-fonte mude.
-COPY ClickManagerApi/ClickManagerApi.csproj             ClickManagerApi/
-COPY ClickManagerApi.Tests/ClickManagerApi.Tests.csproj ClickManagerApi.Tests/
-RUN dotnet restore ClickManagerApi/ClickManagerApi.csproj
+# A restauração ocorre antes da cópia do código para aproveitar o cache
+# de camadas: alterações no código não invalidam as dependências.
+COPY ["ClickManager.Api/ClickManager.Api.csproj", "ClickManager.Api/"]
+COPY ["ClickManager.Contracts/ClickManager.Contracts.csproj", "ClickManager.Contracts/"]
+COPY ["Directory.Build.props", ".editorconfig", "./"]
+RUN dotnet restore "ClickManager.Api/ClickManager.Api.csproj"
 
 COPY . .
-RUN dotnet publish ClickManagerApi/ClickManagerApi.csproj \
-    -c Release -o /app/publish --no-restore /p:UseAppHost=false
+RUN dotnet publish "ClickManager.Api/ClickManager.Api.csproj" \
+    -c Release -o /app/publish /p:UseAppHost=false
 
-# ── Runtime ──────────────────────────────────────────────────
-FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS runtime
+# Estágio 2 — execução
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS final
 WORKDIR /app
 
-# curl é só pro HEALTHCHECK (checar /health de verdade, não só que o runtime existe)
+# Usuário sem privilégio administrativo: um comprometimento do processo
+# não concede controle sobre o contêiner.
 RUN apt-get update && apt-get install -y --no-install-recommends curl \
-    && rm -rf /var/lib/apt/lists/*
-
-# Usuário não-root: se a aplicação for comprometida, o atacante não
-# tem privilégios de root dentro do container.
-RUN adduser --disabled-password --gecos "" --uid 1001 appuser
+    && rm -rf /var/lib/apt/lists/* \
+    && adduser --disabled-password --gecos "" --uid 1001 appuser \
+    && mkdir -p /app/armazenamento && chown appuser /app/armazenamento
+# Em produção a pasta de armazenamento é um volume, e não o disco do contêiner.
+USER appuser
 
 COPY --from=build /app/publish .
 
-# Diretório de uploads precisa existir e pertencer ao appuser
-RUN mkdir -p /app/wwwroot/uploads && chown -R appuser:appuser /app
-
-USER appuser
-
-ENV ASPNETCORE_URLS=http://+:8080 \
-    ASPNETCORE_ENVIRONMENT=Production \
-    DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=false
+# Recurso consultado pelo balanceador para decidir se a réplica recebe tráfego.
+HEALTHCHECK --interval=15s --timeout=3s --retries=3 \
+    CMD curl -f http://localhost:8080/health || exit 1
 
 EXPOSE 8080
-
-# Bate no /health de verdade: se o banco cair, a app fica "unhealthy" (antes,
-# "dotnet --info" só provava que o runtime existe, mesmo com a API travada).
-HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
-  CMD curl -f http://localhost:8080/health || exit 1
-
-ENTRYPOINT ["dotnet", "ClickManagerApi.dll"]
+ENTRYPOINT ["dotnet", "ClickManager.Api.dll"]

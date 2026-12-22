@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage x:Class="ClickManager.Mobile.Views.FinanceiroPage"
+             xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:ClickManager.Mobile.ViewModels"
+             xmlns:dto="clr-namespace:ClickManager.Contracts.Responses;assembly=ClickManager.Contracts"
+             x:DataType="vm:FinanceiroViewModel"
+             Title="Financeiro">
+
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="Registrar" Command="{Binding RegistrarCommand}">
+            <ToolbarItem.IconImageSource>
+                <FontImageSource FontFamily="BootstrapIcons" Glyph="&#xF64D;"
+                                 Color="{AppThemeBinding Light={StaticResource DestaqueTexto}, Dark={StaticResource DestaqueTextoEscuro}}" />
+            </ToolbarItem.IconImageSource>
+        </ToolbarItem>
+    </ContentPage.ToolbarItems>
+
+    <RefreshView Command="{Binding CarregarCommand}" IsRefreshing="{Binding Carregando}">
+        <CollectionView ItemsSource="{Binding Historico}" SelectionMode="None">
+
+            <CollectionView.Header>
+                <VerticalStackLayout Padding="16,16,16,6" Spacing="14">
+                    <VerticalStackLayout Spacing="2">
+                        <Label Text="Financeiro" Style="{StaticResource Eyebrow}" />
+                        <Label Text="Pagamentos" Style="{StaticResource TituloPagina}" />
+                    </VerticalStackLayout>
+
+                    <!-- Os quatro totais da tela de pagamentos do painel web. -->
+                    <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto"
+                          ColumnSpacing="10" RowSpacing="10">
+                        <Border Style="{StaticResource CartaoIndicador}">
+                            <VerticalStackLayout Spacing="4">
+                                <Label Text="Total recebido" Style="{StaticResource RotuloCartao}" />
+                                <Label Text="{Binding TotalRecebido, StringFormat='R$ {0:N2}'}"
+                                       Style="{StaticResource ValorIndicador}" FontSize="17" />
+                            </VerticalStackLayout>
+                        </Border>
+                        <Border Grid.Column="1" Style="{StaticResource CartaoIndicador}">
+                            <VerticalStackLayout Spacing="4">
+                                <Label Text="Pendente" Style="{StaticResource RotuloCartao}" />
+                                <Label Text="{Binding TotalPendente, StringFormat='R$ {0:N2}'}"
+                                       Style="{StaticResource ValorIndicador}" FontSize="17"
+                                       TextColor="{AppThemeBinding Light={StaticResource Aviso}, Dark={StaticResource AvisoEscuro}}" />
+                            </VerticalStackLayout>
+                        </Border>
+                        <Border Grid.Row="1" Style="{StaticResource CartaoIndicador}">
+                            <VerticalStackLayout Spacing="4">
+                                <Label Text="Este mês" Style="{StaticResource RotuloCartao}" />
+                                <Label Text="{Binding RecebidoNoMes, StringFormat='R$ {0:N2}'}"
+                                       Style="{StaticResource ValorIndicador}" FontSize="17" />
+                            </VerticalStackLayout>
+                        </Border>
+                        <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource CartaoIndicador}">
+                            <VerticalStackLayout Spacing="4">
+                                <Label Text="Média mensal" Style="{StaticResource RotuloCartao}" />
+                                <Label Text="{Binding MediaMensal, StringFormat='R$ {0:N2}'}"
+                                       Style="{StaticResource ValorIndicador}" FontSize="17" />
+                            </VerticalStackLayout>
+                        </Border>
+                    </Grid>
+
+                    <Border IsVisible="{Binding PendentesDeEnvio}" Padding="14,10"
+                            StrokeShape="RoundRectangle 8" StrokeThickness="0"
+                            BackgroundColor="{AppThemeBinding Light={StaticResource DestaqueClaro}, Dark={StaticResource DestaqueClaroEscuro}}">
+                        <Label FontSize="13"
+                               TextColor="{AppThemeBinding Light={StaticResource DestaqueTexto}, Dark={StaticResource DestaqueTextoEscuro}}">
+                            <Label.Text>
+                                <MultiBinding StringFormat="{}{0} lançamento(s) registrado(s) sem conexão, aguardando envio.">
+                                    <Binding Path="PendentesDeEnvio" />
+                                </MultiBinding>
+                            </Label.Text>
+                        </Label>
+                    </Border>
+
+                    <Border IsVisible="{Binding TemErro}" Style="{StaticResource FaixaAviso}">
+                        <Label Text="{Binding MensagemErro}" Style="{StaticResource TextoAviso}" />
+                    </Border>
+
+                    <Button Text="Registrar pagamento" Command="{Binding RegistrarCommand}" />
+
+                    <Label Text="Histórico" Style="{StaticResource Eyebrow}" Margin="0,6,0,0" />
+                </VerticalStackLayout>
+            </CollectionView.Header>
+
+            <CollectionView.EmptyView>
+                <VerticalStackLayout Padding="32,24" Spacing="6">
+                    <Label Text="Nenhum pagamento" FontSize="15" FontAttributes="Bold" HorizontalOptions="Center" />
+                    <Label Text="Os recebimentos registrados aqui ou no painel web aparecem nesta lista."
+                           Style="{StaticResource Secundario}" HorizontalTextAlignment="Center" />
+                </VerticalStackLayout>
+            </CollectionView.EmptyView>
+
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="dto:PagamentoResponse">
+                    <Border Style="{StaticResource ItemLista}" Margin="16,5">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer
+                                Command="{Binding Source={RelativeSource AncestorType={x:Type vm:FinanceiroViewModel}},
+                                                  Path=AbrirEnsaioCommand}"
+                                CommandParameter="{Binding .}" />
+                        </Border.GestureRecognizers>
+                        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto"
+                              ColumnSpacing="12" RowSpacing="4">
+                            <Label Text="{Binding EnsaioTitulo}" Style="{StaticResource TituloItem}" />
+                            <Label Grid.Row="1" Style="{StaticResource Secundario}">
+                                <Label.FormattedText>
+                                    <FormattedString>
+                                        <Span Text="{Binding ClienteNome}" />
+                                        <Span Text="  ·  " />
+                                        <Span Text="{Binding Metodo, Converter={StaticResource Rotulo}}" />
+                                    </FormattedString>
+                                </Label.FormattedText>
+                            </Label>
+                            <Label Grid.Row="2" Style="{StaticResource DataMono}"
+                                   Text="{Binding DataPagamento, StringFormat='{0:dd/MM/yyyy}', TargetNullValue='Sem data'}" />
+
+                            <Label Grid.Column="1" Text="{Binding Valor, StringFormat='R$ {0:N2}'}"
+                                   FontFamily="DMMonoMedium" FontSize="14" HorizontalTextAlignment="End" />
+                            <Border Grid.Column="1" Grid.Row="2" Style="{StaticResource Selo}" HorizontalOptions="End"
+                                    BackgroundColor="{Binding Status, Converter={StaticResource SeloCor}, ConverterParameter=fundo}">
+                                <Label Text="{Binding Status}" Style="{StaticResource TextoSelo}"
+                                       TextColor="{Binding Status, Converter={StaticResource SeloCor}, ConverterParameter=texto}" />
+                            </Border>
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </RefreshView>
+</ContentPage>

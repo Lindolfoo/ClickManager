@@ -1,21 +1,17 @@
-MIT License
+Click Manager
+Copyright (c) 2026 Eduardo Matheus do Amaral Alves, Henrique Rodrigues Lindolfo,
+Matheus Fernandes Pereira, Matheus Sousa Ribeiro, Nicollas Abreu Svidevska de
+Camargo e Vitor Roma Cunha Santos.
 
-Copyright (c) 2026 Lindolfoo
+Todos os direitos reservados.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+Este código está disponível publicamente apenas para consulta. Nenhuma permissão
+é concedida para usar, copiar, modificar, distribuir, sublicenciar ou vender o
+software, no todo ou em parte, sem autorização prévia e por escrito dos autores,
+ressalvados os direitos previstos em lei e nos termos de uso do GitHub.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+O SOFTWARE É FORNECIDO "NO ESTADO EM QUE SE ENCONTRA", SEM GARANTIA DE QUALQUER
+TIPO, EXPRESSA OU IMPLÍCITA.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+Versões anteriores deste repositório publicadas sob a licença MIT permanecem
+regidas por ela. Componentes de terceiros seguem as próprias licenças.

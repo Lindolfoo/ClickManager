@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ResourceDictionary xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+
+    <!--
+      Tokens do painel web (clickmanager-v2/app.html), para que o fotógrafo
+      reconheça o produto ao alternar entre o navegador e o celular. Cada cor
+      tem a variante do tema escuro com o sufixo Escuro, como no painel.
+    -->
+    <Color x:Key="Fundo">#F4F3FF</Color>
+    <Color x:Key="FundoEscuro">#0E0C1A</Color>
+    <Color x:Key="Superficie">#FFFFFF</Color>
+    <Color x:Key="SuperficieEscuro">#1A1630</Color>
+    <Color x:Key="Superficie2">#F0EFFE</Color>
+    <Color x:Key="Superficie2Escuro">#221D3A</Color>
+    <Color x:Key="Borda">#DDDAF5</Color>
+    <Color x:Key="BordaEscuro">#2E2850</Color>
+    <Color x:Key="Texto">#1A1730</Color>
+    <Color x:Key="TextoEscuro">#E8E4FF</Color>
+    <Color x:Key="Texto2">#6B6490</Color>
+    <Color x:Key="Texto2Escuro">#9D94C0</Color>
+
+    <Color x:Key="Destaque">#6D28D9</Color>
+    <Color x:Key="DestaqueEscuro">#A78BFA</Color>
+    <Color x:Key="DestaqueClaro">#EDE9FE</Color>
+    <Color x:Key="DestaqueClaroEscuro">#2D2455</Color>
+    <Color x:Key="DestaqueTexto">#7C3AED</Color>
+    <Color x:Key="DestaqueTextoEscuro">#C4B5FD</Color>
+
+    <!--
+      Selos de situação. Os fundos são os do painel; no tema claro o texto usa
+      o mesmo tom um grau mais escuro, porque as cores originais ficavam abaixo
+      da relação de contraste de 4,5 para 1 exigida na seção 4.4.
+    -->
+    <Color x:Key="SucessoFundo">#D1FAE5</Color>
+    <Color x:Key="SucessoFundoEscuro">#064E3B</Color>
+    <Color x:Key="Sucesso">#047857</Color>
+    <Color x:Key="SucessoEscuro">#34D399</Color>
+    <Color x:Key="AvisoFundo">#FEF3C7</Color>
+    <Color x:Key="AvisoFundoEscuro">#451A03</Color>
+    <Color x:Key="Aviso">#B45309</Color>
+    <Color x:Key="AvisoEscuro">#FBBF24</Color>
+    <Color x:Key="PerigoFundo">#FEE2E2</Color>
+    <Color x:Key="PerigoFundoEscuro">#450A0A</Color>
+    <Color x:Key="Perigo">#B91C1C</Color>
+    <Color x:Key="PerigoEscuro">#F87171</Color>
+    <Color x:Key="NeutroFundo">#EDE9FE</Color>
+    <Color x:Key="NeutroFundoEscuro">#2D2455</Color>
+    <Color x:Key="Neutro">#6D28D9</Color>
+    <Color x:Key="NeutroEscuro">#C4B5FD</Color>
+</ResourceDictionary>

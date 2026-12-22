@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage x:Class="ClickManager.Mobile.Views.GaleriaPage"
+             xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:ClickManager.Mobile.ViewModels"
+             xmlns:dto="clr-namespace:ClickManager.Contracts.Responses;assembly=ClickManager.Contracts"
+             x:DataType="vm:GaleriaViewModel"
+             Title="Galeria do Ensaio">
+
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="Compartilhar" Command="{Binding CompartilharCommand}">
+            <ToolbarItem.IconImageSource>
+                <FontImageSource FontFamily="BootstrapIcons" Glyph="&#xF52E;"
+                                 Color="{AppThemeBinding Light={StaticResource DestaqueTexto}, Dark={StaticResource DestaqueTextoEscuro}}" />
+            </ToolbarItem.IconImageSource>
+        </ToolbarItem>
+    </ContentPage.ToolbarItems>
+
+    <CollectionView ItemsSource="{Binding Imagens}" SelectionMode="None">
+        <CollectionView.ItemsLayout>
+            <GridItemsLayout Orientation="Vertical" Span="3"
+                             HorizontalItemSpacing="6" VerticalItemSpacing="6" />
+        </CollectionView.ItemsLayout>
+
+        <CollectionView.Header>
+            <VerticalStackLayout Padding="16,16,16,10" Spacing="14">
+                <VerticalStackLayout Spacing="2">
+                    <Label Text="Entrega" Style="{StaticResource Eyebrow}" />
+                    <Label Text="Galeria do Ensaio" Style="{StaticResource TituloPagina}" />
+                </VerticalStackLayout>
+
+                <Border Style="{StaticResource Cartao}">
+                    <VerticalStackLayout Spacing="14">
+                        <VerticalStackLayout Spacing="6">
+                            <Label Text="Ensaio" Style="{StaticResource RotuloCampo}" />
+                            <Border Style="{StaticResource Campo}">
+                                <Picker ItemsSource="{Binding NomesEnsaios}" SelectedIndex="{Binding IndiceEnsaio}"
+                                        Title="Selecione um ensaio" />
+                            </Border>
+                        </VerticalStackLayout>
+
+                        <Border IsVisible="{Binding ModoOffline}" Style="{StaticResource FaixaAviso}">
+                            <Label Text="Sem conexão. A galeria é consultada e enviada pela internet."
+                                   Style="{StaticResource TextoAviso}" />
+                        </Border>
+
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                            <Button Text="Enviar imagens" Command="{Binding SelecionarEEnviarCommand}"
+                                    IsEnabled="{Binding NaoEstaCarregando}" />
+                            <Button Grid.Column="1" Text="Compartilhar" Style="{StaticResource BotaoSecundario}"
+                                    Command="{Binding CompartilharCommand}" IsEnabled="{Binding TemEnsaio}" />
+                        </Grid>
+
+                        <ActivityIndicator IsRunning="{Binding Carregando}" IsVisible="{Binding Carregando}" />
+
+                        <Label IsVisible="{Binding Carregando}" HorizontalOptions="Center"
+                               Style="{StaticResource Secundario}">
+                            <Label.Text>
+                                <MultiBinding StringFormat="{}Enviando {0} de {1}">
+                                    <Binding Path="Enviadas" />
+                                    <Binding Path="Total" />
+                                </MultiBinding>
+                            </Label.Text>
+                        </Label>
+
+                        <Label Text="{Binding MensagemSucesso}" Style="{StaticResource TextoSucesso}" />
+                        <Label Text="{Binding MensagemErro}" Style="{StaticResource TextoErro}" />
+                    </VerticalStackLayout>
+                </Border>
+
+            </VerticalStackLayout>
+        </CollectionView.Header>
+
+        <CollectionView.EmptyView>
+            <VerticalStackLayout Padding="32,24" Spacing="6">
+                <Label Text="Nenhuma imagem ainda" FontSize="15" FontAttributes="Bold" HorizontalOptions="Center" />
+                <Label Text="Selecione um ensaio acima e envie as fotos para montar a galeria de entrega ao cliente."
+                       Style="{StaticResource Secundario}" HorizontalTextAlignment="Center" />
+            </VerticalStackLayout>
+        </CollectionView.EmptyView>
+
+        <CollectionView.ItemTemplate>
+            <DataTemplate x:DataType="dto:ImagemGaleriaResponse">
+                <Grid HeightRequest="112" Margin="2">
+                    <Border StrokeThickness="0" StrokeShape="RoundRectangle 8"
+                            BackgroundColor="{AppThemeBinding Light={StaticResource DestaqueClaro}, Dark={StaticResource DestaqueClaroEscuro}}">
+                        <!-- O texto alternativo da entidade chega ao leitor de tela (seção 4.4). -->
+                        <Image Source="{Binding UrlExibicao}" Aspect="AspectFill"
+                               SemanticProperties.Description="{Binding TextoAlt}" />
+                    </Border>
+                    <!-- Remoção por botão visível: o menu de toque longo não existe em todas as plataformas. -->
+                    <Border WidthRequest="30" HeightRequest="30" Margin="4"
+                            HorizontalOptions="End" VerticalOptions="Start"
+                            StrokeThickness="0" StrokeShape="RoundRectangle 15"
+                            BackgroundColor="#B3000000"
+                            SemanticProperties.Description="Remover imagem">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer
+                                Command="{Binding Source={RelativeSource AncestorType={x:Type vm:GaleriaViewModel}},
+                                                  Path=RemoverCommand}"
+                                CommandParameter="{Binding .}" />
+                        </Border.GestureRecognizers>
+                        <Label Text="&#xF78B;" FontFamily="BootstrapIcons" FontSize="14" TextColor="White"
+                               HorizontalOptions="Center" VerticalOptions="Center" />
+                    </Border>
+                </Grid>
+            </DataTemplate>
+        </CollectionView.ItemTemplate>
+    </CollectionView>
+</ContentPage>

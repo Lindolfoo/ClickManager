@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Shell x:Class="ClickManager.Mobile.AppShell"
+       xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+       xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+       xmlns:views="clr-namespace:ClickManager.Mobile.Views"
+       Shell.FlyoutBehavior="Disabled"
+       Title="Click Manager">
+
+    <!--
+      Área autenticada em cinco abas. As quatro primeiras correspondem às
+      seções mais usadas do menu lateral do painel web; a quinta reúne as
+      demais (contratos, galeria, disponibilidade, portfólio e configurações).
+    -->
+    <TabBar x:Name="AbasPrincipais">
+        <ShellContent Title="Início" Route="inicio"
+                      ContentTemplate="{DataTemplate views:InicioPage}">
+            <ShellContent.Icon>
+                <FontImageSource FontFamily="BootstrapIcons" Glyph="&#xF423;" />
+            </ShellContent.Icon>
+        </ShellContent>
+        <ShellContent Title="Agenda" Route="agenda"
+                      ContentTemplate="{DataTemplate views:AgendaPage}">
+            <ShellContent.Icon>
+                <FontImageSource FontFamily="BootstrapIcons" Glyph="&#xF214;" />
+            </ShellContent.Icon>
+        </ShellContent>
+        <ShellContent Title="Clientes" Route="clientes"
+                      ContentTemplate="{DataTemplate views:ClientesPage}">
+            <ShellContent.Icon>
+                <FontImageSource FontFamily="BootstrapIcons" Glyph="&#xF4D0;" />
+            </ShellContent.Icon>
+        </ShellContent>
+        <ShellContent Title="Financeiro" Route="financeiro"
+                      ContentTemplate="{DataTemplate views:FinanceiroPage}">
+            <ShellContent.Icon>
+                <FontImageSource FontFamily="BootstrapIcons" Glyph="&#xF615;" />
+            </ShellContent.Icon>
+        </ShellContent>
+        <ShellContent Title="Mais" Route="mais"
+                      ContentTemplate="{DataTemplate views:MaisPage}">
+            <ShellContent.Icon>
+                <FontImageSource FontFamily="BootstrapIcons" Glyph="&#xF5D4;" />
+            </ShellContent.Icon>
+        </ShellContent>
+    </TabBar>
+
+    <!-- Área pública: apenas a tela de acesso, fora das abas. -->
+    <ShellContent Route="login"
+                  Shell.NavBarIsVisible="False"
+                  Shell.TabBarIsVisible="False"
+                  ContentTemplate="{DataTemplate views:LoginPage}" />
+</Shell>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Application x:Class="ClickManager.Mobile.App"
+             xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:ClickManager.Mobile">
+    <Application.Resources>
+        <ResourceDictionary>
+            <!-- A ordem importa: os estilos usam as cores declaradas antes. -->
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Resources/Styles/Cores.xaml" />
+                <ResourceDictionary Source="Resources/Styles/Estilos.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+
+            <local:InverterBoolConverter x:Key="Inverter" />
+            <local:SeloCorConverter x:Key="SeloCor" />
+            <local:RotuloConverter x:Key="Rotulo" />
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

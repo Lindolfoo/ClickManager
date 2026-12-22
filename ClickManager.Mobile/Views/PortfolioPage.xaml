@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage x:Class="ClickManager.Mobile.Views.PortfolioPage"
+             xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:ClickManager.Mobile.ViewModels"
+             xmlns:dto="clr-namespace:ClickManager.Contracts.Responses;assembly=ClickManager.Contracts"
+             x:DataType="vm:PortfolioViewModel"
+             Title="Portfólio">
+
+    <RefreshView Command="{Binding CarregarCommand}" IsRefreshing="{Binding Carregando}">
+        <CollectionView ItemsSource="{Binding Imagens}" SelectionMode="None">
+            <CollectionView.ItemsLayout>
+                <GridItemsLayout Orientation="Vertical" Span="2"
+                                 HorizontalItemSpacing="8" VerticalItemSpacing="8" />
+            </CollectionView.ItemsLayout>
+
+            <CollectionView.Header>
+                <VerticalStackLayout Padding="16,16,16,10" Spacing="14">
+                    <VerticalStackLayout Spacing="2">
+                        <Label Text="Público" Style="{StaticResource Eyebrow}" />
+                        <Label Text="Portfólio" Style="{StaticResource TituloPagina}" />
+                    </VerticalStackLayout>
+
+                    <Border Style="{StaticResource Cartao}">
+                        <VerticalStackLayout Spacing="12">
+                            <Label Text="As imagens publicadas aqui formam a vitrine pública que o cliente vê antes de contratar."
+                                   Style="{StaticResource Secundario}" />
+                            <Button Text="Enviar imagens" Command="{Binding EnviarCommand}"
+                                    IsEnabled="{Binding NaoEstaCarregando}" />
+                            <Label Text="{Binding MensagemSucesso}" Style="{StaticResource TextoSucesso}" />
+                            <Label Text="{Binding MensagemErro}" Style="{StaticResource TextoErro}" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <Border IsVisible="{Binding ModoOffline}" Style="{StaticResource FaixaAviso}">
+                        <Label Text="Sem conexão. O portfólio é consultado no servidor."
+                               Style="{StaticResource TextoAviso}" />
+                    </Border>
+                </VerticalStackLayout>
+            </CollectionView.Header>
+
+            <CollectionView.EmptyView>
+                <VerticalStackLayout Padding="32,24" Spacing="6">
+                    <Label Text="Nenhuma imagem no portfólio" FontSize="15" FontAttributes="Bold"
+                           HorizontalOptions="Center" />
+                    <Label Text="Envie suas fotos para montar a vitrine pública do seu trabalho."
+                           Style="{StaticResource Secundario}" HorizontalTextAlignment="Center" />
+                </VerticalStackLayout>
+            </CollectionView.EmptyView>
+
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="dto:PortfolioImagemResponse">
+                    <Grid HeightRequest="160" Margin="4,0">
+                        <Border StrokeThickness="0" StrokeShape="RoundRectangle 14"
+                                BackgroundColor="{AppThemeBinding Light={StaticResource DestaqueClaro}, Dark={StaticResource DestaqueClaroEscuro}}">
+                            <Image Source="{Binding UrlExibicao}" Aspect="AspectFill" />
+                        </Border>
+                        <Border WidthRequest="32" HeightRequest="32" Margin="6"
+                                HorizontalOptions="End" VerticalOptions="Start"
+                                StrokeThickness="0" StrokeShape="RoundRectangle 16"
+                                BackgroundColor="#B3000000"
+                                SemanticProperties.Description="Remover do portfólio">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer
+                                    Command="{Binding Source={RelativeSource AncestorType={x:Type vm:PortfolioViewModel}},
+                                                      Path=RemoverCommand}"
+                                    CommandParameter="{Binding .}" />
+                            </Border.GestureRecognizers>
+                            <Label Text="&#xF78B;" FontFamily="BootstrapIcons" FontSize="14" TextColor="White"
+                                   HorizontalOptions="Center" VerticalOptions="Center" />
+                        </Border>
+                    </Grid>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </RefreshView>
+</ContentPage>

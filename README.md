@@ -1,309 +1,238 @@
 # Click Manager
 
-[![CI](https://github.com/Lindolfoo/ClickManager/actions/workflows/ci.yml/badge.svg)](https://github.com/Lindolfoo/ClickManager/actions/workflows/ci.yml)
+Plataforma de gestão para fotógrafos autônomos e estúdios de pequeno porte,
+fornecida em regime de assinatura. Reúne em um único ambiente a agenda, a
+carteira de clientes, os contratos, o controle financeiro e a entrega das
+imagens, com aplicativo móvel para uso durante o trabalho em campo.
 
-Sistema de gestão para fotógrafos, com front-end estático e back-end ASP.NET Core. O projeto cobre o fluxo de cadastro/login, painel operacional, clientes, ensaios, contratos, pagamentos, galeria, portfólio e formulário público de contato.
+Este repositório contém o código desenvolvido para o **Projeto Integrado
+Multidisciplinar IV** do curso de Análise e Desenvolvimento de Sistemas da
+Universidade Paulista — Sorocaba, 2026.
 
+---
 
-## Destaques
+## Base tecnológica
 
-- **Projeto full stack:** API REST em C# e ASP.NET Core 8, com front-end em HTML, CSS e JavaScript puros. Por causa do front-end, o GitHub mostra HTML como linguagem principal; o back-end está em `ClickManagerApi/`.
-- **Isolamento de dados (multi-tenant):** cada fotógrafo só acessa os próprios clientes, ensaios, contratos e pagamentos, com autenticação JWT.
-- **Auditoria de segurança:** correção de falhas IDOR, rate limiting e respostas de erro padronizadas com ProblemDetails.
-- **Redefinição de senha segura:** token guardado só como hash e proteção contra enumeração de usuários.
-- **Banco migrado de SQL Server para PostgreSQL**, com migrações do EF Core aplicadas na subida da API.
-- **Testes automatizados com xUnit**, integração contínua no GitHub Actions e ambiente com Docker.
+| Camada | Tecnologia |
+|---|---|
+| Linguagem | C# 14 |
+| Plataforma | .NET 10 LTS |
+| Serviço de aplicação | ASP.NET Core 10 |
+| Persistência | PostgreSQL 16 com EF Core 10 |
+| Aplicativo móvel | .NET MAUI (Android e iOS) |
+| Tempo real | SignalR |
+| Testes | xUnit, WebApplicationFactory, SQLite em memória |
 
-## Visão Geral
+## Estrutura da solução
 
-O repositório está dividido em três partes principais:
-
-- `clickmanager-v2/`: front-end em HTML, CSS e JavaScript puro.
-- `ClickManagerApi/`: API REST em ASP.NET Core 8 com autenticação JWT, EF Core, PostgreSQL, upload de imagens e envio de e-mails.
-- `ClickManagerApi.Tests/`: testes automatizados funcionais, de segurança, robustez e performance usando xUnit e `WebApplicationFactory`.
-
-## Funcionalidades
-
-- Cadastro e login de fotógrafos com senha criptografada por BCrypt.
-- Autenticação por JWT e isolamento dos dados por fotógrafo autenticado.
-- Dashboard com próximos ensaios, clientes ativos, pagamentos pendentes, total recebido e agenda da semana.
-- CRUD de clientes.
-- CRUD de ensaios com criação automática de contrato.
-- Gestão de contratos com upsert de conteúdo e assinatura.
-- Gestão de pagamentos e confirmação de pagamento.
-- Upload de imagens para galeria de ensaios.
-- Portfólio público por fotógrafo e gestão autenticada de imagens.
-- Formulário público de contato com validação e envio de e-mails via SMTP.
-- Migrações aplicadas automaticamente no startup da API.
-- Arquivos estáticos e uploads servidos pela própria API.
-
-## Estrutura
-
-```text
-.
-├── ClickManager.slnx
-├── ClickManagerApi/
-│   ├── Controllers/
-│   ├── Data/
-│   ├── Migrations/
-│   ├── Models/
-│   ├── Services/
-│   ├── Program.cs
-│   ├── appsettings.json
-│   └── ClickManagerApi.csproj
-├── ClickManagerApi.Tests/
-│   ├── FunctionalTests/
-│   ├── Helpers/
-│   ├── PerformanceTests.cs
-│   ├── RobustnessTests.cs
-│   ├── SecurityTests.cs
-│   └── ClickManagerApi.Tests.csproj
-└── clickmanager-v2/
-    ├── app.html
-    ├── cadastro.html
-    ├── index.html
-    ├── login.html
-    ├── main.js
-    ├── global.css
-    ├── img/
-    └── icons/
+```
+ClickManager.sln
+├── ClickManager.Api/           serviço de aplicação consumido por todos os clientes
+│   ├── Controllers/V1/         contrato estável, consumido pelo painel web
+│   ├── Controllers/V2/         contrato novo, consumido pelo aplicativo móvel
+│   ├── Services/               regras de negócio e consultas de leitura
+│   ├── Data/                   contexto e correspondência com o esquema
+│   ├── Domain/                 entidades e invariantes
+│   ├── Processing/             fila limitada de processamento de imagens
+│   ├── Hubs/                   canal de notificação em tempo real
+│   └── Composition/            raiz de composição, um módulo por extensão
+├── ClickManager.Contracts/     objetos de transferência compartilhados
+├── ClickManager.Mobile/        aplicativo .NET MAUI
+├── ClickManager.Web/           painel web e páginas públicas (HTML, CSS e JavaScript)
+├── ClickManager.Tests/         testes de integração e de arquitetura
+├── database_clickmanager_schema.sql   script completo do banco de dados
+└── database/                   migrações aplicadas depois do script principal
 ```
 
-## Tecnologias
+A biblioteca `ClickManager.Contracts` é referenciada tanto pela API quanto pelo
+aplicativo móvel. Qualquer alteração no contrato do servidor produz erro de
+compilação no aplicativo, em vez de falha silenciosa em tempo de execução.
 
-- .NET 8
-- ASP.NET Core Web API
-- Entity Framework Core 8
-- PostgreSQL 15+
-- JWT Bearer Authentication
-- BCrypt.Net-Next
-- MailKit
-- xUnit
-- Microsoft.AspNetCore.Mvc.Testing
-- EntityFrameworkCore.InMemory nos testes
-- HTML, CSS e JavaScript puro no front-end
+---
 
-## Modelo de Dados
+## Como executar
 
-As principais entidades ficam em `ClickManagerApi/Models/Entities/Entities.cs`:
-
-- `Fotografo`: usuário principal do sistema.
-- `Cliente`: cliente vinculado a um fotógrafo.
-- `Ensaio`: sessão fotográfica vinculada a cliente e fotógrafo.
-- `Contrato`: contrato individual de um ensaio.
-- `Pagamento`: cobrança/recebimento vinculado a ensaio.
-- `ImagemGaleria`: imagens privadas da galeria de um ensaio.
-- `ImagemPortfolio`: imagens públicas do portfólio.
-- `Disponibilidade`: horários disponíveis do fotógrafo.
-- `Lead`: dados do formulário público de contato.
-
-## Configuração
-
-O arquivo `ClickManagerApi/appsettings.json` está sanitizado e usa placeholders. Antes de rodar localmente, ajuste:
-
-```json
-{
-  "ConnectionStrings": {
-    "DefaultConnection": "Host=localhost;Port=5432;Database=clickmanager;Username=postgres;Password=your_db_password"
-  },
-  "EmailSettings": {
-    "SmtpHost": "smtp.gmail.com",
-    "SmtpPort": 587,
-    "UseSsl": false,
-    "SenderName": "Click Manager",
-    "SenderEmail": "sender@example.com",
-    "SenderPassword": "your_email_password",
-    "AdminEmail": "admin@example.com"
-  },
-  "Jwt": {
-    "Key": "SUA_CHAVE_JWT_COM_PELO_MENOS_32_CARACTERES",
-    "Issuer": "ClickManagerApi",
-    "Audience": "ClickManagerFrontend",
-    "ExpirationHours": 24
-  }
-}
-```
-
-## Como Rodar
-
-Pré-requisitos:
-
-- Docker e Docker Compose (opção 1), **ou**
-- .NET 8 SDK + PostgreSQL 15+ (opção 2)
-- Navegador moderno
-
-### Opção 1 — Docker (recomendado)
-
-Sobe a API e o PostgreSQL já configurados:
+### Banco de dados
 
 ```bash
-cp .env.example .env    # preencha POSTGRES_PASSWORD e JWT_KEY
-docker compose up --build
+createdb clickmanager
+psql -d clickmanager -f database_clickmanager_schema.sql
+psql -d clickmanager -f database/001_painel_web.sql
 ```
 
-A API fica em `http://localhost:5000` e as migrations são aplicadas automaticamente.
+A migração `001_painel_web.sql` acrescenta a foto e o banner do perfil e o
+link revogável da galeria. Ela pode ser executada mais de uma vez.
 
-### Opção 2 — Local
+O script cria 10 tabelas, 8 chaves estrangeiras, 17 restrições de verificação,
+6 tipos enumerados, 26 índices, 9 funções, 5 procedimentos armazenados,
+10 gatilhos e 2 visões, além de carga inicial de demonstração.
 
-Rodar a API:
+### Serviço de aplicação
 
 ```bash
+cp ClickManager.Api/appsettings.Development.example.json ClickManager.Api/appsettings.Development.json
+# edite a senha do banco e troque Jwt:Chave por uma sequência aleatória
 dotnet restore
-dotnet run --project ClickManagerApi
+dotnet run --project ClickManager.Api      # http://localhost:5000
 ```
 
-URLs configuradas em `launchSettings.json`:
+Segredos não vão para o repositório: `appsettings.Development.json` é local
+(está no `.gitignore`). Em produção, a configuração vem de variáveis de
+ambiente, por exemplo `ConnectionStrings__Principal`, `Jwt__Chave`,
+`App__UrlPainel`, `Cors__OrigensPermitidas__0` e `Email__Servidor`.
 
-- HTTP: `http://localhost:5000`
-- HTTPS: `https://localhost:7000`
+Sem `Email:Servidor` configurado, os e-mails (recuperação de senha, aviso de
+novo interessado) não são enviados: o conteúdo aparece no log da API, de
+onde o link pode ser copiado durante o desenvolvimento.
 
-Health check:
+Autenticação: `POST /api/auth/login` devolve o token; `GET /api/auth/me`
+devolve o fotógrafo da sessão. Contas da carga de demonstração:
 
-```text
-GET http://localhost:5000/api/contact/health
-```
+| E-mail | Senha |
+|---|---|
+| henrique@clickmanager.com.br | clickmanager2026 |
+| mariana@clickmanager.com.br | clickmanager2026 |
 
-Rodar o front-end:
+### Painel web
 
-- Abra `clickmanager-v2/index.html`, `login.html`, `cadastro.html` ou `app.html` no navegador.
-- Para melhor experiência local, use um servidor estático como Live Server na porta `5500`.
-- O front-end usa `http://localhost:5000/api` como base da API em `clickmanager-v2/main.js`.
-
-## CORS
-
-As origens permitidas vêm da configuração, não do código. Em `appsettings.json`:
-
-```json
-"Cors": {
-  "AllowedOrigins": [
-    "http://127.0.0.1:5500",
-    "http://localhost:5500",
-    "http://localhost:3000"
-  ]
-}
-```
-
-Em produção, defina o domínio real via variável de ambiente `Cors__AllowedOrigins__0`.
-
-## Segurança
-
-- Senhas com hash BCrypt; recuperação de senha por token de uso único (SHA-256 no banco, expira em 1 hora).
-- Rate limiting: 100 req/min por IP no geral e 10 tentativas/15 min nos endpoints de autenticação.
-- Security headers em todas as respostas: `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Content-Security-Policy` e `Permissions-Policy`.
-- HSTS e redirecionamento HTTPS ativos fora do ambiente de desenvolvimento.
-- Isolamento multi-tenant: toda consulta filtra pelo `FotografoId` extraído do JWT.
-- Erros não tratados retornam `ProblemDetails` genérico; o stack trace fica só no log do servidor.
-
-## Endpoints
-
-Rotas públicas:
-
-| Método | Rota | Descrição |
-| --- | --- | --- |
-| `POST` | `/api/auth/register` | Cadastra fotógrafo e retorna token JWT. |
-| `POST` | `/api/auth/login` | Autentica fotógrafo e retorna token JWT. |
-| `POST` | `/api/auth/forgot-password` | Envia link de redefinição por e-mail (resposta sempre genérica). |
-| `POST` | `/api/auth/reset-password` | Redefine a senha usando o token recebido por e-mail. |
-| `POST` | `/api/contact` | Recebe formulário público e envia e-mails. |
-| `GET` | `/api/contact/health` | Verifica status da API. |
-| `GET` | `/api/portfolio?fotografoId=1` | Lista portfólio público de um fotógrafo. |
-
-Rotas autenticadas:
-
-| Método | Rota | Descrição |
-| --- | --- | --- |
-| `GET` | `/api/auth/me` | Retorna perfil do fotógrafo autenticado. |
-| `PUT` | `/api/auth/profile` | Atualiza perfil do fotógrafo. |
-| `GET` | `/api/clientes` | Lista clientes do fotógrafo. |
-| `GET` | `/api/clientes/{id}` | Busca cliente por ID. |
-| `POST` | `/api/clientes` | Cria cliente. |
-| `PUT` | `/api/clientes/{id}` | Atualiza cliente. |
-| `DELETE` | `/api/clientes/{id}` | Remove cliente. |
-| `GET` | `/api/ensaios` | Lista ensaios, com filtros opcionais `de` e `ate`. |
-| `GET` | `/api/ensaios/{id}` | Busca ensaio por ID. |
-| `POST` | `/api/ensaios` | Cria ensaio e contrato automático. |
-| `PUT` | `/api/ensaios/{id}` | Atualiza ensaio. |
-| `DELETE` | `/api/ensaios/{id}` | Remove ensaio. |
-| `GET` | `/api/ensaios/dashboard` | Dados resumidos para o dashboard. |
-| `GET` | `/api/contratos` | Lista contratos. |
-| `POST` | `/api/contratos` | Cria ou atualiza contrato de um ensaio. |
-| `PATCH` | `/api/contratos/{id}/assinar` | Marca contrato como assinado. |
-| `GET` | `/api/pagamentos` | Lista pagamentos. |
-| `POST` | `/api/pagamentos` | Cria pagamento. |
-| `PATCH` | `/api/pagamentos/{id}/confirmar` | Marca pagamento como pago. |
-| `GET` | `/api/galeria/{ensaioId}` | Lista imagens da galeria de um ensaio. |
-| `POST` | `/api/galeria/{ensaioId}` | Faz upload de múltiplas imagens. |
-| `DELETE` | `/api/galeria/{id}` | Remove imagem da galeria. |
-| `POST` | `/api/portfolio/upload` | Faz upload de imagem do portfólio. |
-| `POST` | `/api/portfolio` | Adiciona imagem ao portfólio por URL. |
-| `DELETE` | `/api/portfolio/{id}` | Remove imagem do portfólio. |
-| `PATCH` | `/api/portfolio/reordenar` | Reordena imagens do portfólio. |
-
-Para rotas autenticadas, envie:
-
-```http
-Authorization: Bearer SEU_TOKEN_JWT
-```
-
-## Uploads
-
-O serviço `FileUploadService` grava arquivos em `ClickManagerApi/wwwroot/uploads/` e retorna URLs públicas servidas pela API. Essa pasta é gerada em runtime e está ignorada pelo Git.
-
-## Testes
-
-Rodar todos os testes:
+O painel é estático (sem etapa de compilação). Sirva a pasta em
+`http://localhost:5500`, a origem liberada no CORS de desenvolvimento:
 
 ```bash
-dotnet test ClickManager.slnx
+cd ClickManager.Web
+python3 -m http.server 5500
 ```
 
-Rodar apenas o projeto de testes:
+Abra `http://localhost:5500/login.html`. Quando servido em `localhost`, o
+painel chama a API em `http://localhost:5000/api`; em produção, o endereço
+fica na variável `API` no início de cada página. O `Dockerfile` da pasta
+publica o painel com nginx.
+
+### Aplicativo móvel
 
 ```bash
-dotnet test ClickManagerApi.Tests/ClickManagerApi.Tests.csproj
+dotnet workload install maui
+dotnet build ClickManager.Mobile -t:Run -f net10.0-android
 ```
 
-Cobertura atual dos testes:
+No emulador Android, o endereço da API é `http://10.0.2.2:5000/`.
 
-- Funcional: autenticação, clientes, ensaios, contratos, pagamentos e galeria.
-- Segurança: rotas protegidas sem token, JWT inválido, isolamento entre usuários, payloads maliciosos e health público.
-- Robustez: validações, JSON inválido, corpo vazio, content type incorreto e IDs inexistentes.
-- Performance: login, listagens, dashboard, criação sequencial e registros concorrentes.
+### Testes
 
-Na última validação local, a suíte passou com `87` testes.
-
-## Fluxos Importantes
-
-Cadastro/login:
-
-```text
-Front-end -> POST /api/auth/register ou /api/auth/login -> API gera JWT -> front-end usa Bearer token nas rotas protegidas
+```bash
+dotnet test
 ```
 
-Criação de ensaio:
+---
 
-```text
-POST /api/ensaios -> cria Ensaio -> cria Contrato CTRxxxxx automaticamente
-```
+## Decisões de projeto registradas
 
-Contato público:
+**Identificador do assinante lido do token.** Nenhuma rota recebe o
+identificador do fotógrafo como parâmetro: ele é extraído da declaração contida
+no token de acesso. A decisão corrige, na origem, a classe de falha de controle
+de acesso conhecida como referência direta insegura a objeto.
 
-```text
-POST /api/contact -> valida campos -> EmailService envia confirmação ao usuário e notificação ao AdminEmail
-```
+**Regras críticas também no banco.** Conflito de agenda, prazo de cancelamento,
+idempotência de pagamento e imutabilidade de contrato assinado são aplicados por
+procedimentos e gatilhos no PostgreSQL. Como mais de um cliente consome os
+mesmos dados, uma regra implementada apenas na aplicação poderia ser contornada
+por qualquer caminho alternativo de escrita.
 
-Galeria:
+**Operação sem conexão no aplicativo.** A leitura responde primeiro a partir do
+banco local e atualiza em segundo plano; a escrita vai para uma fila com chave
+de idempotência gerada no instante da ação do usuário, não no envio. O
+reprocessamento após queda de conexão não duplica lançamentos financeiros.
 
-```text
-POST /api/galeria/{ensaioId} com multipart/form-data -> salva arquivos -> cria ImagemGaleria -> incrementa TotalImagens
-```
+**Versionamento sem quebrar o consumidor anterior.** A v1 permanece congelada
+para o painel web em produção; a v2 introduz envelope de paginação para o
+aplicativo. As duas compartilham o mesmo serviço de domínio — o que difere é
+apenas a forma da resposta. Há testes que falham caso uma mudança destinada à
+v2 alcance a v1.
 
-## Observações de Desenvolvimento
+**Tempos de vida explícitos no contêiner.** O contexto de dados é `Scoped` e os
+serviços que dependem dele também, para evitar dependência cativa. O consumidor
+em segundo plano cria um escopo próprio por item processado.
 
-- A API aplica `Database.Migrate()` automaticamente quando usa PostgreSQL.
-- Nos testes, o `WebFactory` troca o banco para InMemory.
-- O JSON ignora propriedades nulas e evita ciclos de referência.
-- O front-end ainda é estático e centraliza chamadas à API em `main.js`.
-- Arquivos grandes de runtimes locais não devem entrar no repositório; use instalação local ou cache fora do Git.
+**Fila limitada em vez de ilimitada.** Sob carga sustentada, uma fila sem limite
+apenas adia a falha até o processo ser encerrado por consumo de memória. Com
+limite, a recusa é imediata, explícita e visível nas métricas.
 
+---
 
+## Estado da verificação
+
+O esquema do banco foi executado e conferido contra uma instância real do
+PostgreSQL 16, conforme a seção seguinte.
+
+O código em C# compila sem avisos (o projeto trata aviso como erro) e a suíte
+de testes passa por completo: 26 testes, entre arquitetura, compatibilidade de
+versões, os recursos de gestão (agenda, clientes, pagamentos, contratos,
+disponibilidade, perfil e galeria) e os do painel web (cadastro, recuperação
+de senha, exclusão de conta, contato e link revogável). As rotas também foram
+exercitadas contra o PostgreSQL real; o aplicativo foi executado em emulador
+Android e o painel web, no Firefox.
+
+A suíte de integração usa SQLite em memória e, por isso, não exercita
+procedimentos armazenados nem gatilhos. As regras críticas são aplicadas
+tanto pela API quanto pelo banco; a verificação da camada do banco é a
+descrita adiante.
+
+---
+
+## Verificação do banco de dados
+
+O script foi executado contra uma instância real do PostgreSQL 16 e cada regra
+foi submetida a uma tentativa deliberada de violação:
+
+| Caso verificado | Resultado |
+|---|---|
+| Agendar ensaio em horário já ocupado | recusado |
+| Registrar o mesmo pagamento duas vezes com a mesma chave | um único lançamento |
+| Cancelar ensaio com menos de 24 h sem justificativa | recusado |
+| Registrar pagamento em ensaio de outro assinante | recusado |
+| Alterar o conteúdo de contrato já assinado | recusado |
+| Cadastrar faixa de disponibilidade sobreposta | recusado |
+| Quitar integralmente um ensaio agendado | promovido a confirmado |
+
+---
+
+## Estado atual
+
+O banco de dados está construído e verificado. O serviço de aplicação atende
+todos os recursos consumidos pelo aplicativo móvel:
+
+| Área | Recursos |
+|---|---|
+| Autenticação | `POST /api/auth/login`, `GET /api/auth/me`, `PUT /api/auth/profile`, `PUT /api/auth/senha` |
+| Ensaios | `GET /api/v1/ensaios/agenda`, `GET /api/v2/ensaios/agenda`, `GET /api/v2/ensaios/{id}`, `POST /api/ensaios`, `PUT /api/ensaios/{id}`, `POST /api/ensaios/{id}/status`, `POST /api/ensaios/cancelar`, `GET /api/ensaios/indicadores` |
+| Clientes | `GET`, `POST /api/clientes`, `PUT /api/clientes/{id}` |
+| Pagamentos | `GET`, `POST /api/pagamentos` (idempotente pela chave enviada; pago ou pendente), `PATCH /api/pagamentos/{id}/confirmar` |
+| Contratos | `GET`, `POST /api/contratos`, `PATCH /api/contratos/{id}/assinar` |
+| Disponibilidade | `GET`, `PUT /api/disponibilidade` |
+| Portfólio | `GET /api/portfolio`, `POST /api/portfolio/upload`, `DELETE /api/portfolio/{id}` |
+| Galeria | `POST /api/v2/ensaios/{id}/imagens`, `GET /api/galeria/{ensaioId}`, `DELETE /api/galeria/imagens/{id}`, `GET`/`POST`/`DELETE /api/galeria/{ensaioId}/link` |
+| Galeria pública | `GET /api/galeria-publica/{token}` — dados da página `galeria-publica.html`, aberta pelo cliente final; o link é revogável e expira no prazo definido no perfil |
+| Conta | `POST /api/auth/register`, `POST /api/auth/forgot-password`, `POST /api/auth/reset-password`, `DELETE /api/auth/me` (exclusão definitiva, LGPD), `POST`/`DELETE /api/auth/foto`, `PUT /api/auth/banner`, `POST /api/auth/banner-imagem` |
+| Contato | `POST /api/contato` — interessado da página pública (tabela `leads`) |
+
+As enumerações trafegam como texto (`"Pago"`, `"Agendado"`); números também
+são aceitos na entrada. As rotas abertas (login, cadastro, recuperação de
+senha e contato) têm limite de 10 tentativas por minuto por endereço.
+
+As imagens enviadas ficam na pasta `armazenamento/` (em produção, um volume) e
+são servidas em `/galerias/...` e `/portfolio/...`. A publicação nas lojas e a
+verificação em aparelhos de diferentes fabricantes não integram o escopo desta
+etapa.
+
+## Documentação
+
+O relatório completo do projeto acompanha este código em arquivo separado.
+
+## Equipe
+
+Eduardo Matheus do Amaral Alves · Henrique Rodrigues Lindolfo ·
+Matheus Fernandes Pereira · Matheus Sousa Ribeiro ·
+Nicollas Abreu Svidevska de Camargo · Vitor Roma Cunha Santos
+
+Orientador: Prof. Esp. Reverdan Sparinger
+Universidade Paulista — Sorocaba, 2026
