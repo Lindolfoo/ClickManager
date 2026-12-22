@@ -21,7 +21,7 @@ WORKDIR /app
 # não concede controle sobre o contêiner.
 RUN apt-get update && apt-get install -y --no-install-recommends curl \
     && rm -rf /var/lib/apt/lists/* \
-    && adduser --disabled-password --gecos "" --uid 1001 appuser \
+    && useradd --uid 1001 --no-create-home --shell /usr/sbin/nologin appuser \
     && mkdir -p /app/armazenamento && chown appuser /app/armazenamento
 # Em produção a pasta de armazenamento é um volume, e não o disco do contêiner.
 USER appuser

@@ -1,7 +1,6 @@
 services:
   db:
     image: postgres:16-alpine
-    container_name: clickmanager-db
     restart: unless-stopped
     environment:
       POSTGRES_DB: clickmanager
@@ -27,7 +26,6 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: clickmanager-api
     restart: unless-stopped
     depends_on:
       db:
@@ -52,7 +50,6 @@ services:
   web:
     build:
       context: ./ClickManager.Web
-    container_name: clickmanager-web
     restart: unless-stopped
     ports:
       - "5500:8080"
