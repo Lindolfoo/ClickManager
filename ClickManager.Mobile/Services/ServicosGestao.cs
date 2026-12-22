@@ -1,3 +1,4 @@
+using ClickManager.Mobile.Storage;
 using System.Globalization;
 using ClickManager.Contracts.Requests;
 using ClickManager.Contracts.Responses;
@@ -77,10 +78,10 @@ public interface IPerfilService
 {
     Task<Resultado<FotografoResponse>> ObterAsync();
     Task<Resultado<FotografoResponse>> AtualizarAsync(AtualizarPerfilRequest requisicao);
-    Task<Resultado<object>> AlterarSenhaAsync(AlterarSenhaRequest requisicao);
+    Task<Resultado<LoginResponse>> AlterarSenhaAsync(AlterarSenhaRequest requisicao);
 }
 
-public sealed class PerfilService(IApiClient api) : IPerfilService
+public sealed class PerfilService(IApiClient api, ICofreToken cofre) : IPerfilService
 {
     public Task<Resultado<FotografoResponse>> ObterAsync() =>
         api.ObterAsync<FotografoResponse>("api/auth/me");
@@ -88,8 +89,19 @@ public sealed class PerfilService(IApiClient api) : IPerfilService
     public Task<Resultado<FotografoResponse>> AtualizarAsync(AtualizarPerfilRequest requisicao) =>
         api.AlterarAsync<AtualizarPerfilRequest, FotografoResponse>("api/auth/profile", requisicao);
 
-    public Task<Resultado<object>> AlterarSenhaAsync(AlterarSenhaRequest requisicao) =>
-        api.AlterarAsync<AlterarSenhaRequest, object>("api/auth/senha", requisicao);
+    /// <summary>
+    /// A troca encerra todas as sessões; guardar o token devolvido mantém
+    /// conectado este aparelho.
+    /// </summary>
+    public async Task<Resultado<LoginResponse>> AlterarSenhaAsync(AlterarSenhaRequest requisicao)
+    {
+        var resultado = await api.AlterarAsync<AlterarSenhaRequest, LoginResponse>("api/auth/senha", requisicao);
+
+        if (resultado is { Sucesso: true, Dados: not null })
+            await cofre.GravarAsync(resultado.Dados.Token, resultado.Dados.ExpiraEm);
+
+        return resultado;
+    }
 }
 
 // ────────────────────────────────────────────────────────────────── Tema

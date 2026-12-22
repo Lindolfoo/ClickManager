@@ -372,7 +372,7 @@ public partial class PerfilViewModel : ViewModelBase
         SenhaAtual = NovaSenha = Confirmacao = string.Empty;
 
         if (resultado.Sucesso)
-            MensagemSucesso = "Senha alterada.";
+            MensagemSucesso = "Senha alterada. Os outros aparelhos foram desconectados.";
         else
             MensagemErro = resultado.Erro;
     }
