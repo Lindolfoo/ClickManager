@@ -2297,6 +2297,21 @@ var API = (["localhost","127.0.0.1",""].indexOf(location.hostname) >= 0)
   ? "http://localhost:5000/api"
   : "https://clickmanager-api-production.up.railway.app/api";
 
+/* Sessão encerrada (senha trocada em outro aparelho, conta excluída ou prazo
+   vencido): volta ao login, em vez de mostrar as telas vazias. */
+(function () {
+  var fetchOriginal = window.fetch;
+  window.fetch = function (url) {
+    return fetchOriginal.apply(window, arguments).then(function (r) {
+      if (r.status === 401 && String(url).indexOf(API) === 0 && localStorage.getItem("cm-token")) {
+        ["cm-token", "cm-user", "cm-user-id"].forEach(function (k) { localStorage.removeItem(k); });
+        window.location.href = "login.html";
+      }
+      return r;
+    });
+  };
+})();
+
 /* ============================================================
    1. TEMA CLARO / ESCURO  (corrigido)
    ============================================================ */
@@ -4371,13 +4386,14 @@ function novaChave() {
         body: JSON.stringify({ senhaAtual: atual, novaSenha: nova })
       })
       .then(function(r) {
-        if (r.ok) return null;
+        if (r.ok) return r.json();
         return r.json().catch(function(){ return {}; }).then(function(body) {
           throw new Error(body.detail || body.message || "Não foi possível alterar a senha.");
         });
       })
-      .then(function() {
-        showToast("Senha alterada com sucesso!", "success");
+      .then(function(sessao) {
+        localStorage.setItem("cm-token", sessao.token);
+        showToast("Senha alterada. Os outros aparelhos foram desconectados.", "success");
         fecharSenhaExpandida();
       })
       .catch(function(err) {
