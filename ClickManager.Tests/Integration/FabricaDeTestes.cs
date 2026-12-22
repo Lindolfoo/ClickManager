@@ -6,12 +6,12 @@ using ClickManager.Contracts.Enums;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
-using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
+using Npgsql;
 
 namespace ClickManager.Tests.Integration;
 
@@ -20,50 +20,48 @@ namespace ClickManager.Tests.Integration;
 /// externo ao processo.
 /// </summary>
 /// <remarks>
-/// O banco é um SQLite em memória, e não o PostgreSQL de produção. A escolha
+/// O banco é um SQLite temporário, e não o PostgreSQL de produção. A escolha
 /// torna a suíte rápida e independente de infraestrutura, mas não é
 /// equivalência total: tipos específicos do provedor, comportamento de
 /// procedimentos armazenados e os gatilhos descritos no capítulo do banco de
 /// dados continuam exigindo verificação contra uma instância real. A suíte
 /// cobre o contrato da interface de programação; o banco tem a sua própria.
+/// Com a variável CM_TESTES_POSTGRES (conexão de superusuário de um servidor
+/// descartável), a mesma suíte roda no PostgreSQL real, com o script e os
+/// gatilhos de produção: cada fábrica cria e remove o próprio banco.
 /// </remarks>
 public sealed class FabricaDeTestes : WebApplicationFactory<Program>, IAsyncDisposable
 {
-    private SqliteConnection? _conexao;
+    private static readonly string? ServidorPostgres = Environment.GetEnvironmentVariable("CM_TESTES_POSTGRES");
+
+    private readonly string _banco = $"cm_teste_{Guid.NewGuid():N}";
+
+    // Pasta própria: os testes gravam e apagam imagens, e não podem tocar nos
+    // arquivos de desenvolvimento, cujos identificadores coincidiriam.
+    private readonly string _pasta = Directory.CreateTempSubdirectory("cm-testes-").FullName;
+
+    public static bool UsaPostgres => !string.IsNullOrEmpty(ServidorPostgres);
+
+    public string PastaArmazenamento => Path.Combine(_pasta, "armazenamento");
 
     public EmailEmMemoria Emails { get; } = new();
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Testing");
+        builder.UseContentRoot(_pasta);
 
         // A chave real não fica no repositório; o ambiente de teste usa a sua.
         builder.UseSetting("Jwt:Chave", FabricaToken.Opcoes.Chave);
-        builder.UseSetting("ConnectionStrings:Principal", "Host=nao-usado-em-teste");
+        builder.UseSetting("ConnectionStrings:Principal",
+            UsaPostgres ? CriarBancoPostgres() : "Host=nao-usado-em-teste");
         builder.UseSetting("App:UrlPainel", "http://painel.teste");
         builder.UseSetting("LimiteDeTaxa:TentativasPorMinuto", "1000");
 
         builder.ConfigureServices(servicos =>
         {
-            // Remove o registro do provedor de produção antes de inserir o de teste.
-            var descritor = servicos.SingleOrDefault(
-                d => d.ServiceType == typeof(DbContextOptions<AppDbContext>));
-
-            if (descritor is not null)
-                servicos.Remove(descritor);
-
-            // No EF Core 9+ o AddDbContext também registra a configuração do
-            // provedor à parte; sem removê-la, Npgsql e SQLite coexistiriam.
-            servicos.RemoveAll<IDbContextOptionsConfiguration<AppDbContext>>();
-
-            // A conexão é mantida aberta durante todo o teste: o SQLite em
-            // memória descarta o banco assim que a última conexão se fecha.
-            _conexao = new SqliteConnection("DataSource=:memory:");
-            _conexao.Open();
-
-            servicos.AddDbContext<AppDbContext>(opcoes => opcoes
-                .UseSqlite(_conexao)
-                .ReplaceService<IModelCustomizer, AjusteModeloSqlite>());
+            if (!UsaPostgres)
+                TrocarPorSqlite(servicos);
 
             // E-mails ficam em memória, para os testes lerem o link enviado.
             servicos.RemoveAll<IEnviadorEmail>();
@@ -86,9 +84,64 @@ public sealed class FabricaDeTestes : WebApplicationFactory<Program>, IAsyncDisp
             var provedor = servicos.BuildServiceProvider();
             using var escopo = provedor.CreateScope();
             var contexto = escopo.ServiceProvider.GetRequiredService<AppDbContext>();
-            contexto.Database.EnsureCreated();
+            if (!UsaPostgres)
+                contexto.Database.EnsureCreated();
             SemeadorDeTestes.Semear(contexto);
         });
+    }
+
+    private void TrocarPorSqlite(IServiceCollection servicos)
+    {
+        // Remove o registro do provedor de produção antes de inserir o de teste.
+        servicos.RemoveAll<DbContextOptions<AppDbContext>>();
+
+        // No EF Core 9+ o AddDbContext também registra a configuração do
+        // provedor à parte; sem removê-la, Npgsql e SQLite coexistiriam.
+        servicos.RemoveAll<IDbContextOptionsConfiguration<AppDbContext>>();
+
+        // Em arquivo temporário, e não em memória: a fila de imagens grava em
+        // segundo plano, e cada contexto precisa da própria conexão.
+        var conexao = $"DataSource={Path.Combine(_pasta, "teste.db")};Pooling=False";
+
+        servicos.AddDbContext<AppDbContext>(opcoes => opcoes
+            .UseSqlite(conexao)
+            .ReplaceService<IModelCustomizer, AjusteModeloSqlite>());
+    }
+
+    private string CriarBancoPostgres()
+    {
+        ExecutarNoPostgres(ServidorPostgres!, $"CREATE DATABASE {_banco}");
+
+        var conexao = new NpgsqlConnectionStringBuilder(ServidorPostgres) { Database = _banco, MaxPoolSize = 20 }.ConnectionString;
+        foreach (var script in Scripts())
+            ExecutarNoPostgres(conexao, File.ReadAllText(script));
+
+        return conexao;
+    }
+
+    /// <summary>Os mesmos arquivos de produção: script principal e migrações, em ordem.</summary>
+    private static IEnumerable<string> Scripts()
+    {
+        var raiz = new DirectoryInfo(AppContext.BaseDirectory);
+        while (raiz is not null && !File.Exists(Path.Combine(raiz.FullName, "database_clickmanager_schema.sql")))
+            raiz = raiz.Parent;
+
+        var pasta = raiz?.FullName ?? throw new InvalidOperationException("Script do banco não encontrado.");
+        return Directory.GetFiles(Path.Combine(pasta, "database"), "*.sql")
+            .Order(StringComparer.Ordinal)
+            .Prepend(Path.Combine(pasta, "database_clickmanager_schema.sql"));
+    }
+
+    private static void ExecutarNoPostgres(string conexao, string sql)
+    {
+        // Sem pool: conexão ociosa impediria remover o banco no final.
+        using var aberta = new NpgsqlConnection(
+            new NpgsqlConnectionStringBuilder(conexao) { Pooling = false }.ConnectionString);
+        aberta.Open();
+#pragma warning disable CA2100 // Texto fixo do repositório e nome gerado aqui; nada vem de usuário.
+        using var comando = new NpgsqlCommand(sql, aberta);
+#pragma warning restore CA2100
+        comando.ExecuteNonQuery();
     }
 
     public HttpClient CriarClienteSemRedirecionamento() =>
@@ -99,10 +152,12 @@ public sealed class FabricaDeTestes : WebApplicationFactory<Program>, IAsyncDisp
 
     public override async ValueTask DisposeAsync()
     {
-        if (_conexao is not null)
-            await _conexao.DisposeAsync();
-
         await base.DisposeAsync();
+
+        if (UsaPostgres)
+            ExecutarNoPostgres(ServidorPostgres!, $"DROP DATABASE IF EXISTS {_banco} WITH (FORCE)");
+
+        Directory.Delete(_pasta, recursive: true);
         GC.SuppressFinalize(this);
     }
 }

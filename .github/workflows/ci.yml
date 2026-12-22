@@ -22,8 +22,27 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
   build-and-test:
-    name: Build e testes
+    name: Build e testes (${{ matrix.banco }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - banco: SQLite
+            conexao: ''
+          # Banco real, com o script, os gatilhos e as restrições de produção.
+          - banco: PostgreSQL
+            conexao: Host=localhost;Port=5432;Username=postgres;Password=teste
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_PASSWORD: teste
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 10
 
     steps:
       - name: Checkout
@@ -41,13 +60,15 @@ jobs:
         run: dotnet build ClickManager.Tests --no-restore --configuration Release
 
       - name: Testes
+        env:
+          CM_TESTES_POSTGRES: ${{ matrix.conexao }}
         run: dotnet test ClickManager.Tests --no-build --configuration Release --verbosity normal --logger "trx;LogFileName=test-results.trx"
 
       - name: Publica resultado dos testes
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: test-results
+          name: test-results-${{ matrix.banco }}
           path: '**/test-results.trx'
           if-no-files-found: ignore
 

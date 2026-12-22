@@ -23,7 +23,7 @@ histórico do Git.
 | Persistência | PostgreSQL 16 com EF Core 10 |
 | Aplicativo móvel | .NET MAUI (Android e iOS) |
 | Tempo real | SignalR |
-| Testes | xUnit, WebApplicationFactory, SQLite em memória |
+| Testes | xUnit, WebApplicationFactory, SQLite e PostgreSQL |
 
 ## Estrutura da solução
 
@@ -58,12 +58,13 @@ compilação no aplicativo, em vez de falha silenciosa em tempo de execução.
 
 ```bash
 cp .env.example .env    # preencha POSTGRES_PASSWORD e JWT_KEY
-docker compose up --build
+docker compose -f docker-compose.yml -f docker-compose.demo.yml up --build
 ```
 
 Painel em `http://localhost:5500` e API em `http://localhost:5000`. O banco é
-criado na primeira subida, já com os dados de demonstração. Essas contas têm
-senha pública: **não use essa carga em produção**.
+criado na primeira subida. O segundo arquivo acrescenta contas de demonstração
+com senha pública: **em produção, use só `docker compose up --build`**, que cria
+o banco vazio.
 
 ### Banco de dados
 
@@ -71,6 +72,9 @@ senha pública: **não use essa carga em produção**.
 createdb clickmanager
 psql -d clickmanager -f database_clickmanager_schema.sql
 psql -d clickmanager -f database/001_painel_web.sql
+
+# opcional, só em desenvolvimento: contas de demonstração
+psql -d clickmanager -f database/demo/dados_demonstracao.sql
 ```
 
 A migração `001_painel_web.sql` acrescenta a foto e o banner do perfil e o
@@ -78,7 +82,7 @@ link revogável da galeria. Ela pode ser executada mais de uma vez.
 
 O script cria 10 tabelas, 8 chaves estrangeiras, 17 restrições de verificação,
 6 tipos enumerados, 26 índices, 9 funções, 5 procedimentos armazenados,
-10 gatilhos e 2 visões, além de carga inicial de demonstração.
+10 gatilhos e 2 visões. Ele nunca apaga dados: para recomeçar, recrie o banco.
 
 ### Serviço de aplicação
 
@@ -133,8 +137,18 @@ No emulador Android, o endereço da API é `http://10.0.2.2:5000/`.
 ### Testes
 
 ```bash
-dotnet test
+dotnet test ClickManager.Tests
 ```
+
+Por padrão a suíte usa SQLite, sem depender de nada instalado. Para rodá-la no
+PostgreSQL real, com os gatilhos de produção, aponte para um servidor descartável:
+
+```bash
+docker run -d --rm --name cm-testes -e POSTGRES_PASSWORD=teste -p 55432:5432 postgres:16-alpine
+CM_TESTES_POSTGRES="Host=localhost;Port=55432;Username=postgres;Password=teste" dotnet test ClickManager.Tests
+```
+
+A integração contínua executa as duas formas.
 
 ---
 
@@ -178,17 +192,15 @@ O esquema do banco foi executado e conferido contra uma instância real do
 PostgreSQL 16, conforme a seção seguinte.
 
 O código em C# compila sem avisos (o projeto trata aviso como erro) e a suíte
-de testes passa por completo: 29 testes, entre arquitetura, compatibilidade de
+de testes passa por completo: 120 testes, entre arquitetura, compatibilidade de
 versões, os recursos de gestão (agenda, clientes, pagamentos, contratos,
 disponibilidade, perfil e galeria) e os do painel web (cadastro, recuperação
 de senha, exclusão de conta, contato e link revogável). As rotas também foram
 exercitadas contra o PostgreSQL real; o aplicativo foi executado em emulador
 Android e o painel web, no Firefox.
 
-A suíte de integração usa SQLite em memória e, por isso, não exercita
-procedimentos armazenados nem gatilhos. As regras críticas são aplicadas
-tanto pela API quanto pelo banco; a verificação da camada do banco é a
-descrita adiante.
+Ensaio com contrato assinado ou pagamento recebido não pode ser excluído, apenas
+cancelado. A exclusão da conta, exigida pela LGPD, remove tudo.
 
 ---
 
@@ -217,12 +229,12 @@ todos os recursos consumidos pelo aplicativo móvel:
 | Área | Recursos |
 |---|---|
 | Autenticação | `POST /api/auth/login`, `GET /api/auth/me`, `PUT /api/auth/profile`, `PUT /api/auth/senha` |
-| Ensaios | `GET /api/v1/ensaios/agenda`, `GET /api/v2/ensaios/agenda`, `GET /api/v2/ensaios/{id}`, `POST /api/ensaios`, `PUT /api/ensaios/{id}`, `POST /api/ensaios/{id}/status`, `POST /api/ensaios/cancelar`, `GET /api/ensaios/indicadores` |
-| Clientes | `GET`, `POST /api/clientes`, `PUT /api/clientes/{id}` |
+| Ensaios | `GET /api/v1/ensaios/agenda`, `GET /api/v2/ensaios/agenda`, `GET /api/v2/ensaios/{id}`, `POST /api/ensaios`, `PUT`/`DELETE /api/ensaios/{id}`, `POST /api/ensaios/{id}/status`, `POST /api/ensaios/cancelar`, `GET /api/ensaios/indicadores` |
+| Clientes | `GET`, `POST /api/clientes`, `PUT`/`DELETE /api/clientes/{id}` (exclui só cliente sem ensaios) |
 | Pagamentos | `GET`, `POST /api/pagamentos` (idempotente pela chave enviada; pago ou pendente), `PATCH /api/pagamentos/{id}/confirmar` |
 | Contratos | `GET`, `POST /api/contratos`, `PATCH /api/contratos/{id}/assinar` |
 | Disponibilidade | `GET`, `PUT /api/disponibilidade` |
-| Portfólio | `GET /api/portfolio`, `POST /api/portfolio/upload`, `DELETE /api/portfolio/{id}` |
+| Portfólio | `GET /api/portfolio`, `POST /api/portfolio/upload`, `PUT /api/portfolio/ordem`, `DELETE /api/portfolio/{id}` |
 | Galeria | `POST /api/v2/ensaios/{id}/imagens`, `GET /api/galeria/{ensaioId}`, `DELETE /api/galeria/imagens/{id}`, `GET`/`POST`/`DELETE /api/galeria/{ensaioId}/link` |
 | Galeria pública | `GET /api/galeria-publica/{token}` — dados da página `galeria-publica.html`, aberta pelo cliente final; o link é revogável e expira no prazo definido no perfil |
 | Conta | `POST /api/auth/register`, `POST /api/auth/forgot-password`, `POST /api/auth/reset-password`, `DELETE /api/auth/me` (exclusão definitiva, LGPD), `POST`/`DELETE /api/auth/foto`, `PUT /api/auth/banner`, `POST /api/auth/banner-imagem` |
