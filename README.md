@@ -1,8 +1,18 @@
 # Click Manager
 
-[![CI](https://github.com/SEU_USUARIO/ClickManager/actions/workflows/ci.yml/badge.svg)](https://github.com/SEU_USUARIO/ClickManager/actions/workflows/ci.yml)
+[![CI](https://github.com/Lindolfoo/ClickManager/actions/workflows/ci.yml/badge.svg)](https://github.com/Lindolfoo/ClickManager/actions/workflows/ci.yml)
 
 Sistema de gestão para fotógrafos, com front-end estático e back-end ASP.NET Core. O projeto cobre o fluxo de cadastro/login, painel operacional, clientes, ensaios, contratos, pagamentos, galeria, portfólio e formulário público de contato.
+
+
+## Destaques
+
+- **Projeto full stack:** API REST em C# e ASP.NET Core 8, com front-end em HTML, CSS e JavaScript puros. Por causa do front-end, o GitHub mostra HTML como linguagem principal; o back-end está em `ClickManagerApi/`.
+- **Isolamento de dados (multi-tenant):** cada fotógrafo só acessa os próprios clientes, ensaios, contratos e pagamentos, com autenticação JWT.
+- **Auditoria de segurança:** correção de falhas IDOR, rate limiting e respostas de erro padronizadas com ProblemDetails.
+- **Redefinição de senha segura:** token guardado só como hash e proteção contra enumeração de usuários.
+- **Banco migrado de SQL Server para PostgreSQL**, com migrações do EF Core aplicadas na subida da API.
+- **Testes automatizados com xUnit**, integração contínua no GitHub Actions e ambiente com Docker.
 
 ## Visão Geral
 
