@@ -1,0 +1,7 @@
+# Acrescenta os dados de demonstração na primeira subida do banco:
+#   docker compose -f docker-compose.yml -f docker-compose.demo.yml up --build
+# As contas têm senha pública: nunca use em produção.
+services:
+  db:
+    volumes:
+      - ./database/demo/dados_demonstracao.sql:/docker-entrypoint-initdb.d/900_demo.sql:ro

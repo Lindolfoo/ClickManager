@@ -8,7 +8,11 @@
 --    2. Tabelas                   7. Procedimentos armazenados
 --    3. Restrições de integridade 8. Gatilhos
 --    4. Índices                   9. Visões
---    5. Tabela de auditoria      10. Carga inicial de demonstração
+--    5. Tabela de auditoria
+--
+--  Os dados de demonstração ficam em database/demo/dados_demonstracao.sql.
+--  Este script nunca apaga nada: em banco já criado, ele falha sem alterar
+--  as tabelas. Para recomeçar do zero, recrie o banco.
 -- =============================================================================
 
 -- Execute como superusuário apenas a criação do banco:
@@ -24,13 +28,6 @@ CREATE EXTENSION IF NOT EXISTS "citext";     -- texto insensível a maiúsculas
 -- 1. TIPOS ENUMERADOS
 -- =============================================================================
 
-DROP TYPE IF EXISTS status_ensaio    CASCADE;
-DROP TYPE IF EXISTS status_contrato  CASCADE;
-DROP TYPE IF EXISTS status_pagamento CASCADE;
-DROP TYPE IF EXISTS metodo_pagamento CASCADE;
-DROP TYPE IF EXISTS status_cliente   CASCADE;
-DROP TYPE IF EXISTS plano_assinatura CASCADE;
-
 CREATE TYPE status_ensaio    AS ENUM ('agendado', 'confirmado', 'realizado',
                                       'entregue', 'cancelado');
 CREATE TYPE status_contrato  AS ENUM ('pendente', 'assinado', 'cancelado');
@@ -43,17 +40,6 @@ CREATE TYPE plano_assinatura AS ENUM ('essencial', 'profissional', 'estudio');
 -- =============================================================================
 -- 2. TABELAS
 -- =============================================================================
-
-DROP TABLE IF EXISTS auditoria_eventos  CASCADE;
-DROP TABLE IF EXISTS imagens_galeria    CASCADE;
-DROP TABLE IF EXISTS imagens_portfolio  CASCADE;
-DROP TABLE IF EXISTS pagamentos         CASCADE;
-DROP TABLE IF EXISTS contratos          CASCADE;
-DROP TABLE IF EXISTS ensaios            CASCADE;
-DROP TABLE IF EXISTS disponibilidades   CASCADE;
-DROP TABLE IF EXISTS clientes           CASCADE;
-DROP TABLE IF EXISTS leads              CASCADE;
-DROP TABLE IF EXISTS fotografos         CASCADE;
 
 -- ---------------------------------------------------------------- fotografos
 CREATE TABLE fotografos (
@@ -831,75 +817,7 @@ SELECT f.id AS fotografo_id,
   FROM fotografos f;
 
 -- =============================================================================
--- 9. CARGA INICIAL DE DEMONSTRAÇÃO
--- =============================================================================
-
--- Senha de demonstração de todas as contas: clickmanager2026
-INSERT INTO fotografos (nome, email, senha_hash, telefone, instagram, bio, plano_ativo)
-VALUES
- ('Henrique Rodrigues', 'henrique@clickmanager.com.br',
-  '$2a$11$3nlS1/EHv4pP88UjnwkH2O2KWbp/v5hIv98YFZXSwn.4bYX4mx34C',
-  '(15) 99876-5432', '@henrique.foto',
-  'Fotografia de gestante, newborn e família na região de Sorocaba.', 'profissional'),
- ('Mariana Castro', 'mariana@clickmanager.com.br',
-  '$2a$11$3nlS1/EHv4pP88UjnwkH2O2KWbp/v5hIv98YFZXSwn.4bYX4mx34C',
-  '(15) 98123-4567', '@maricastro.studio',
-  'Casamentos e ensaios de formatura.', 'estudio');
-
-INSERT INTO clientes (fotografo_id, nome, email, telefone, tipo_ensaio, status)
-VALUES
- (1, 'Mariana Ribeiro',  'mariana.ribeiro@email.com', '(15) 99111-2233', 'Gestante',  'ativo'),
- (1, 'Joana Lima',       'joana.lima@email.com',      '(15) 99222-3344', 'Casamento', 'ativo'),
- (1, 'Paulo Alves',      'paulo.alves@email.com',     '(15) 99333-4455', 'Newborn',   'ativo'),
- (1, 'Camila Souza',     'camila.souza@email.com',    '(15) 99444-5566', 'Formatura', 'inativo'),
- (2, 'Rafael Monteiro',  'rafael.monteiro@email.com', '(15) 99555-6677', 'Casamento', 'ativo');
-
-INSERT INTO disponibilidades (fotografo_id, dia_semana, hora_inicio, hora_fim, ativo)
-VALUES
- (1, 1, '09:00', '12:00', TRUE), (1, 1, '14:00', '18:00', TRUE),
- (1, 2, '09:00', '12:00', TRUE), (1, 3, '09:00', '12:00', TRUE),
- (1, 4, '14:00', '18:00', TRUE), (1, 5, '09:00', '17:00', TRUE),
- (1, 6, '08:00', '13:00', TRUE), (1, 0, '08:00', '12:00', FALSE);
-
--- Agendamentos criados pelo procedimento, exercitando a verificação de conflito
-DO $$
-DECLARE
-    v_ensaio   BIGINT;
-    v_contrato VARCHAR(20);
-    v_pagto    BIGINT;
-    v_sit      status_pagamento;
-BEGIN
-    CALL sp_agendar_ensaio(1, 1, 'Ensaio gestante — Mariana',
-        NOW() + INTERVAL '2 days', 120, 'Parque da Água Branca',
-        980.00, v_ensaio, v_contrato);
-    CALL sp_registrar_pagamento(v_ensaio, 1, 490.00, 'pix',
-        gen_random_uuid(), v_pagto, v_sit);
-
-    CALL sp_agendar_ensaio(1, 2, 'Casamento Lima',
-        NOW() + INTERVAL '9 days', 480, 'Espaço Jardim',
-        4200.00, v_ensaio, v_contrato);
-    CALL sp_registrar_pagamento(v_ensaio, 1, 4200.00, 'transferencia',
-        gen_random_uuid(), v_pagto, v_sit);
-
-    CALL sp_agendar_ensaio(1, 3, 'Newborn Alves',
-        NOW() + INTERVAL '14 days', 180, 'Estúdio',
-        1150.00, v_ensaio, v_contrato);
-
-    CALL sp_agendar_ensaio(2, 5, 'Casamento Monteiro',
-        NOW() + INTERVAL '21 days', 600, 'Fazenda Vista Alegre',
-        6800.00, v_ensaio, v_contrato);
-END;
-$$;
-
-INSERT INTO leads (nome, email, telefone, plano, mensagem)
-VALUES
- ('Fernanda Proença', 'fernanda@email.com', '(15) 99777-8899', 'essencial',
-  'Gostaria de saber se o sistema controla pagamento parcelado.'),
- ('Lucas Teixeira',   'lucas@email.com',    '(15) 99666-7788', 'profissional',
-  'Preciso de um app para usar durante os ensaios.');
-
--- =============================================================================
--- 10. VERIFICAÇÃO DO SCRIPT
+-- 9. VERIFICAÇÃO DO SCRIPT
 -- =============================================================================
 
 DO $$

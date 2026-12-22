@@ -11,7 +11,6 @@ services:
     volumes:
       - pgdata:/var/lib/postgresql/data
       # Executados só na primeira subida, com o volume vazio, em ordem alfabética.
-      # O primeiro inclui contas de demonstração: não use em produção.
       - ./database_clickmanager_schema.sql:/docker-entrypoint-initdb.d/000_schema.sql:ro
       - ./database/001_painel_web.sql:/docker-entrypoint-initdb.d/001_painel_web.sql:ro
     healthcheck:
