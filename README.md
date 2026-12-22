@@ -200,7 +200,9 @@ exercitadas contra o PostgreSQL real; o aplicativo foi executado em emulador
 Android e o painel web, no Firefox.
 
 Ensaio com contrato assinado ou pagamento recebido não pode ser excluído, apenas
-cancelado. A exclusão da conta, exigida pela LGPD, remove tudo.
+cancelado. A exclusão da conta remove todos os registros e arquivos do fotógrafo.
+Pendência conhecida: a tabela `auditoria_eventos` ainda guarda cópias de ensaios,
+contratos e pagamentos excluídos, e precisa de uma regra de expurgo (LGPD).
 
 ---
 
