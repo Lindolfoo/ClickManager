@@ -13,6 +13,7 @@ services:
       # Executados só na primeira subida, com o volume vazio, em ordem alfabética.
       - ./database_clickmanager_schema.sql:/docker-entrypoint-initdb.d/000_schema.sql:ro
       - ./database/001_painel_web.sql:/docker-entrypoint-initdb.d/001_painel_web.sql:ro
+      - ./database/002_expurgo_auditoria.sql:/docker-entrypoint-initdb.d/002_expurgo_auditoria.sql:ro
     healthcheck:
       # A API só sobe depois que o banco aceita conexões, já com
       # o esquema criado.

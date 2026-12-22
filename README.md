@@ -72,13 +72,16 @@ o banco vazio.
 createdb clickmanager
 psql -d clickmanager -f database_clickmanager_schema.sql
 psql -d clickmanager -f database/001_painel_web.sql
+psql -d clickmanager -f database/002_expurgo_auditoria.sql
 
 # opcional, só em desenvolvimento: contas de demonstração
 psql -d clickmanager -f database/demo/dados_demonstracao.sql
 ```
 
 A migração `001_painel_web.sql` acrescenta a foto e o banner do perfil e o
-link revogável da galeria. Ela pode ser executada mais de uma vez.
+link revogável da galeria. A `002_expurgo_auditoria.sql` apaga da auditoria os
+dados de contas excluídas, inclusive as antigas. Ambas podem ser executadas mais
+de uma vez.
 
 O script cria 10 tabelas, 8 chaves estrangeiras, 17 restrições de verificação,
 6 tipos enumerados, 26 índices, 9 funções, 5 procedimentos armazenados,
@@ -192,7 +195,7 @@ O esquema do banco foi executado e conferido contra uma instância real do
 PostgreSQL 16, conforme a seção seguinte.
 
 O código em C# compila sem avisos (o projeto trata aviso como erro) e a suíte
-de testes passa por completo: 120 testes, entre arquitetura, compatibilidade de
+de testes passa por completo: 122 testes, entre arquitetura, compatibilidade de
 versões, os recursos de gestão (agenda, clientes, pagamentos, contratos,
 disponibilidade, perfil e galeria) e os do painel web (cadastro, recuperação
 de senha, exclusão de conta, contato e link revogável). As rotas também foram
@@ -201,8 +204,9 @@ Android e o painel web, no Firefox.
 
 Ensaio com contrato assinado ou pagamento recebido não pode ser excluído, apenas
 cancelado. A exclusão da conta remove todos os registros e arquivos do fotógrafo.
-Pendência conhecida: a tabela `auditoria_eventos` ainda guarda cópias de ensaios,
-contratos e pagamentos excluídos, e precisa de uma regra de expurgo (LGPD).
+Um gatilho apaga também as cópias guardadas em `auditoria_eventos` e deixa só o
+registro de que a conta foi excluída, sem dados pessoais. Ensaio excluído
+isoladamente continua na auditoria enquanto a conta existir.
 
 ---
 

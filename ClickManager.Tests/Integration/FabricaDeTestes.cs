@@ -112,11 +112,20 @@ public sealed class FabricaDeTestes : WebApplicationFactory<Program>, IAsyncDisp
     {
         ExecutarNoPostgres(ServidorPostgres!, $"CREATE DATABASE {_banco}");
 
-        var conexao = new NpgsqlConnectionStringBuilder(ServidorPostgres) { Database = _banco, MaxPoolSize = 20 }.ConnectionString;
         foreach (var script in Scripts())
-            ExecutarNoPostgres(conexao, File.ReadAllText(script));
+            ExecutarNoPostgres(ConexaoDoBanco, File.ReadAllText(script));
 
-        return conexao;
+        return ConexaoDoBanco;
+    }
+
+    private string ConexaoDoBanco =>
+        new NpgsqlConnectionStringBuilder(ServidorPostgres) { Database = _banco, MaxPoolSize = 20 }.ConnectionString;
+
+    /// <summary>Executa de novo as migrações, sem o script principal.</summary>
+    public void ReaplicarMigracoes()
+    {
+        foreach (var script in Scripts().Skip(1))
+            ExecutarNoPostgres(ConexaoDoBanco, File.ReadAllText(script));
     }
 
     /// <summary>Os mesmos arquivos de produção: script principal e migrações, em ordem.</summary>
